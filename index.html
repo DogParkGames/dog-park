@@ -1456,7 +1456,6 @@ function renderYard(){
   h += safeHTML(trendsHTML);
 
   h += safeHTML(calloutsHTML);
-  h += safeHTML(profileCardHTML);
   h += safeHTML(peopleHTML);
   h += '<div class="card"><div class="rankline">HOW SCORING WORKS</div><div class="small" style="line-height:1.7;margin-top:6px">' +
     'Pick the winner and call the margin. Beat the number, bank the points: an exact margin is a <b style="color:var(--gold)">Direct Hit, 100 points</b>. ' +
@@ -1705,10 +1704,10 @@ function renderPage(){
   let h = '<div class="card"><div class="rankline">\ud83d\udcc4 PLAYER PAGE</div>' +
     '<div style="font-family:Oswald,sans-serif;font-size:30px;font-weight:700;margin-top:6px">@' + esc(pageUser) + (pc && pc.sup ? ' <span style="color:var(--gold)">\ud83d\udc3e</span>' : '') + '</div>' +
     (pc ? '<div class="joinline" style="margin-top:4px">' + rankEmoji(pc.tot.points) + ' <b>' + rankTitle(pc.tot.points) + '</b> \u00b7 ' + pc.tot.points + ' points \u00b7 ' + pc.tot.picks + ' picks \u00b7 ' + pct(pc.tot.wins, pc.tot.picks) + '% wins \u00b7 ' + pc.tot.dh + ' Direct Hits</div>' : '<div class="joinline" style="margin-top:4px">A verified Park player.</div>') +
-    colors + '<div style="margin-top:10px"><button class="btn ghost small" data-backyard="1">\u2190 BACK TO MY PARK</button></div></div>';
+    colors + '<div style="margin-top:10px"><button class="btn ghost small" data-backyard="1">\u2190 BACK TO MY PARK</button>' + (mine ? ' <button class="btn small" id="shareProfileBtn">\ud83d\udce4 SHARE MY PROFILE</button>' : '') + '</div>' + (mine ? '<div class="sharebox" id="pageShareBox"></div>' : '') + '</div>';
   if(mine) h += scoreCardHTML();
   if(mine) h += lockedPicksHTML();
-  if(mine) h += profileEditorHTML();
+  if(mine && !profileFilled()) h += profileEditorHTML();
   if(mine) h += personalStatsHTML();
   if(mine) h += safeHTML(verifyCardHTML);
   if(mine) h += safeHTML(inboxCardHTML);
@@ -1731,6 +1730,12 @@ function renderPage(){
     noteBrainAuth(res);
     if(res && res.ok){ talkCache[scope] = null; await fetchTalkFeed(scope); render(); }
     else if(msg) msg.textContent = (res && res.why) || "That did not post.";
+  });
+  const spb = document.getElementById("shareProfileBtn");
+  if(spb) spb.addEventListener("click", () => {
+    const c = myCard();
+    const text = "\ud83d\udc3e DOG PARK · @" + pageUser + " · " + rankEmoji(c.tot.points) + " " + rankTitle(c.tot.points) + "\n" + c.tot.points + " points · " + c.tot.picks + " picks · " + pct(c.tot.wins, c.tot.picks) + "% winners · " + c.tot.dh + " Direct Hits\nThis is my player page in Dog Park, the free sports pick'em game. Pick the winner. Call the margin.\n\nPlay free and put my card on your Park Board with my invite link:\n" + inviteLink();
+    shareOut("Dog Park profile", text, document.getElementById("pageShareBox"));
   });
   wireTalkDeletes(v);
   safeWire(wireProfile);
@@ -1852,7 +1857,8 @@ function memberCardHTML(){
   if(save.member){
     return '<div class="card"><div class="rankline">🌳 PARK MEMBER</div>' +
       '<div class="joinline">You are <b>@' + esc(save.member.username) + '</b> · verified ✓ · this is the name on your Score Card and the Park Board, and nobody else can take it. Your picks count in the Park Yardstick and standings, and this @name is your voice for talking in the Park.</div>' +
-      '<button class="btn ghost small" data-page="' + esc(save.member.username) + '">VIEW YOUR PAGE</button> <button class="btn ghost small" id="rulesBtn">PARK RULES</button></div>';
+      (profileFilled() ? '' : '<div class="joinline" style="margin-top:6px">\ud83c\udfa8 Your colors are not set yet. They live on your own page: tap VIEW YOUR PAGE, pick your hometown and teams, and the box is gone for good.</div>') +
+      '<div style="margin-top:8px"><button class="btn ghost small" data-page="' + esc(save.member.username) + '">VIEW YOUR PAGE</button> <button class="btn ghost small" id="rulesBtn">PARK RULES</button></div></div>';
   }
   return '<div class="card"><div class="rankline">🌳 REGISTER YOUR @NAME</div>' +
     '<div class="joinline">One stamp, registered. Your @name is your name on your Score Card, the Park Board and every message in the Park. <b>Verify it with an email code and it is yours alone in every browser</b>: your picks count in the Park Yardstick and standings, your card follows you, and talking in the Park unlocks. One account per person, so the numbers stay honest.</div>' +
@@ -2077,7 +2083,8 @@ function drawCardImage(){
       shareImgBtn.className = "btn small"; shareImgBtn.style.marginTop = "8px"; shareImgBtn.style.marginLeft = "8px"; shareImgBtn.textContent = "\ud83d\udce4 SHARE THE IMAGE";
       shareImgBtn.addEventListener("click", () => {
         if(navigator.canShare && navigator.canShare({files: [file]})){
-          navigator.share({files: [file], title: "Dog Park Dog Tag Score Card", text: text}).catch(() => { note.textContent = "Sharing did not open here. SAVE THE IMAGE and post it from your photos instead."; });
+          try{ const pr = navigator.share({files: [file], title: "Dog Park Dog Tag Score Card", text: text}); if(pr && pr.catch) pr.catch(() => { note.textContent = "Sharing did not open here. SAVE THE IMAGE and post it from your photos instead."; }); }
+          catch(e){ note.textContent = "Sharing did not open here. SAVE THE IMAGE and post it from your photos instead."; }
         } else { note.textContent = "This browser cannot share images directly. SAVE THE IMAGE and post it from your photos instead."; }
       });
       box.appendChild(shareImgBtn);
@@ -2090,13 +2097,17 @@ function legacyCopy_(text){
 }
 function copyOut(text, box){
   function done(ok){ if(box){ box.style.display = "block"; box.textContent = text + (ok ? "\n\n(Copied: paste it anywhere.)" : "\n\n(Long-press or select the text above to copy it.)"); } }
-  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(legacyCopy_(text))); }
-  else done(legacyCopy_(text));
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(legacyCopy_(text))); }
+    else done(legacyCopy_(text));
+  }catch(e){ done(legacyCopy_(text)); }
 }
 function shareOut(title, text, box){
-  if(box){ box.style.display = "block"; box.textContent = text; }
-  if(navigator.share){ navigator.share({title: title, text: text}).catch(() => copyOut(text, box)); }
-  else copyOut(text, box);
+  if(box){ box.style.display = "block"; box.textContent = text + "\n\n(If the share sheet did not open, the text above is ready to copy.)"; }
+  try{
+    if(navigator.share){ const p = navigator.share({title: title, text: text}); if(p && p.catch) p.catch(() => copyOut(text, box)); }
+    else copyOut(text, box);
+  }catch(e){ copyOut(text, box); }
 }
 function safeWire(fn){ try{ fn(); }catch(e){} }
 function personalStatsHTML(){
