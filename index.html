@@ -211,7 +211,8 @@ input,textarea,select,button{max-width:100%}
   <footer>
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
-    Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.
+    Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
+    Game build S3 · November 28, 2026
   </footer>
 </div>
 <script>
@@ -1391,6 +1392,34 @@ function scoreCardHTML(){
   h += '<tr style="font-weight:900"><td>ALL PARKS</td><td>' + card.tot.points + '</td><td>' + card.tot.picks + '</td><td>' + card.tot.wins + '</td><td>' + pct(card.tot.wins, card.tot.picks) + '%</td><td>' + pct(card.tot.winsPts, card.tot.picks) + '%</td><td>' + card.tot.dh + '</td></tr></table></div></div>';
   return h;
 }
+async function fetchStandings(){
+  try{ const r = await fetch(PARK_API + "?standings=1"); const res = await r.json(); if(res && res.ok){ standings = res.standings || []; standingsBySport = res.bySport || {}; if(view === "YARD") render(); } }catch(e){}
+}
+function standingsCardHTML(){
+  if(standings === null) return '<div class="card"><div class="rankline">\ud83c\udfc6 PARK STANDINGS</div><div class="small mut" style="margin-top:6px">Loading the standings...</div></div>';
+  if(!standings.length) return '<div class="card"><div class="rankline">\ud83c\udfc6 PARK STANDINGS</div><div class="small mut" style="margin-top:6px">No verified members yet. Register your @name and be the first name on the board.</div></div>';
+  let h = '<div class="card"><div class="rankline">\ud83c\udfc6 PARK STANDINGS</div><div class="small mut" style="margin-top:4px">Every verified member in the Park, in ranking order. Tap a name to open their page.</div><div class="tblwrap"><table><tr><th>RANK</th><th>FAN</th><th>POINTS</th><th>PICKS</th><th>WIN %</th><th>DIRECT HITS</th></tr>';
+  standings.forEach((m, i) => { const medal = i === 0 ? "\ud83c\udfc6" : i === 1 ? "\ud83e\udd48" : i === 2 ? "\ud83e\udd49" : String(i + 1);
+    const mine = !!(save.member && save.member.username.toLowerCase() === String(m.username).toLowerCase());
+    h += '<tr' + (mine ? ' style="color:var(--gold);font-weight:800"' : '') + '><td>' + medal + '</td><td><button class="btn ghost small" data-page="' + esc(m.username) + '">@' + esc(m.username) + '</button>' + (m.supporter ? ' <span style="color:var(--gold)">\ud83d\udc3e</span>' : '') + (mine ? ' (you)' : '') + '</td><td>' + m.pts + '</td><td>' + m.picks + '</td><td>' + (m.picks ? pct(m.wins, m.picks) + '%' : '\u2013') + '</td><td>' + m.dh + '</td></tr>'; });
+  h += '</table></div></div>';
+  return h;
+}
+function sportStandingsHTML(){
+  if(standings === null || !standingsBySport) return "";
+  const keys = Object.keys(SPORTS).filter(k => standingsBySport[k] && standingsBySport[k].length);
+  if(!keys.length) return '<div class="card"><div class="rankline">\ud83c\udfaf STANDINGS BY SPORT</div><div class="small mut" style="margin-top:6px">No graded picks yet. The first finals put names on these boards.</div></div>';
+  let h = '<div class="card"><div class="rankline">\ud83c\udfaf STANDINGS BY SPORT</div>';
+  keys.forEach(k => {
+    h += '<div class="joinline" style="margin-top:10px;font-weight:800">' + esc(SPORTS[k].label) + '</div><div class="tblwrap"><table><tr><th>RANK</th><th>FAN</th><th>POINTS</th><th>PICKS</th><th>WIN %</th><th>DIRECT HITS</th></tr>';
+    standingsBySport[k].forEach((m, i) => { const medal = i === 0 ? "\ud83c\udfc6" : i === 1 ? "\ud83e\udd48" : i === 2 ? "\ud83e\udd49" : String(i + 1);
+      const mine = !!(save.member && save.member.username.toLowerCase() === String(m.username).toLowerCase());
+      h += '<tr' + (mine ? ' style="color:var(--gold);font-weight:800"' : '') + '><td>' + medal + '</td><td><button class="btn ghost small" data-page="' + esc(m.username) + '">@' + esc(m.username) + '</button>' + (m.supporter ? ' <span style="color:var(--gold)">\ud83d\udc3e</span>' : '') + (mine ? ' (you)' : '') + '</td><td>' + m.pts + '</td><td>' + m.picks + '</td><td>' + pct(m.wins, m.picks) + '%</td><td>' + m.dh + '</td></tr>'; });
+    h += '</table></div>';
+  });
+  h += '</div>';
+  return h;
+}
 function parkBoardHTML(){
   const card = myCard();
   let h = "";
@@ -1453,6 +1482,8 @@ function renderYard(){
   let h = "";
   if(!save.member) h += scoreCardHTML() + lockedPicksHTML();
   h += parkMeterHTML();
+  h += safeHTML(standingsCardHTML);
+  h += safeHTML(sportStandingsHTML);
   h += safeHTML(trendsHTML);
 
   h += safeHTML(calloutsHTML);
@@ -1674,7 +1705,7 @@ function wireVerify(){
   });
 }
 let pageUser = null, boardCache = [];
-let directory = null, profDrafts = null;
+let directory = null, profDrafts = null, standings = null, standingsBySport = null;
 const FAV_LEAGUES = ["NFL", "NBA", "NCAAF", "NCAAB", "NHL"];
 const LEAGUE_ICON = {NFL: "🏈", NBA: "🏀", NCAAF: "🏈", NCAAB: "🏀", NHL: "🏒"};
 function pageScope(name){ return "page:" + String(name || "").replace(/^@+/, "").toLowerCase(); }
@@ -2231,6 +2262,7 @@ async function refresh(rerender){
   if(isParkAdmin()){ fetchTalkFeed("bugs"); fetchTalkFeed("ideas"); }
   if(save.member) fetchTalkFeed(pageScope(save.member.username));
   if(!directory) fetchDirectory();
+  if(standings === null) fetchStandings();
   render();
 }
 function scheduleAuto(){
