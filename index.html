@@ -212,7 +212,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S5 · November 29, 2026
+    Game build S6 · November 29, 2026
   </footer>
 </div>
 <script>
@@ -473,7 +473,8 @@ function marginBars(pick, ev){
   rows.push(row("YOUR CALL", pick.margin, "var(--green)"));
   const pg = parkData[ev.id];
   if(pg && pg.ysReady) rows.push(row("PARK YARDSTICK", Math.abs(pg.ysSigned), "var(--gold)"));
-  else if(ys !== null) rows.push(row("YARDSTICK", ys, "var(--blue)"));
+  else if(pg && pg.n >= 1) rows.push(row("PARK (" + pg.n + " pick" + (pg.n === 1 ? "" : "s") + ")", Math.abs(pg.ysSigned), "var(--green)"));
+  if(!(pg && pg.ysReady) && ys !== null) rows.push(row("YARDSTICK", ys, "var(--blue)"));
   rows.push(row("ACTUAL", act, "var(--gold)"));
   return '<div class="bars">' + rows.join("") + '</div>';
 }
@@ -490,6 +491,8 @@ function gameCard(ev){
   const started = ev.state !== "pre";
   const live = ev.state === "in";
   const fin = ev.state === "post";
+  const parkNote = (!started && ev.sport !== "UFC" && parkGame && parkGame.n >= 1 && !parkGame.ysReady)
+    ? '<div class="yslab" style="letter-spacing:.5px;text-transform:none;color:var(--blue)">Park: ' + parkGame.n + ' pick' + (parkGame.n === 1 ? "" : "s") + ' in \u00b7 Park Yardstick opens at 3</div>' : "";
   let center;
   if(ev.sport === "UFC" && (fin || live)){
     center = fin
@@ -503,11 +506,11 @@ function gameCard(ev){
   } else if(ev.yardstick){
     const sv = ev.yardstick.side === "home" ? ev.yardstick.margin : -ev.yardstick.margin;
     const fav = ev.yardstick.side === "home" ? ev.home : ev.away;
-    center = '<div class="ys">' + (sv > 0 ? "+" : "") + sv + '</div><div class="yslab">YARDSTICK</div><div class="yslab" style="letter-spacing:.5px;text-transform:none">' + fav.abbr + ' by ' + ev.yardstick.margin + '</div>';
+    center = '<div class="ys">' + (sv > 0 ? "+" : "") + sv + '</div><div class="yslab">YARDSTICK</div><div class="yslab" style="letter-spacing:.5px;text-transform:none">' + fav.abbr + ' by ' + ev.yardstick.margin + '</div>' + parkNote;
   } else if(ev.sport === "UFC"){
     center = '<div class="vs">VS</div><div class="yslab">' + esc(ev.weight || "BOUT") + ' · ' + ev.rounds + ' ROUNDS</div>';
   } else {
-    center = '<div class="vs">VS</div><div class="yslab">NO LINE</div>';
+    center = '<div class="vs">VS</div><div class="yslab">NO LINE</div>' + parkNote;
   }
   let meta;
   if(live) meta = '<span class="live">● LIVE</span> · ' + esc(ev.detail);
