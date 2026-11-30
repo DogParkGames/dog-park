@@ -212,7 +212,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S3 · November 28, 2026
+    Game build S4 · November 29, 2026
   </footer>
 </div>
 <script>
@@ -805,6 +805,36 @@ function guestBrowserBanner(){
   if(save.member || save.noBanner || !inAppBrowser()) return "";
   return '<div class="card" style="border:2px solid var(--gold);text-align:center"><div style="font-weight:900">\u26a0\ufe0f YOU ARE IN AN APP BROWSER</div><div class="small" style="margin-top:4px">This built-in browser keeps its own separate card, so picks made here will not show in Chrome, and your Chrome card will not show here. Open Dog Park in Chrome for your main card, or join the Park and your member card follows you to every browser.</div><div style="margin-top:8px"><a class="btn" href="intent://dogparkgames.github.io/dog-park/#Intent;scheme=https;package=com.android.chrome;end">OPEN IN CHROME</a> <button class="btn ghost" data-banneroff="1">PLAY HERE ANYWAY</button></div></div>';
 }
+function pickCounts(k){
+  const evs = (feed[k] || {}).events || [];
+  let open = 0, picked = 0, onBoard = 0;
+  for(const ev of evs){
+    if(save.picks[ev.id]) onBoard++;
+    if(ev.state === "pre"){ open++; if(save.picks[ev.id]) picked++; }
+  }
+  return {open: open, picked: picked, left: open - picked, onBoard: onBoard};
+}
+function picksStripHTML(k){
+  const c = pickCounts(k);
+  if(!c.open && !c.onBoard) return "";
+  let line;
+  if(!c.open) line = 'No ' + SPORTS[k].label + ' games are open for picking right now. Your picks on the board: <b>' + c.onBoard + '</b>.';
+  else if(c.left) line = '<b>' + c.open + '</b> ' + SPORTS[k].label + ' games open for picks \u00b7 you have <b>' + c.picked + '</b> in \u00b7 <b style="color:var(--gold)">' + c.left + ' still to pick</b>';
+  else line = '<b>' + c.open + '</b> ' + SPORTS[k].label + ' games open for picks \u00b7 you have <b>all ' + c.picked + ' in</b>. Nice and done.';
+  return '<div class="card" style="text-align:center"><div style="font-weight:900;letter-spacing:.08em">\ud83c\udfaf YOUR PICKS</div><div style="margin-top:3px">' + line + '</div></div>';
+}
+function picksBySportHTML(){
+  let rows = "", any = false;
+  for(const k of Object.keys(SPORTS)){
+    const c = pickCounts(k);
+    if(!c.open && !c.onBoard) continue;
+    any = true;
+    const leftTxt = !c.open ? '<span class="mut">none open</span>' : (c.left ? '<b style="color:var(--gold)">' + c.left + ' to pick</b>' : '<b>all in</b>');
+    rows += '<div style="display:flex;align-items:center;gap:8px;margin-top:5px"><span style="width:110px;flex:none;font-size:12px;color:var(--mut)">' + SPORTS[k].label + '</span><span class="small" style="flex:1">' + c.open + ' open \u00b7 ' + c.picked + ' picked</span><span class="small" style="font-weight:800;white-space:nowrap">' + leftTxt + '</span></div>';
+  }
+  if(!any) return "";
+  return '<div class="card"><div style="font-weight:900;letter-spacing:.08em;text-align:center">\ud83c\udfaf YOUR PICKS BY SPORT</div><div style="margin-top:8px">' + rows + '</div><div class="small mut" style="margin-top:6px">Open games are the ones that have not started yet. Picks lock at game time.</div></div>';
+}
 function renderSport(sport){
   const f = feed[sport];
   const v = document.getElementById("view");
@@ -822,7 +852,7 @@ function renderSport(sport){
   } else {
     cardsHtml = sorted.map(gameCard).join("");
   }
-  v.innerHTML = guestBrowserBanner() + parkLineHTML(sorted.map(e => e.id)) + cardsHtml;
+  v.innerHTML = guestBrowserBanner() + picksStripHTML(sport) + parkLineHTML(sorted.map(e => e.id)) + cardsHtml;
   wirePickControls(v); wireInfo(v); wireOpenTalk(v);
 }
 function parkMeterHTML(){
@@ -1482,6 +1512,7 @@ function renderYard(){
   let h = "";
   if(!save.member) h += scoreCardHTML() + lockedPicksHTML();
   h += parkMeterHTML();
+  h += safeHTML(picksBySportHTML);
   h += safeHTML(standingsCardHTML);
   h += safeHTML(sportStandingsHTML);
   h += safeHTML(trendsHTML);
