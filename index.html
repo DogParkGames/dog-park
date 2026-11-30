@@ -212,7 +212,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S4 · November 29, 2026
+    Game build S5 · November 29, 2026
   </footer>
 </div>
 <script>
@@ -370,8 +370,7 @@ function pickSideFor(pick, ev){
   }
   return pick.side;
 }
-function gradePick(pick, ev){
-  if(pick.pts !== null && pick.pts !== undefined) return;
+function computeGrade(pick, ev){
   if(ev.sport === "UFC"){
     let winnerSide = null;
     if(ev.home.winner) winnerSide = "home";
@@ -384,14 +383,13 @@ function gradePick(pick, ev){
       else if(err === 1){ pts = 50; }
       else { pts = 25; }
     }
-    pick.pts = pts; pick.dh = dh; pick.actualMargin = act; pick.winnerSide = winnerSide; pick.win = winnerSide ? (pickSideFor(pick, ev) === winnerSide) : false;
-    pick.finalScore = winnerSide
-      ? (winnerSide === "home" ? ev.home.name : ev.away.name) + " def. " + (winnerSide === "home" ? ev.away.name : ev.home.name) + " · " + ufcFinishText(ev)
-      : "No winner · " + ufcFinishText(ev);
-    store();
-    return;
+    return { pts: pts, dh: dh, actualMargin: act, winnerSide: winnerSide,
+      win: winnerSide ? (pickSideFor(pick, ev) === winnerSide) : false,
+      finalScore: winnerSide
+        ? (winnerSide === "home" ? ev.home.name : ev.away.name) + " def. " + (winnerSide === "home" ? ev.away.name : ev.home.name) + " \u00b7 " + ufcFinishText(ev)
+        : "No winner \u00b7 " + ufcFinishText(ev) };
   }
-  if(ev.home.score === null || ev.away.score === null) return;
+  if(ev.home.score === null || ev.away.score === null) return null;
   let winnerSide = null;
   if(ev.home.winner || ev.home.score > ev.away.score) winnerSide = "home";
   else if(ev.away.winner || ev.away.score > ev.home.score) winnerSide = "away";
@@ -401,18 +399,26 @@ function gradePick(pick, ev){
     const err = Math.abs(pick.margin - actualMargin);
     if(err <= 10){ pts = 100 - 10 * err; dh = (err === 0); }
   }
-  pick.pts = pts; pick.dh = dh; pick.actualMargin = actualMargin; pick.winnerSide = winnerSide; pick.win = winnerSide ? (pickSideFor(pick, ev) === winnerSide) : false;
-  pick.finalScore = ev.away.abbr + " " + ev.away.score + " at " + ev.home.abbr + " " + ev.home.score;
+  return { pts: pts, dh: dh, actualMargin: actualMargin, winnerSide: winnerSide,
+    win: winnerSide ? (pickSideFor(pick, ev) === winnerSide) : false,
+    finalScore: ev.away.abbr + " " + ev.away.score + " at " + ev.home.abbr + " " + ev.home.score };
+}
+function gradePick(pick, ev){
+  const g = computeGrade(pick, ev);
+  if(!g) return false;
+  if(pick.pts === g.pts && pick.dh === g.dh && pick.actualMargin === g.actualMargin && pick.winnerSide === g.winnerSide && pick.finalScore === g.finalScore) return false;
+  pick.pts = g.pts; pick.dh = g.dh; pick.actualMargin = g.actualMargin; pick.winnerSide = g.winnerSide; pick.win = g.win; pick.finalScore = g.finalScore;
   store();
+  return true;
 }
 function gradeAll(events){
   for(const ev of events){
     if(ev.state === "post" && ev.completed){
       const p = save.picks[ev.id];
       if(p && p.sport && ev.sport && p.sport !== ev.sport) continue;
-      if(p && (p.pts === null || p.pts === undefined)){
-        if(ev.sport !== "UFC"){ const pg = parkData[ev.id]; if(pg && pg.n) p.parkCall = pg.ysSigned; const ls = save.lineSnap ? save.lineSnap[ev.id] : undefined; if(ls !== undefined && ls !== null) p.lineCall = ls; }
-        gradePick(p, ev); if(p.pts !== null && p.pts !== undefined) parkPushResult(ev.id);
+      if(p){
+        if(ev.sport !== "UFC" && (p.parkCall === null || p.parkCall === undefined)){ const pg = parkData[ev.id]; if(pg && pg.n) p.parkCall = pg.ysSigned; const ls = save.lineSnap ? save.lineSnap[ev.id] : undefined; if(ls !== undefined && ls !== null) p.lineCall = ls; }
+        if(gradePick(p, ev)) parkPushResult(ev.id);
       }
     }
   }
@@ -1629,10 +1635,13 @@ async function parkSyncCard(){
       save.picks[sp.gameId] = np;
       changed = true;
     } else {
-      if((lp.pts === null || lp.pts === undefined) && sp.pts !== null && sp.pts !== undefined){
-        lp.pts = sp.pts; lp.dh = !!sp.dh; lp.actualMargin = sp.actualMargin; lp.winnerSide = sp.winnerSide || null; lp.finalScore = sp.finalScore || "";
-        lp.win = sp.winnerSide ? (lp.side === sp.winnerSide) : false;
-        changed = true;
+      if(sp.pts !== null && sp.pts !== undefined){
+        const swin = sp.winnerSide ? (lp.side === sp.winnerSide) : false;
+        if(lp.pts !== sp.pts || lp.dh !== !!sp.dh || lp.actualMargin !== sp.actualMargin || (lp.winnerSide || "") !== (sp.winnerSide || "") || (lp.finalScore || "") !== (sp.finalScore || "") || lp.win !== swin){
+          lp.pts = sp.pts; lp.dh = !!sp.dh; lp.actualMargin = sp.actualMargin; lp.winnerSide = sp.winnerSide || null; lp.finalScore = sp.finalScore || "";
+          lp.win = swin;
+          changed = true;
+        }
       }
       if((lp.parkCall === null || lp.parkCall === undefined) && sp.parkCall !== null && sp.parkCall !== undefined){ lp.parkCall = sp.parkCall; changed = true; }
       if((lp.lineCall === null || lp.lineCall === undefined) && sp.lineCall !== null && sp.lineCall !== undefined){ lp.lineCall = sp.lineCall; changed = true; }
