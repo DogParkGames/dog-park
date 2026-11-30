@@ -212,7 +212,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S7 · November 29, 2026
+    Game build S8 · November 29, 2026
   </footer>
 </div>
 <script>
@@ -1608,14 +1608,15 @@ function parkPostPick(ev){
   if(save.member) parkPostPickObj(ev.id);
 }
 function parkPostPickObj(gameId){
-  const p = save.picks[gameId]; if(!p || !save.member) return;
-  parkPost({username: save.member.username, token: save.member.token, gameId: gameId, sport: p.sport, side: p.side, margin: p.margin, gameStart: p.date, awayAbbr: p.awayAbbr || "", homeAbbr: p.homeAbbr || "", awayName: p.awayName || "", homeName: p.homeName || ""});
+  const p = save.picks[gameId]; if(!p || !save.member) return Promise.resolve({ok:false, why:"No pick to post."});
+  return parkPost({username: save.member.username, token: save.member.token, gameId: gameId, sport: p.sport, side: p.side, margin: p.margin, gameStart: p.date, awayAbbr: p.awayAbbr || "", homeAbbr: p.homeAbbr || "", awayName: p.awayName || "", homeName: p.homeName || ""});
 }
 function parkPushResult(gameId){
   const p = save.picks[gameId]; if(!p || !save.member || p.pts === null || p.pts === undefined) return;
-  parkPost({action: "saveResult", username: save.member.username, token: save.member.token, gameId: gameId, sport: p.sport, side: p.side, margin: p.margin, gameStart: p.date, pts: p.pts, dh: !!p.dh, actualMargin: p.actualMargin, winnerSide: p.winnerSide || "", finalScore: p.finalScore || "", awayAbbr: p.awayAbbr || "", homeAbbr: p.homeAbbr || "", awayName: p.awayName || "", homeName: p.homeName || "", parkCall: p.parkCall, lineCall: p.lineCall});
+  return parkPost({action: "saveResult", username: save.member.username, token: save.member.token, gameId: gameId, sport: p.sport, side: p.side, margin: p.margin, gameStart: p.date, pts: p.pts, dh: !!p.dh, actualMargin: p.actualMargin, winnerSide: p.winnerSide || "", finalScore: p.finalScore || "", awayAbbr: p.awayAbbr || "", homeAbbr: p.homeAbbr || "", awayName: p.awayName || "", homeName: p.homeName || "", parkCall: p.parkCall, lineCall: p.lineCall});
 }
 let syncPulled = false;
+let syncStatus = null;
 let brainAuthFailed = false;
 let rvDraft = {email: "", code: ""};
 async function parkSyncCard(){
@@ -1624,6 +1625,7 @@ async function parkSyncCard(){
   if(res && !res.ok){ if(!brainAuthFailed){ brainAuthFailed = true; if(view === "YARD") render(); } }
   if(!res || !res.ok || !Array.isArray(res.picks)) return;
   if(brainAuthFailed){ brainAuthFailed = false; if(view === "YARD") render(); }
+  try{
   let changed = false;
   if(res.hometown !== undefined || res.favs !== undefined){
     const np = { hometown: res.hometown || "", favs: res.favs || {} };
@@ -1659,14 +1661,23 @@ async function parkSyncCard(){
       if(!sp.awayAbbr && lp.awayAbbr) parkPostPickObj(sp.gameId);
     }
   }
+  const jobs = [];
+  let nRes = 0, nPick = 0;
   for(const id of Object.keys(save.picks)){
     if(serverIds[id]) continue;
     const lp = save.picks[id];
-    if(lp.pts !== null && lp.pts !== undefined) parkPushResult(id);
-    else if(lp.date && new Date(lp.date) > new Date()) parkPostPickObj(id);
+    if(lp.pts !== null && lp.pts !== undefined){ nRes++; jobs.push(parkPushResult(id)); }
+    else if(lp.date && new Date(lp.date) > new Date()){ nPick++; jobs.push(parkPostPickObj(id)); }
   }
+  let failWhy = "";
+  if(jobs.length){
+    const rs = await Promise.all(jobs);
+    for(const r of rs){ if(!r || !r.ok){ failWhy = (r && r.why) || "The Park did not answer."; break; } }
+  }
+  syncStatus = { at: new Date(), brain: res.picks.length, pushedResults: nRes, pushedPicks: nPick, err: failWhy };
   if(res.supporter && !save.supporter){ save.supporter = true; changed = true; }
   if(changed){ store(); render(); }
+  }catch(e){ syncStatus = { at: new Date(), brain: (res && res.picks) ? res.picks.length : 0, pushedResults: 0, pushedPicks: 0, err: String((e && e.message) || e) }; }
 }
 function parkRemovePick(ev){
   if(save.member) parkPost({action: "removePick", username: save.member.username, token: save.member.token, gameId: ev.id});
@@ -1935,12 +1946,23 @@ function wireReverify(){
     });
   });
 }
+function syncStatusHTML(){
+  if(!syncStatus) return '\ud83d\udd04 Card sync has not run yet on this screen.';
+  const t = syncStatus.at.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+  if(syncStatus.err) return '\ud83d\udd04 Card sync at ' + t + ' hit a snag: ' + esc(syncStatus.err);
+  let s = '\ud83d\udd04 Card synced at ' + t + ': the Brain holds ' + syncStatus.brain + ' of your picks.';
+  if(syncStatus.pushedResults) s += ' This phone pushed ' + syncStatus.pushedResults + ' graded result' + (syncStatus.pushedResults === 1 ? '' : 's') + ' up.';
+  if(syncStatus.pushedPicks) s += ' This phone pushed ' + syncStatus.pushedPicks + ' new pick' + (syncStatus.pushedPicks === 1 ? '' : 's') + ' up.';
+  if(!syncStatus.pushedResults && !syncStatus.pushedPicks) s += ' Everything already matches.';
+  return s;
+}
 function memberCardHTML(){
   if(save.member){
     return '<div class="card"><div class="rankline">🌳 PARK MEMBER</div>' +
       '<div class="joinline">You are <b>@' + esc(save.member.username) + '</b> · verified ✓ · this is the name on your Score Card and the Park Board, and nobody else can take it. Your picks count in the Park Yardstick and standings, and this @name is your voice for talking in the Park.</div>' +
       (profileFilled() ? '' : '<div class="joinline" style="margin-top:6px">\ud83c\udfa8 Your colors are not set yet. They live on your own page: tap VIEW YOUR PAGE, pick your hometown and teams, and the box is gone for good.</div>') +
-      '<div style="margin-top:8px"><button class="btn ghost small" data-page="' + esc(save.member.username) + '">VIEW YOUR PAGE</button> <button class="btn ghost small" id="rulesBtn">PARK RULES</button></div></div>';
+      '<div style="margin-top:8px"><button class="btn ghost small" data-page="' + esc(save.member.username) + '">VIEW YOUR PAGE</button> <button class="btn ghost small" id="rulesBtn">PARK RULES</button> <button class="btn ghost small" id="syncNowBtn">SYNC MY CARD NOW</button></div>' +
+      '<div class="small" style="margin-top:6px">' + syncStatusHTML() + '</div></div>';
   }
   return '<div class="card"><div class="rankline">🌳 REGISTER YOUR @NAME</div>' +
     '<div class="joinline">One stamp, registered. Your @name is your name on your Score Card, the Park Board and every message in the Park. <b>Verify it with an email code and it is yours alone in every browser</b>: your picks count in the Park Yardstick and standings, your card follows you, and talking in the Park unlocks. One account per person, so the numbers stay honest.</div>' +
@@ -2009,6 +2031,8 @@ function wireTransferCard(){
 function wireMemberCard(){
   const rb = document.getElementById("rulesBtn");
   if(rb) rb.addEventListener("click", () => showWelcome());
+  const snb = document.getElementById("syncNowBtn");
+  if(snb) snb.addEventListener("click", async () => { snb.textContent = "SYNCING..."; await parkSyncCard(); render(); });
   const pb = document.getElementById("passBtn");
   if(pb) pb.addEventListener("click", () => {
     const code = (document.getElementById("passCode").value || "").trim().toUpperCase();
