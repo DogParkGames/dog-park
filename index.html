@@ -212,7 +212,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S9 · November 29, 2026
+    Game build S10 · November 29, 2026
   </footer>
 </div>
 <script>
@@ -915,6 +915,7 @@ function parkMeterHTML(){
   if(!board) return "";
   let h = '<div class="card" style="text-align:center"><div style="font-weight:900;letter-spacing:.08em">🌳 THE PARK METER</div>';
   h += '<div style="font-size:22px;font-weight:900;margin-top:2px">' + totalPicks + ' <span class="mut" style="font-size:14px">Park picks on</span> ' + covered + ' <span class="mut" style="font-size:14px">of</span> ' + board + ' <span class="mut" style="font-size:14px">games on the board</span></div>';
+  h += '<div class="small mut" style="margin-top:2px">The Park Meter is the whole Park\'s pulse in one card: every verified member pick on the current board, measured against the sportsbook line.</div>';
   if(diffs.length){
     const avg = Math.round(10 * diffs.reduce((a, b) => a + b, 0) / diffs.length) / 10;
     const mpos = 50 + (Math.max(-5, Math.min(5, avg)) / 5) * 50;
@@ -923,6 +924,7 @@ function parkMeterHTML(){
     for(let t = -10; t <= 10; t++) mticks += '<div class="ytick' + (t % 2 === 0 ? " whole" : "") + '" style="left:' + (50 + (t / 2) / 5 * 50) + '%"></div>';
     h += '<div class="ysruler" style="text-align:left"><div class="ysends"><span>tighter</span><span class="ysmid">PARK vs THE LINE: ' + (avg > 0 ? "+" : "") + avg + ' pts \u00b7 ' + word + '</span><span>wider</span></div><div class="ystrack"><div class="yszero"></div><div class="ysmark park" style="left:' + mpos + '%"></div></div><div class="ysticks">' + mticks + '</div></div>';
     if(diffs.length >= 2) h += '<div class="small mut" style="margin-top:3px">Park wider on <b style="color:var(--ink)">' + wider + '</b> games \u00b7 tighter on <b style="color:var(--ink)">' + tighter + '</b> \u00b7 level on <b style="color:var(--ink)">' + level + '</b> \u00b7 ticks every 0.5</div>';
+    h += '<div class="small mut" style="margin-top:3px">How to read the ruler: the marker is the Park\'s average margin call against the line. Left of center, the Park is calling closer games than the line. Right of center, the Park is calling bigger wins than the line. Dead center means the Park and the book agree.</div>';
   }
   if(consensus){
     const t = consensus.side === "home" ? consensus.ev.home : consensus.ev.away;
@@ -2107,7 +2109,7 @@ function drawCardImage(){
   box.style.display = "block"; box.textContent = "Stamping your Dog Tag card...";
   const logo = new Image();
   let started = false;
-  const go = () => { if(started) return; started = true; paint(logo.complete && logo.naturalWidth ? logo : null); };
+  const go = () => { if(started) return; started = true; paint(logo.complete && logo.naturalWidth ? logo : null, false); };
   logo.onload = go; logo.onerror = go;
   logo.src = "dog-park-logo.png";
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(go, 60));
@@ -2121,58 +2123,135 @@ function drawCardImage(){
     x.arcTo(a, b, a + w, b, r);
     x.closePath();
   }
-  function paint(logoImg){
-    const cv = document.createElement("canvas"); cv.width = 1000; cv.height = 560;
+  function paint(logoImg, stamped){
+    const W = 1200, H = 630;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const x = cv.getContext("2d");
-    const g = x.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, "#232833"); g.addColorStop(1, "#14171c");
-    x.fillStyle = g; x.fillRect(0, 0, 1000, 560);
-    x.strokeStyle = "#f2c14e"; x.lineWidth = 4; x.strokeRect(8, 8, 984, 544);
-    x.strokeStyle = "#2fbf71"; x.lineWidth = 2; x.strokeRect(18, 18, 964, 524);
-    let tx = 48;
-    if(logoImg){ x.drawImage(logoImg, 36, 28, 118, 118); tx = 172; }
-    x.fillStyle = "#f2f4f6"; x.font = "700 58px Oswald, sans-serif"; x.textAlign = "left";
-    x.fillText("DOG PARK", tx, 92);
-    x.fillStyle = "#f2c14e"; x.font = "800 20px Nunito, sans-serif";
-    x.fillText("D O G   T A G   S C O R E   C A R D", tx + 2, 128);
-    x.fillStyle = "#f2c14e";
-    x.beginPath(); x.ellipse(906, 96, 44, 32, 0, 0, Math.PI * 2); x.fill();
-    [[862, 44, 15, 21], [890, 30, 16, 23], [920, 30, 16, 23], [948, 44, 15, 21]].forEach(t => { x.beginPath(); x.ellipse(t[0], t[1], t[2], t[3], 0, 0, Math.PI * 2); x.fill(); });
-    x.strokeStyle = "#aab4bf"; x.lineWidth = 5;
-    for(let i = 0; i <= 10; i++){
-      const px = 330 + i * 34;
-      const py = 158 - Math.sin((i / 10) * Math.PI) * 16;
-      x.beginPath(); x.arc(px, py, 7, 0, Math.PI * 2); x.stroke();
+    const GOLD = "#f2c14e", GREEN = "#2fbf71", INK = "#f2f4f6", MUT = "#9aa6b5", DARK = "#20242b";
+    function fitFont(px, weight, fam, text, maxW){
+      let s = px;
+      x.font = weight + " " + s + "px " + fam;
+      while(x.measureText(text).width > maxW && s > 16){ s -= 2; x.font = weight + " " + s + "px " + fam; }
     }
-    const tg = x.createLinearGradient(0, 168, 0, 272); tg.addColorStop(0, "#d7dee5"); tg.addColorStop(0.5, "#aeb8c2"); tg.addColorStop(1, "#8d97a3");
-    rr(x, 250, 168, 500, 104, 52);
-    x.fillStyle = tg; x.fill();
-    x.strokeStyle = "#5c6670"; x.lineWidth = 3; x.stroke();
-    x.beginPath(); x.arc(292, 220, 11, 0, Math.PI * 2); x.fillStyle = "#23272e"; x.fill();
-    x.fillStyle = "#23272e"; x.font = "700 42px Oswald, sans-serif"; x.textAlign = "center";
-    x.fillText(String(c.name).toUpperCase().slice(0, 22), 512, 234);
+    function paw(cx, cy, s, color, alpha){
+      x.save(); x.globalAlpha = alpha; x.fillStyle = color;
+      x.beginPath(); x.ellipse(cx, cy + s * 0.30, s * 0.52, s * 0.40, 0, 0, Math.PI * 2); x.fill();
+      [[-0.52, -0.30], [-0.18, -0.48], [0.18, -0.48], [0.52, -0.30]].forEach(t => { x.beginPath(); x.ellipse(cx + t[0] * s, cy + t[1] * s, s * 0.17, s * 0.24, 0, 0, Math.PI * 2); x.fill(); });
+      x.restore();
+    }
+    function arcText(txt, cx, cy, r, mid, dir){
+      x.save(); x.textAlign = "center"; x.textBaseline = "middle";
+      const widths = []; let total = 0;
+      for(const ch of txt){ const w = x.measureText(ch).width / r; widths.push(w); total += w; }
+      let a = dir > 0 ? mid - total / 2 : mid + total / 2;
+      for(let i = 0; i < txt.length; i++){
+        const step = widths[i];
+        const ang = dir > 0 ? a + step / 2 : a - step / 2;
+        x.save(); x.translate(cx, cy); x.rotate(dir > 0 ? ang + Math.PI / 2 : ang - Math.PI / 2);
+        x.fillText(txt[i], 0, dir > 0 ? -r : r);
+        x.restore();
+        a += dir > 0 ? step : -step;
+      }
+      x.restore();
+    }
+    function drawStamp(){
+      const cx = 1030, cy = 452, R = 96;
+      x.save();
+      x.translate(cx, cy); x.rotate(-12 * Math.PI / 180); x.translate(-cx, -cy);
+      x.globalAlpha = 0.96;
+      x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fillStyle = "rgba(18,22,28,0.78)"; x.fill();
+      x.lineWidth = 5; x.strokeStyle = GOLD; x.stroke();
+      x.beginPath(); x.arc(cx, cy, R - 30, 0, Math.PI * 2); x.lineWidth = 2; x.stroke();
+      x.fillStyle = GOLD; x.font = "800 16px Nunito, sans-serif";
+      arcText("DOG PARK LEDGER", cx, cy, R - 15, -Math.PI / 2, 1);
+      arcText("VERIFIED MEMBER CARD", cx, cy, R - 15, Math.PI / 2, -1);
+      paw(cx, cy - 14, 42, GOLD, 1);
+      x.fillStyle = GOLD; x.textAlign = "center"; x.font = "800 15px Nunito, sans-serif";
+      x.fillText(new Date().toLocaleDateString("en-US", {month: "short", day: "2-digit", year: "numeric"}).toUpperCase(), cx, cy + 30);
+      x.font = "700 11px Nunito, sans-serif"; x.fillStyle = "rgba(242,193,78,0.85)";
+      x.fillText("E N T E R E D   I N   T H E   L E D G E R", cx, cy + 50);
+      x.restore();
+    }
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#272d37"); g.addColorStop(1, "#12151a");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const glow = x.createRadialGradient(600, 150, 30, 600, 150, 560);
+    glow.addColorStop(0, "rgba(47,191,113,0.16)"); glow.addColorStop(1, "rgba(47,191,113,0)");
+    x.fillStyle = glow; x.fillRect(0, 0, W, H);
+    paw(96, 528, 130, "#ffffff", 0.035);
+    paw(1120, 120, 170, "#ffffff", 0.03);
+    x.strokeStyle = GOLD; x.lineWidth = 5; rr(x, 10, 10, W - 20, H - 20, 18); x.stroke();
+    x.strokeStyle = "rgba(242,193,78,0.35)"; x.lineWidth = 2; rr(x, 22, 22, W - 44, H - 44, 12); x.stroke();
+    x.fillStyle = GOLD; x.font = "800 17px Nunito, sans-serif"; x.textAlign = "center";
+    x.fillText("D O G   P A R K   G A M E S   ·   S A L E M ,   O R E G O N", W / 2, 56);
+    x.strokeStyle = "rgba(242,193,78,0.4)"; x.lineWidth = 1;
+    x.beginPath(); x.moveTo(60, 48); x.lineTo(290, 48); x.stroke();
+    x.beginPath(); x.moveTo(W - 290, 48); x.lineTo(W - 60, 48); x.stroke();
     x.textAlign = "left";
-    x.fillStyle = "#f2f4f6"; x.font = "800 28px Nunito, sans-serif";
-    x.fillText(rankTitle(c.tot.points) + "  ·  " + c.tot.points + " total points", 50, 330);
-    x.fillStyle = "#f2c14e"; x.font = "800 24px Nunito, sans-serif"; x.textAlign = "right";
-    x.fillText("Trophies: " + tcount + " of " + trophyCase().length, 950, 330);
+    const tagX = 230, tagY = 82, tagW = 740, tagH = 184;
+    x.save();
+    x.shadowColor = "rgba(0,0,0,0.5)"; x.shadowBlur = 24; x.shadowOffsetY = 10;
+    const tg = x.createLinearGradient(0, tagY, 0, tagY + tagH);
+    tg.addColorStop(0, "#e6edf3"); tg.addColorStop(0.45, "#b6c1cc"); tg.addColorStop(0.55, "#a2aeba"); tg.addColorStop(1, "#828e9c");
+    rr(x, tagX, tagY, tagW, tagH, tagH / 2); x.fillStyle = tg; x.fill();
+    x.restore();
+    x.strokeStyle = "#59636e"; x.lineWidth = 3; rr(x, tagX, tagY, tagW, tagH, tagH / 2); x.stroke();
+    x.beginPath(); x.arc(tagX + 54, tagY + tagH / 2, 27, 0, Math.PI * 2); x.strokeStyle = GOLD; x.lineWidth = 5; x.stroke();
+    x.beginPath(); x.arc(tagX + 54, tagY + tagH / 2, 12, 0, Math.PI * 2); x.fillStyle = "#23272e"; x.fill();
+    if(logoImg) x.drawImage(logoImg, tagX + 108, tagY + 30, 124, 124);
+    x.fillStyle = DARK; x.textAlign = "left";
+    x.font = "700 57px Oswald, sans-serif";
+    x.fillText("DOG PARK", tagX + 256, tagY + 84);
+    const nm = String(c.name).toUpperCase().slice(0, 22);
+    x.fillStyle = "#39434e";
+    fitFont(43, "700", "Oswald, sans-serif", nm, tagW - 290);
+    x.fillText(nm, tagX + 258, tagY + 138);
+    x.fillStyle = "#5a6572"; x.font = "800 14px Nunito, sans-serif";
+    x.fillText("O F F I C I A L   M E M B E R   T A G   ·   S E A S O N   O N E", tagX + 258, tagY + 164);
+    const rank = rankTitle(c.tot.points).toUpperCase();
+    x.font = "700 33px Oswald, sans-serif";
+    const rankW = x.measureText(rank).width;
+    x.font = "800 24px Nunito, sans-serif";
+    const ptsTxt = "  ·  " + c.tot.points.toLocaleString("en-US") + " TOTAL POINTS";
+    const ptsW = x.measureText(ptsTxt).width;
+    const lineW = rankW + ptsW;
+    x.font = "700 33px Oswald, sans-serif"; x.fillStyle = GOLD; x.textAlign = "left";
+    x.fillText(rank, (W - lineW) / 2, 322);
+    x.font = "800 24px Nunito, sans-serif"; x.fillStyle = INK;
+    x.fillText(ptsTxt, (W - lineW) / 2 + rankW, 322);
+    x.fillStyle = MUT; x.font = "800 16px Nunito, sans-serif"; x.textAlign = "center";
+    x.fillText("TROPHIES: " + tcount + " OF " + trophyCase().length + (c.sup ? "   ·   PARK SUPPORTER" : ""), W / 2, 350);
     x.textAlign = "left";
-    const stats = [["POINTS", c.tot.points], ["PICKS", c.tot.picks], ["WIN %", pct(c.tot.wins, c.tot.picks) + "%"], ["DIRECT HITS", c.tot.dh]];
+    const stats = [["POINTS", c.tot.points.toLocaleString("en-US"), GREEN], ["PICKS", String(c.tot.picks), GREEN], ["WIN %", pct(c.tot.wins, c.tot.picks) + "%", GREEN], ["DIRECT HITS", String(c.tot.dh), GOLD]];
     stats.forEach((s, i) => {
-      const bx = 48 + i * 228;
-      x.fillStyle = "#12151a"; x.fillRect(bx, 352, 212, 100);
-      x.strokeStyle = "#313947"; x.lineWidth = 2; x.strokeRect(bx, 352, 212, 100);
-      x.fillStyle = "#9aa6b5"; x.font = "800 18px Nunito, sans-serif"; x.fillText(s[0], bx + 18, 386);
-      x.fillStyle = "#f2f4f6"; x.font = "700 44px Oswald, sans-serif"; x.fillText(String(s[1]), bx + 18, 434);
+      const bx = 93 + i * 258, by = 372, bw = 240, bh = 100;
+      x.fillStyle = "#171b21"; rr(x, bx, by, bw, bh, 14); x.fill();
+      x.strokeStyle = "#39424f"; x.lineWidth = 2; rr(x, bx, by, bw, bh, 14); x.stroke();
+      x.fillStyle = s[2]; x.fillRect(bx + 18, by + 15, 34, 5);
+      x.fillStyle = MUT; x.font = "800 16px Nunito, sans-serif"; x.fillText(s[0], bx + 18, by + 46);
+      x.fillStyle = s[0] === "DIRECT HITS" ? GOLD : INK; x.font = "700 44px Oswald, sans-serif"; x.fillText(s[1], bx + 18, by + 88);
     });
-    x.fillStyle = "#1d7a47"; x.fillRect(18, 478, 964, 64);
-    x.fillStyle = "#eafff3"; x.font = "900 23px Nunito, sans-serif"; x.textAlign = "center";
-    x.fillText("Pick the winner. Call the margin. Measure up.", 500, 512);
-    x.fillStyle = "#bff0d4"; x.font = "800 19px Nunito, sans-serif";
-    x.fillText("Play free: dogparkgames.github.io/dog-park", 500, 536);
+    const fg = x.createLinearGradient(0, 516, 0, 572); fg.addColorStop(0, "#2e9e5b"); fg.addColorStop(1, "#1d7a47");
+    x.fillStyle = fg; rr(x, 24, 516, W - 48, 56, 12); x.fill();
+    x.fillStyle = "#ffffff"; x.font = "900 21px Nunito, sans-serif"; x.textAlign = "center";
+    x.fillText("Pick the winner. Call the margin. Measure up.", W / 2, 542);
+    x.fillStyle = "#d9ffe9"; x.font = "800 14px Nunito, sans-serif";
+    x.fillText("PLAY FREE · DOGPARKGAMES.GITHUB.IO/DOG-PARK", W / 2, 563);
     x.textAlign = "left";
+    if(stamped) drawStamp();
     cv.toBlob(blob => {
       if(!blob){ box.textContent = "The image did not render on this device. The season code still works."; return; }
       const url = URL.createObjectURL(blob);
+      if(!stamped){
+        box.textContent = "";
+        const pimg = document.createElement("img");
+        pimg.src = url; pimg.style.width = "100%"; pimg.style.borderRadius = "8px"; pimg.alt = "My Dog Park Dog Tag score card";
+        box.appendChild(pimg);
+        const st = document.createElement("div");
+        st.className = "small"; st.style.marginTop = "8px"; st.textContent = "Stamping your Dog Tag into the Park Ledger...";
+        box.appendChild(st);
+        setTimeout(() => paint(logoImg, true), 650);
+        return;
+      }
       const file = new File([blob], "dog-park-dog-tag-card.png", {type: "image/png"});
       box.textContent = "";
       const img = document.createElement("img");
@@ -2180,7 +2259,7 @@ function drawCardImage(){
       box.appendChild(img);
       const note = document.createElement("div");
       note.className = "small"; note.style.marginTop = "8px";
-      note.textContent = "That is your Dog Tag Score Card, made for Facebook posts. Post it with your invite text (tap INVITE A PLAYER and copy it) so friends reach the game and your card in one tap.";
+      note.textContent = "That is your Dog Tag Score Card, stamped into the Park Ledger with today's date. Post it with your invite text (tap INVITE A PLAYER and copy it) so friends reach the game and your card in one tap.";
       box.appendChild(note);
       const a = document.createElement("a");
       a.href = url; a.download = "dog-park-dog-tag-card.png"; a.className = "btn ghost small"; a.style.marginTop = "8px"; a.textContent = "SAVE THE IMAGE";
@@ -2195,6 +2274,7 @@ function drawCardImage(){
         } else { note.textContent = "This browser cannot share images directly. SAVE THE IMAGE and post it from your photos instead."; }
       });
       box.appendChild(shareImgBtn);
+      if(img.animate) img.animate([{transform: "scale(1.04)"}, {transform: "scale(1)"}], {duration: 340, easing: "cubic-bezier(.2,2.4,.4,1)"});
     }, "image/png");
   }
 }
