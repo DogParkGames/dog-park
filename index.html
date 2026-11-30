@@ -212,7 +212,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S10 · November 29, 2026
+    Game build S11 · November 29, 2026
   </footer>
 </div>
 <script>
@@ -491,8 +491,7 @@ function gameCard(ev){
   const started = ev.state !== "pre";
   const live = ev.state === "in";
   const fin = ev.state === "post";
-  const parkNote = (!started && ev.sport !== "UFC" && parkGame && parkGame.n >= 1 && !parkGame.ysReady)
-    ? '<div class="yslab" style="letter-spacing:.5px;text-transform:none;color:var(--blue)">Park: ' + parkGame.n + ' pick' + (parkGame.n === 1 ? "" : "s") + ' in \u00b7 Park Yardstick opens at 3</div>' : "";
+  const parkNote = "";
   let center;
   if(ev.sport === "UFC" && (fin || live)){
     center = fin
@@ -890,7 +889,7 @@ function parkMeterHTML(){
         if(df > 0.24) wider++; else if(df < -0.24) tighter++; else level++;
         leans.push({label: ev.away.abbr + " at " + ev.home.abbr, diff: Math.round(10 * df) / 10, n: pg.n});
       }
-      if(pg.n >= 3 && ev.state !== "post"){
+      if(pg.n >= 1 && ev.state !== "post"){
         const top = Math.max(pg.homePct, pg.awayPct);
         if(!consensus || top > consensus.top) consensus = {top: top, side: pg.homePct >= pg.awayPct ? "home" : "away", ev: ev, n: pg.n};
       }
@@ -902,7 +901,7 @@ function parkMeterHTML(){
         if(pe < le - 1e-9) hhPark++; else if(le < pe - 1e-9) hhLine++; else hhEven++;
         hhParkMiss.push(pe); lineMisses.push(le);
       }
-      if(pg.n >= 3 && ev.state === "post" && ev.completed){
+      if(pg.n >= 1 && ev.state === "post" && ev.completed){
         const majHome = pg.homePct >= pg.awayPct;
         const hasScore = ev.home.score !== null && ev.away.score !== null;
         const homeWon = ev.home.winner || (hasScore && ev.home.score > ev.away.score);
@@ -1585,7 +1584,7 @@ function parkCompute(ev, agg){
   const ysSigned = n ? Math.round(10 * (agg.homeSum - agg.awaySum) / n) / 10 : 0;
   const favAbbr = ysSigned === 0 ? null : (ysSigned > 0 ? ev.home.abbr : ev.away.abbr);
   return {n:n, homeN:agg.homeN, awayN:agg.awayN, homePct: agg.homePct, awayPct: agg.awayPct,
-    ysSigned: ysSigned, ysReady: n >= 3,
+    ysSigned: ysSigned, ysReady: n >= 1,
     ysText: ysSigned === 0 ? "dead even" : favAbbr + " by " + Math.abs(ysSigned)};
 }
 async function fetchPark(ids){
