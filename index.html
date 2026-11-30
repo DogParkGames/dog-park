@@ -214,7 +214,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S12 · November 29, 2026
+    Game build S13 · November 29, 2026
   </footer>
 </div>
 <script>
@@ -1355,8 +1355,13 @@ function myGraphsHTML(){
     const avgPts = Math.round(10 * all.reduce((s, x) => s + x.p.pts, 0) / all.length) / 10;
     h += '<div class="small" style="font-weight:800;letter-spacing:.05em;margin-top:6px">MY CALL vs THE RESULT</div><div class="small mut"><span style="color:var(--green)">❚</span> my call <span style="color:var(--gold)">❚</span> the result</div>';
     h += '<div class="small mut">Your whole archive: ' + all.length + ' graded pick' + (all.length === 1 ? "" : "s") + ' · ' + dhN + ' Direct Hit' + (dhN === 1 ? "" : "s") + ' · ' + avgPts + ' pts per pick on average. A minus result means your team lost by that many.</div>';
-    if(all.length > 16) h += '<div class="small mut">Bars show your last 16 graded picks; the summary above covers the whole archive.</div>';
-    const items = all.slice(0, 16).map(x => {
+    const recent = all.slice(0, 16);
+    const recentIds = {}; recent.forEach(x => { recentIds[x.id] = 1; });
+    const dhExtra = all.filter(x => x.p.dh && !recentIds[x.id]);
+    const shown = recent.concat(dhExtra);
+    if(dhExtra.length) h += '<div class="small mut">Bars show your last 16 graded picks plus every Direct Hit, so a Direct Hit never falls off the graph. The summary above covers the whole archive.</div>';
+    else if(all.length > 16) h += '<div class="small mut">Bars show your last 16 graded picks; the summary above covers the whole archive.</div>';
+    const items = shown.map(x => {
       const res = x.p.sport === "UFC" ? x.p.actualMargin : (x.p.win ? x.p.actualMargin : -x.p.actualMargin);
       const lab = x.p.sport === "UFC" ? (x.p.awayName + " vs " + x.p.homeName) : (x.p.awayAbbr + " at " + x.p.homeAbbr);
       return {lab: lab, call: x.p.margin, res: res, pts: x.p.pts, dh: !!x.p.dh};
@@ -2114,12 +2119,20 @@ function drawCardImage(){
   const box = document.getElementById("shareBox");
   box.style.display = "block"; box.textContent = "Stamping your Dog Tag card...";
   const logo = new Image();
-  let started = false;
-  const go = () => { if(started) return; started = true; paint(logo.complete && logo.naturalWidth ? logo : null, false); };
-  logo.onload = go; logo.onerror = go;
+  const horns = new Image();
+  let started = false, logoDone = false, hornsDone = false, fontsDone = !(document.fonts && document.fonts.ready);
+  const tryGo = () => {
+    if(started || !logoDone || !hornsDone || !fontsDone) return;
+    started = true;
+    paint(logo.complete && logo.naturalWidth ? logo : null, false, horns.complete && horns.naturalWidth ? horns : null);
+  };
+  const force = () => { logoDone = true; hornsDone = true; fontsDone = true; tryGo(); };
+  logo.onload = () => { logoDone = true; tryGo(); }; logo.onerror = () => { logoDone = true; tryGo(); };
+  horns.onload = () => { hornsDone = true; tryGo(); }; horns.onerror = () => { hornsDone = true; tryGo(); };
   logo.src = "dog-park-logo.png";
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(go, 60));
-  setTimeout(go, 1500);
+  horns.src = "cc-horns.png";
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontsDone = true; tryGo(); });
+  setTimeout(force, 1500);
   function rr(x, a, b, w, h, r){
     x.beginPath();
     x.moveTo(a + r, b);
@@ -2129,7 +2142,7 @@ function drawCardImage(){
     x.arcTo(a, b, a + w, b, r);
     x.closePath();
   }
-  function paint(logoImg, stamped){
+  function paint(logoImg, stamped, hornsImg){
     const W = 1200, H = 630;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const x = cv.getContext("2d");
@@ -2160,7 +2173,7 @@ function drawCardImage(){
       }
       x.restore();
     }
-    function drawStamp(){
+    function drawStamp(hornsImg){
       const cx = 1030, cy = 452, R = 96;
       x.save();
       x.translate(cx, cy); x.rotate(-12 * Math.PI / 180); x.translate(-cx, -cy);
@@ -2171,7 +2184,12 @@ function drawCardImage(){
       x.fillStyle = GOLD; x.font = "800 16px Nunito, sans-serif";
       arcText("DOG PARK LEDGER", cx, cy, R - 15, -Math.PI / 2, 1);
       arcText("VERIFIED MEMBER CARD", cx, cy, R - 15, Math.PI / 2, -1);
-      paw(cx, cy - 14, 42, GOLD, 1);
+      if(hornsImg){
+        x.beginPath(); x.arc(cx, cy - 12, 35, 0, Math.PI * 2); x.fillStyle = GOLD; x.fill();
+        x.drawImage(hornsImg, cx - 30, cy - 42, 60, 60);
+      } else {
+        paw(cx, cy - 14, 42, GOLD, 1);
+      }
       x.fillStyle = GOLD; x.textAlign = "center"; x.font = "800 15px Nunito, sans-serif";
       x.fillText(new Date().toLocaleDateString("en-US", {month: "short", day: "2-digit", year: "numeric"}).toUpperCase(), cx, cy + 30);
       x.font = "700 11px Nunito, sans-serif"; x.fillStyle = "rgba(242,193,78,0.85)";
@@ -2243,7 +2261,7 @@ function drawCardImage(){
     x.fillStyle = "#d9ffe9"; x.font = "800 14px Nunito, sans-serif";
     x.fillText("PLAY FREE · DOGPARKGAMES.GITHUB.IO/DOG-PARK", W / 2, 563);
     x.textAlign = "left";
-    if(stamped) drawStamp();
+    if(stamped) drawStamp(hornsImg);
     cv.toBlob(blob => {
       if(!blob){ box.textContent = "The image did not render on this device. The season code still works."; return; }
       const url = URL.createObjectURL(blob);
@@ -2255,7 +2273,7 @@ function drawCardImage(){
         const st = document.createElement("div");
         st.className = "small"; st.style.marginTop = "8px"; st.textContent = "Stamping your Dog Tag into the Park Ledger...";
         box.appendChild(st);
-        setTimeout(() => paint(logoImg, true), 650);
+        setTimeout(() => paint(logoImg, true, hornsImg), 650);
         return;
       }
       const file = new File([blob], "dog-park-dog-tag-card.png", {type: "image/png"});
@@ -2274,10 +2292,30 @@ function drawCardImage(){
       const shareImgBtn = document.createElement("button");
       shareImgBtn.className = "btn small"; shareImgBtn.style.marginTop = "8px"; shareImgBtn.style.marginLeft = "8px"; shareImgBtn.textContent = "\ud83d\udce4 SHARE THE IMAGE";
       shareImgBtn.addEventListener("click", () => {
+        const saveFallback = (why) => {
+          try{ a.click(); }catch(e){}
+          note.textContent = why + " The image was saved to your device instead: post it from your photos.";
+        };
+        note.textContent = "Opening share...";
         if(navigator.canShare && navigator.canShare({files: [file]})){
-          try{ const pr = navigator.share({files: [file], title: "Dog Park Dog Tag Score Card", text: text}); if(pr && pr.catch) pr.catch(() => { note.textContent = "Sharing did not open here. SAVE THE IMAGE and post it from your photos instead."; }); }
-          catch(e){ note.textContent = "Sharing did not open here. SAVE THE IMAGE and post it from your photos instead."; }
-        } else { note.textContent = "This browser cannot share images directly. SAVE THE IMAGE and post it from your photos instead."; }
+          try{
+            const pr = navigator.share({files: [file], title: "Dog Park Dog Tag Score Card"});
+            if(pr && pr.catch) pr.catch(err => {
+              if(err && err.name === "AbortError") note.textContent = "Share closed. Tap SHARE THE IMAGE to try again, or SAVE THE IMAGE and post it from your photos.";
+              else saveFallback("Sharing did not open here.");
+            });
+          }catch(e){ saveFallback("Sharing did not open here."); }
+        } else if(navigator.share){
+          try{
+            const pr = navigator.share({title: "Dog Park Dog Tag Score Card", text: text});
+            if(pr && pr.catch) pr.catch(err => {
+              if(err && err.name === "AbortError") note.textContent = "Share closed. Tap SHARE THE IMAGE to try again, or SAVE THE IMAGE and post it from your photos.";
+              else saveFallback("Sharing did not open here.");
+            });
+          }catch(e){ saveFallback("Sharing did not open here."); }
+        } else {
+          saveFallback("This browser cannot share directly.");
+        }
       });
       box.appendChild(shareImgBtn);
       if(img.animate) img.animate([{transform: "scale(1.04)"}, {transform: "scale(1)"}], {duration: 340, easing: "cubic-bezier(.2,2.4,.4,1)"});
