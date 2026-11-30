@@ -212,7 +212,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S8 · November 29, 2026
+    Game build S9 · November 29, 2026
   </footer>
 </div>
 <script>
@@ -1631,6 +1631,8 @@ async function parkSyncCard(){
     const np = { hometown: res.hometown || "", favs: res.favs || {} };
     if(JSON.stringify(np) !== JSON.stringify(save.profile || {})){ save.profile = np; changed = true; }
   }
+  const jobs = [];
+  let nRes = 0, nPick = 0;
   const serverIds = {};
   for(const sp of res.picks){
     serverIds[sp.gameId] = sp;
@@ -1656,13 +1658,12 @@ async function parkSyncCard(){
           changed = true;
         }
       }
+      else if(lp.pts !== null && lp.pts !== undefined){ jobs.push(parkPushResult(sp.gameId)); nRes++; }
       if((lp.parkCall === null || lp.parkCall === undefined) && sp.parkCall !== null && sp.parkCall !== undefined){ lp.parkCall = sp.parkCall; changed = true; }
       if((lp.lineCall === null || lp.lineCall === undefined) && sp.lineCall !== null && sp.lineCall !== undefined){ lp.lineCall = sp.lineCall; changed = true; }
       if(!sp.awayAbbr && lp.awayAbbr) parkPostPickObj(sp.gameId);
     }
   }
-  const jobs = [];
-  let nRes = 0, nPick = 0;
   for(const id of Object.keys(save.picks)){
     if(serverIds[id]) continue;
     const lp = save.picks[id];
