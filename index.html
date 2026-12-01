@@ -214,7 +214,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S13 · November 29, 2026
+    Game build S14 · December 1, 2026
   </footer>
 </div>
 <script>
@@ -1206,6 +1206,10 @@ function savePick(ev, side, margin){
     pts: null, dh: false
   };
   store();
+  const svd = save.picks[ev.id];
+  drafts[ev.id] = ev.sport === "UFC"
+    ? {side: side, margin: margin, touched: false, frozen: margin}
+    : {side: side, dev: devFromMargin(ev, svd), touched: false, frozen: margin};
   parkPostPick(ev);
 }
 
