@@ -214,7 +214,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S14 · December 1, 2026
+    Game build S15 · December 7, 2026
   </footer>
 </div>
 <script>
@@ -2297,8 +2297,7 @@ function drawCardImage(){
       shareImgBtn.className = "btn small"; shareImgBtn.style.marginTop = "8px"; shareImgBtn.style.marginLeft = "8px"; shareImgBtn.textContent = "\ud83d\udce4 SHARE THE IMAGE";
       shareImgBtn.addEventListener("click", () => {
         const saveFallback = (why) => {
-          try{ a.click(); }catch(e){}
-          note.textContent = why + " The image was saved to your device instead: post it from your photos.";
+          note.textContent = why + " Long-press the card image above and pick Share or Save from the menu that pops up, or tap SAVE THE IMAGE and post it from your photos.";
         };
         note.textContent = "Opening share...";
         if(navigator.canShare && navigator.canShare({files: [file]})){
@@ -2330,19 +2329,49 @@ function legacyCopy_(text){
   try{ const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand("copy"); ta.remove(); return true; }catch(e){ return false; }
 }
-function copyOut(text, box){
-  function done(ok){ if(box){ box.style.display = "block"; box.textContent = text + (ok ? "\n\n(Copied: paste it anywhere.)" : "\n\n(Long-press or select the text above to copy it.)"); } }
+function copyOut(text, box, withLinks){
+  function done(ok){ if(box){ box.style.display = "block"; box.textContent = text + (ok ? "\n\n(Copied: paste it anywhere.)" : "\n\n(Long-press or select the text above to copy it.)"); if(withLinks) addShareLinks(box, text); } }
   try{
     if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(legacyCopy_(text))); }
     else done(legacyCopy_(text));
   }catch(e){ done(legacyCopy_(text)); }
 }
+function shareTargets_(text){
+  const page = "https://dogparkgames.github.io/dog-park/";
+  const enc = encodeURIComponent(text);
+  return [
+    ["FACEBOOK", "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(page) + "&quote=" + enc],
+    ["X", "https://twitter.com/intent/tweet?text=" + enc],
+    ["WHATSAPP", "https://wa.me/?text=" + enc],
+    ["TEXT IT", "sms:?&body=" + enc],
+    ["EMAIL", "mailto:?subject=" + encodeURIComponent("Dog Park") + "&body=" + enc]
+  ];
+}
+function addShareLinks(box, text){
+  if(!box) return;
+  const row = document.createElement("div");
+  row.style.marginTop = "10px";
+  const label = document.createElement("div");
+  label.className = "small mut"; label.textContent = "Share it straight to:";
+  row.appendChild(label);
+  shareTargets_(text).forEach(pair => {
+    const a = document.createElement("a");
+    a.className = "btn ghost small"; a.style.display = "inline-block"; a.style.margin = "6px 6px 0 0";
+    a.textContent = pair[0]; a.href = pair[1]; a.target = "_blank"; a.rel = "noopener";
+    row.appendChild(a);
+  });
+  box.appendChild(row);
+}
 function shareOut(title, text, box){
-  if(box){ box.style.display = "block"; box.textContent = text + "\n\n(If the share sheet did not open, the text above is ready to copy.)"; }
+  if(box){ box.style.display = "block"; box.textContent = text + "\n\n(Share buttons are below. If the share sheet did not open, the text above is ready to copy.)"; addShareLinks(box, text); }
+  const fallbackCopy = () => copyOut(text, box, true);
   try{
-    if(navigator.share){ const p = navigator.share({title: title, text: text}); if(p && p.catch) p.catch(() => copyOut(text, box)); }
-    else copyOut(text, box);
-  }catch(e){ copyOut(text, box); }
+    if(navigator.share){
+      const p = navigator.share({title: title, text: text});
+      if(p && p.catch) p.catch(err => { if(!(err && err.name === "AbortError")) fallbackCopy(); });
+    }
+    else fallbackCopy();
+  }catch(e){ fallbackCopy(); }
 }
 function safeWire(fn){ try{ fn(); }catch(e){} }
 function personalStatsHTML(){
