@@ -34,6 +34,10 @@ nav.sports button{font-family:Oswald,sans-serif; font-size:16px; letter-spacing:
   border:2px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer}
 nav.sports button.on{background:var(--green); border-color:var(--green); color:#08130c; font-weight:700}
 nav.sports button.live.on{background:var(--red); border-color:var(--red); color:#fff}
+.daynav{display:flex; gap:6px; overflow-x:auto; padding:4px 2px 10px; margin:0 0 4px; scrollbar-width:thin}
+.daynav button{flex:none; font-family:Oswald,sans-serif; font-size:13px; letter-spacing:.5px; padding:7px 12px; border-radius:999px;
+  border:2px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; white-space:nowrap}
+.daynav button.on{background:var(--gold); border-color:var(--gold); color:#1a1405; font-weight:700}
 nav.sports button .dot{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--red); margin-right:6px; animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 .updated{text-align:center; color:var(--mut); font-size:12.5px; margin:8px 0 14px}
@@ -197,7 +201,7 @@ input,textarea,select,button{max-width:100%}
       <div class="logo">DOG <span class="y">PARK</span></div>
       <div class="parksub">Pick the winner. Call the margin. <b>Measure up.</b></div>
       <ol class="rulelist">
-        <li><b>Pick the winner and call the margin.</b> Your pick locks the moment the game starts.</li>
+        <li><b>Pick the winner and call the margin.</b> Your pick locks the moment the game starts. Use the day buttons above the games to pick up to two weeks ahead, and change any pick until its game starts.</li>
         <li><b>Scoring, the Direct Hit way:</b> call the exact margin for <b>100 points</b>. Every point you are off inside ten costs 10. Miss the winner or land outside ten and it scores 0. No negatives, ever. On a UFC fight, call the winner and the round it ends.</li>
         <li><b>One account per person.</b> Members verify with an email code, so the Park's numbers stay honest: no fake players, no spam, no stuffing the Yardstick. Your username becomes the name on your Score Card, and once it is verified it is yours alone, so nobody can be mistaken for you.</li>
         <li><b>One stamp is your registration.</b> Pick one name, stamp it once, and it shows with an @ everywhere: your Score Card, the Park Board and your picks. Playing takes a registered stamp: register with an email code and the name is yours alone in every browser. Your picks count in the Park Yardstick and standings, and talking in the Park unlocks. There is no guest play: a pick only counts when it is stamped to a member.</li>
@@ -214,7 +218,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S15 · December 7, 2026
+    Game build S16 · December 11, 2026
   </footer>
 </div>
 <script>
@@ -234,6 +238,9 @@ const SAVE_KEY = "fySaveV1";
 let save = loadSave();
 let view = "NFL"; // sport key, "LIVE", or "YARD"
 let feed = {};    // sport -> {events:[], at:Date, error:bool}
+let aheadOffset = 0;   // 0 = today board, 1..13 = pick ahead that many days
+let aheadFeed = {};    // "SPORT|offset" -> {events:[], at:Date, error:bool}
+const AHEAD_DAYS = 14; // today plus 13 days ahead
 let refreshTimer = null;
 
 function newGuestId(){
@@ -360,6 +367,65 @@ async function fetchSport(sport){
   }catch(e){
     feed[sport] = {events: (feed[sport] || {}).events || [], at: new Date(), error:true};
   }
+}
+function aheadDate(offset){
+  const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + offset); return d;
+}
+function espnDateStr(d){
+  return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+}
+function dayLabel(offset){
+  if(offset === 0) return "TODAY";
+  if(offset === 1) return "TOMORROW";
+  return aheadDate(offset).toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"}).toUpperCase();
+}
+async function fetchAhead(sport, offset){
+  const key = sport + "|" + offset;
+  if(aheadFeed[key] && !aheadFeed[key].error) return;
+  aheadFeed[key] = {events: [], at: new Date(), error:false, loading:true};
+  try{
+    const r = await fetch(API + SPORTS[sport].path + "/scoreboard?dates=" + espnDateStr(aheadDate(offset)) + "&limit=200");
+    if(!r.ok) throw new Error("feed");
+    const data = await r.json();
+    let events;
+    if(sport === "UFC"){
+      events = [];
+      for(const raw of (data.events || [])){
+        const comps = (raw.competitions || []).slice().reverse();
+        comps.forEach((comp, i) => events.push(normalizeBout(raw, comp, i === 0)));
+      }
+    } else {
+      events = (data.events || []).map(e => normalizeEvent(e, sport));
+    }
+    aheadFeed[key] = {events: events, at: new Date(), error:false, loading:false};
+    if(!save.lineSnap) save.lineSnap = {};
+    let snapChanged = false;
+    for(const ev of events){
+      if(ev.yardstick && ev.state === "pre"){
+        const ls = ev.yardstick.side === "home" ? ev.yardstick.margin : -ev.yardstick.margin;
+        if(save.lineSnap[ev.id] !== ls){ save.lineSnap[ev.id] = ls; snapChanged = true; }
+      }
+    }
+    if(snapChanged) store();
+    await fetchPark(events.map(e => e.id));
+  }catch(e){
+    aheadFeed[key] = {events: [], at: new Date(), error:true, loading:false};
+  }
+  if(view === sport && aheadOffset === offset) render();
+}
+function dayNavHTML(){
+  let h = '<div class="daynav" id="dayNav">';
+  for(let o = 0; o < AHEAD_DAYS; o++){
+    h += '<button data-ahead="' + o + '" class="' + (aheadOffset === o ? "on" : "") + '">' + dayLabel(o) + '</button>';
+  }
+  return h + '</div>';
+}
+function wireDayNav(root){
+  root.querySelectorAll("[data-ahead]").forEach(btn => btn.addEventListener("click", () => {
+    aheadOffset = parseInt(btn.dataset.ahead, 10);
+    render();
+    window.scrollTo(0, 0);
+  }));
 }
 function pickSideFor(pick, ev){
   if(pick.sport === "UFC"){
@@ -827,8 +893,8 @@ function guestBrowserBanner(){
   if(save.member || save.noBanner || !inAppBrowser()) return "";
   return '<div class="card" style="border:2px solid var(--gold);text-align:center"><div style="font-weight:900">\u26a0\ufe0f YOU ARE IN AN APP BROWSER</div><div class="small" style="margin-top:4px">This built-in browser keeps its own separate card, so picks made here will not show in Chrome, and your Chrome card will not show here. Open Dog Park in Chrome for your main card, or join the Park and your member card follows you to every browser.</div><div style="margin-top:8px"><a class="btn" href="intent://dogparkgames.github.io/dog-park/#Intent;scheme=https;package=com.android.chrome;end">OPEN IN CHROME</a> <button class="btn ghost" data-banneroff="1">PLAY HERE ANYWAY</button></div></div>';
 }
-function pickCounts(k){
-  const evs = (feed[k] || {}).events || [];
+function pickCounts(k, evsOpt){
+  const evs = evsOpt || (feed[k] || {}).events || [];
   let open = 0, picked = 0, onBoard = 0;
   for(const ev of evs){
     if(save.picks[ev.id]) onBoard++;
@@ -836,8 +902,8 @@ function pickCounts(k){
   }
   return {open: open, picked: picked, left: open - picked, onBoard: onBoard};
 }
-function picksStripHTML(k){
-  const c = pickCounts(k);
+function picksStripHTML(k, evsOpt){
+  const c = pickCounts(k, evsOpt);
   if(!c.open && !c.onBoard) return "";
   let line;
   if(!c.open) line = 'No ' + SPORTS[k].label + ' games are open for picking right now. Your picks on the board: <b>' + c.onBoard + '</b>.';
@@ -858,11 +924,36 @@ function picksBySportHTML(){
   return '<div class="card"><div style="font-weight:900;letter-spacing:.08em;text-align:center">\ud83c\udfaf YOUR PICKS BY SPORT</div><div style="margin-top:8px">' + rows + '</div><div class="small mut" style="margin-top:6px">Open games are the ones that have not started yet. Picks lock at game time.</div></div>';
 }
 function renderSport(sport){
-  const f = feed[sport];
   const v = document.getElementById("view");
-  if(!f){ v.innerHTML = '<div class="card">Loading the ' + SPORTS[sport].label + ' games...</div>'; return; }
-  if(f.error && !f.events.length){ v.innerHTML = '<div class="err">The score feed did not answer. Your picks are safe.<br><button class="btn small" onclick="refresh(true)">Try again</button></div>'; return; }
-  if(!f.events.length){ v.innerHTML = '<div class="card">No games on the board right now for ' + SPORTS[sport].label + '. Check back on game day.</div>'; return; }
+  const nav = dayNavHTML();
+  let f, aheadHead = "";
+  if(aheadOffset > 0){
+    const key = sport + "|" + aheadOffset;
+    f = aheadFeed[key];
+    const when = aheadDate(aheadOffset).toLocaleDateString([], {weekday:"long", month:"long", day:"numeric"});
+    aheadHead = '<div class="card" style="text-align:center"><div style="font-weight:900;letter-spacing:.08em">📅 PICK AHEAD · ' + esc(when.toUpperCase()) + '</div><div class="small mut" style="margin-top:3px">Picks made now are saved in the Park and lock when each game starts. Change any pick until then.</div></div>';
+    if(!f || f.loading){
+      if(!f) fetchAhead(sport, aheadOffset);
+      v.innerHTML = guestBrowserBanner() + nav + aheadHead + '<div class="card">Loading the ' + SPORTS[sport].label + ' games for ' + esc(when) + '...</div>';
+      wireDayNav(v); return;
+    }
+    if(f.error && !f.events.length){
+      v.innerHTML = guestBrowserBanner() + nav + aheadHead + '<div class="err">The score feed did not answer for that day. Your picks are safe.<br><button class="btn small" id="aheadRetry">Try again</button></div>';
+      wireDayNav(v);
+      const rb = document.getElementById("aheadRetry");
+      if(rb) rb.addEventListener("click", () => { delete aheadFeed[key]; render(); });
+      return;
+    }
+    if(!f.events.length){
+      v.innerHTML = guestBrowserBanner() + nav + aheadHead + '<div class="card">No ' + SPORTS[sport].label + ' games on ' + esc(when) + '. Pick another day above.</div>';
+      wireDayNav(v); return;
+    }
+  } else {
+    f = feed[sport];
+    if(!f){ v.innerHTML = nav + '<div class="card">Loading the ' + SPORTS[sport].label + ' games...</div>'; wireDayNav(v); return; }
+    if(f.error && !f.events.length){ v.innerHTML = nav + '<div class="err">The score feed did not answer. Your picks are safe.<br><button class="btn small" onclick="refresh(true)">Try again</button></div>'; wireDayNav(v); return; }
+    if(!f.events.length){ v.innerHTML = nav + '<div class="card">No games on the board right now for ' + SPORTS[sport].label + '. Tap a day above to pick ahead.</div>'; wireDayNav(v); return; }
+  }
   const sorted = sport === "UFC" ? f.events.slice() : f.events.slice().sort((a, b) => new Date(a.date) - new Date(b.date));
   let cardsHtml = "";
   if(sport === "UFC"){
@@ -874,8 +965,8 @@ function renderSport(sport){
   } else {
     cardsHtml = sorted.map(gameCard).join("");
   }
-  v.innerHTML = guestBrowserBanner() + picksStripHTML(sport) + parkLineHTML(sorted.map(e => e.id)) + cardsHtml;
-  wirePickControls(v); wireInfo(v); wireOpenTalk(v);
+  v.innerHTML = guestBrowserBanner() + nav + aheadHead + picksStripHTML(sport, aheadOffset > 0 ? sorted : null) + parkLineHTML(sorted.map(e => e.id)) + cardsHtml;
+  wireDayNav(v); wirePickControls(v); wireInfo(v); wireOpenTalk(v);
 }
 function parkMeterHTML(){
   let totalPicks = 0, covered = 0, board = 0;
@@ -1195,6 +1286,7 @@ function wireInfo(root){
 }
 function findEvent(id){
   for(const k of Object.keys(feed)){ const ev = (feed[k].events || []).find(e => e.id === id); if(ev) return ev; }
+  for(const k of Object.keys(aheadFeed)){ const ev = (aheadFeed[k].events || []).find(e => e.id === id); if(ev) return ev; }
   return null;
 }
 function savePick(ev, side, margin){
@@ -2481,6 +2573,7 @@ async function refresh(rerender){
   if(!save.lineSnap) save.lineSnap = {};
   let snapChanged = false;
   const boardIds = new Set(ids);
+  for(const id of Object.keys(save.picks)){ const p = save.picks[id]; if(p.pts === null || p.pts === undefined) boardIds.add(id); }
   for(const k of Object.keys(SPORTS)) for(const ev of (feed[k] || {}).events || []){
     if(ev.yardstick && ev.state !== "post"){
       const ls = ev.yardstick.side === "home" ? ev.yardstick.margin : -ev.yardstick.margin;
