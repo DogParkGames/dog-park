@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Yardstick Game: One Game. One Call. Closest Wins.</title>
+<meta name="description" content="The Yardstick Game from Dog Park. One featured game a day. Everybody calls the winner and the margin. Closest call wins the day. Free to play.">
+<meta property="og:title" content="The Yardstick Game">
+<meta property="og:description" content="One game. One call. Closest wins the day.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://dogparkgames.github.io/dog-park/og-card.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14171c;--panel:#1d2129;--panel2:#232833;--line:#313947;--ink:#f2f4f6;--mut:#9aa6b5;--green:#2fbf71;--gold:#f2c14e;--red:#ff5252}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 60px}
+header.top{text-align:center;padding:26px 10px 8px}
+header.top img{width:84px;height:84px;object-fit:contain}
+.logo{font-family:Oswald,sans-serif;font-size:clamp(34px,8vw,52px);font-weight:700;letter-spacing:2px;line-height:1.05}
+.logo .y{color:var(--gold)}
+.tagline{color:var(--mut);font-weight:700;margin-top:6px;font-size:15px}
+.tagline b{color:var(--gold)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.card.hero{border-color:var(--gold)}
+.rankline{font-family:Oswald,sans-serif;letter-spacing:1.5px;font-size:19px;text-align:center}
+.small{font-size:13px}.mut{color:var(--mut)}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:10px}
+.team{text-align:center}
+.team .abbr{font-family:Oswald,sans-serif;font-size:30px;font-weight:700;letter-spacing:1px}
+.team .tname{color:var(--mut);font-size:12.5px;font-weight:700}
+.team .rec{color:var(--gold);font-size:12px;font-weight:900}
+.center{text-align:center;min-width:92px}
+.center .ys{font-family:Oswald,sans-serif;font-size:24px}
+.center .yslab{font-size:10px;letter-spacing:2px;color:var(--mut);font-weight:900}
+.meta{text-align:center;color:var(--mut);font-size:13.5px;font-weight:700;margin-top:10px}
+.meta .lock{color:var(--gold)}
+.pickbtns{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.pickbtns button{flex:1;max-width:240px;padding:12px;border-radius:10px;border:2px solid var(--line);background:#171b22;color:var(--ink);font-family:Oswald,sans-serif;font-size:17px;letter-spacing:.5px;cursor:pointer}
+.pickbtns button.on{border-color:var(--green);background:rgba(47,191,113,.16)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.stepper button{width:52px;height:52px;border-radius:12px;border:2px solid var(--line);background:#171b22;color:var(--ink);font-size:26px;font-weight:900;cursor:pointer}
+.stepper .mval{font-family:Oswald,sans-serif;font-size:40px;color:var(--gold);min-width:76px;text-align:center}
+.stepper .mlab{font-size:11px;letter-spacing:2px;color:var(--mut);font-weight:900;text-align:center}
+.callread{text-align:center;font-weight:900;margin-top:12px;font-size:16px}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;border:2px solid var(--green);background:var(--green);color:#08130c;font-family:Oswald,sans-serif;font-size:16px;letter-spacing:1px;cursor:pointer;margin:6px 4px 0}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text]{width:100%;max-width:320px;padding:12px;border-radius:10px;border:2px solid var(--line);background:#12151a;color:var(--ink);font-size:16px;font-weight:700;text-align:center}
+.centerbox{text-align:center}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th{font-family:Oswald,sans-serif;letter-spacing:1px;color:var(--mut);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px dashed #232833;font-weight:700}
+.dh{color:var(--gold);font-weight:900}
+footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px;line-height:1.6}
+footer a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <img src="dog-park-logo.png" alt="Dog Park shield">
+  <div class="logo">THE <span class="y">YARDSTICK</span> GAME</div>
+  <div class="tagline">One game. One call. <b>Closest wins the day.</b></div>
+</header>
+<div id="app"><div class="card centerbox">Loading today's game...</div></div>
+<footer>
+  Free to play, bragging rights only. Scores and schedules live from the ESPN feed.<br>
+  Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em.<br>
+  Yardstick Game build Y1 · December 11, 2026
+</footer>
+</div>
+<script>
+"use strict";
+const SPORTS = {
+  NFL:  {label:"NFL", path:"football/nfl", max:45, tier:5},
+  NBA:  {label:"NBA", path:"basketball/nba", max:45, tier:4},
+  NCAAF:{label:"COLLEGE FOOTBALL", path:"football/college-football", max:55, tier:3},
+  NCAAB:{label:"COLLEGE BASKETBALL", path:"basketball/mens-college-basketball", max:45, tier:2},
+  NHL:  {label:"NHL", path:"hockey/nhl", max:8, tier:1}
+};
+const API = "https://site.api.espn.com/apis/site/v2/sports/";
+const PARK_API = "https://script.google.com/macros/s/AKfycbw_zZVUnWKSGJUOT_vqODqUc_Fu9M_BaSxX7HkWM-tSxpdWBqCWtwYqNoavn56UK4eSlg/exec";
+const YARD_KEY = "yardSaveV1";
+let featured = null;      // today's game event
+let yardCalls = [];       // all calls from Brain
+let draft = {side:null, margin:3};
+let draftName = "";
+let msg = "";
+let loaded = false;
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function loadYard(){ try{ return JSON.parse(localStorage.getItem(YARD_KEY)) || {}; }catch(e){ return {}; } }
+function saveYard(o){ localStorage.setItem(YARD_KEY, JSON.stringify(o)); }
+function myName(){
+  const y = loadYard();
+  if(y.name) return y.name;
+  try{ const s = JSON.parse(localStorage.getItem("fySaveV1"));
+    if(s && s.member && s.member.username) return s.member.username;
+    if(s && s.name) return String(s.name).replace(/^@+/,"");
+  }catch(e){}
+  return "";
+}
+function dateKey(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function espnDate(d){ return d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0"); }
+function todayKey(){ return dateKey(new Date()); }
+function yesterdayKey(){ const d = new Date(); d.setDate(d.getDate()-1); return dateKey(d); }
+
+function normalizeEvent(raw, sport){
+  const comp = (raw.competitions || [])[0] || {};
+  const cs = comp.competitors || [];
+  const home = cs.find(c => c.homeAway === "home") || {};
+  const away = cs.find(c => c.homeAway === "away") || {};
+  const st = (raw.status && raw.status.type) || {};
+  const odds = (comp.odds || [])[0] || {};
+  const ev = {
+    id: String(raw.id), sport: sport, date: raw.date, name: raw.name || "",
+    state: st.state || "pre", completed: !!st.completed,
+    detail: st.shortDetail || st.detail || "",
+    home: {abbr:(home.team||{}).abbreviation || "HOME", name:(home.team||{}).displayName || "Home",
+      record:(home.records && home.records[0] && home.records[0].summary) || null,
+      score: home.score === "" || home.score == null ? null : parseInt(home.score,10)},
+    away: {abbr:(away.team||{}).abbreviation || "AWAY", name:(away.team||{}).displayName || "Away",
+      record:(away.records && away.records[0] && away.records[0].summary) || null,
+      score: away.score === "" || away.score == null ? null : parseInt(away.score,10)},
+    spread: (typeof odds.spread === "number" ? odds.spread : null),
+    oddsDetails: odds.details || null
+  };
+  if(ev.spread !== null && ev.spread !== 0){
+    ev.line = ev.spread < 0 ? {side:"home", margin:Math.abs(ev.spread)} : {side:"away", margin:Math.abs(ev.spread)};
+  }
+  return ev;
+}
+
+/* Featured game rule: the biggest stage on today. Highest sport tier with a game
+   that has not finished (NFL, then NBA, college football, college basketball, NHL);
+   inside that tier the latest start wins, so the call window stays open longest;
+   a tie goes to the closest line. UFC sits out: its call is a round, not a margin. */
+function pickFeatured(events){
+  const live = events.filter(e => !e.completed);
+  const pool = live.length ? live : events;
+  if(!pool.length) return null;
+  return pool.slice().sort((a,b) => {
+    const t = SPORTS[b.sport].tier - SPORTS[a.sport].tier;
+    if(t) return t;
+    const d = Date.parse(b.date) - Date.parse(a.date);
+    if(d) return d;
+    const la = a.line ? a.line.margin : 99, lb = b.line ? b.line.margin : 99;
+    return la - lb;
+  })[0];
+}
+
+function dayResult(calls){
+  // calls: one day's calls with finals recorded. Returns winners or null.
+  const fin = calls.filter(c => c.finalAway !== null && c.finalHome !== null);
+  if(!fin.length) return null;
+  const fa = fin[0].finalAway, fh = fin[0].finalHome;
+  if(fa === fh) return {tieGame:true, winners:[], finalAway:fa, finalHome:fh};
+  const winnerSide = fh > fa ? "home" : "away";
+  const actual = Math.abs(fh - fa);
+  const right = fin.filter(c => c.side === winnerSide)
+    .map(c => ({name:c.name, margin:c.margin, err:Math.abs(c.margin - actual), dh:c.margin === actual}))
+    .sort((a,b) => a.err - b.err);
+  if(!right.length) return {winners:[], winnerSide:winnerSide, actual:actual, finalAway:fa, finalHome:fh, nobody:true};
+  const best = right[0].err;
+  return {winners:right.filter(r => r.err === best), winnerSide:winnerSide, actual:actual,
+    finalAway:fa, finalHome:fh, ranked:right};
+}
+
+function allTimeBoard(calls){
+  const byDate = {};
+  calls.forEach(c => { (byDate[c.date] = byDate[c.date] || []).push(c); });
+  const board = {};
+  Object.keys(byDate).forEach(date => {
+    const res = dayResult(byDate[date]);
+    if(!res || res.tieGame) return;
+    const winNames = {};
+    res.winners.forEach(w => { winNames[w.name.toLowerCase()] = true; });
+    byDate[date].forEach(c => {
+      if(c.finalAway === null) return;
+      const k = c.name.toLowerCase();
+      const b = board[k] || (board[k] = {name:c.name, days:0, wins:0, dh:0, errSum:0, errN:0});
+      b.days++;
+      if(winNames[k]) b.wins++;
+      if(c.side === res.winnerSide){
+        if(c.margin === res.actual) b.dh++;
+        b.errSum += Math.abs(c.margin - res.actual); b.errN++;
+      }
+    });
+  });
+  return Object.values(board).sort((a,b) => b.wins - a.wins || b.dh - a.dh ||
+    (a.errN ? a.errSum/a.errN : 99) - (b.errN ? b.errSum/b.errN : 99));
+}
+
+async function fetchToday(){
+  const d = new Date();
+  const all = [];
+  await Promise.all(Object.keys(SPORTS).map(async sport => {
+    try{
+      const r = await fetch(API + SPORTS[sport].path + "/scoreboard?dates=" + espnDate(d) + "&limit=200");
+      if(!r.ok) return;
+      const data = await r.json();
+      (data.events || []).forEach(e => all.push(normalizeEvent(e, sport)));
+    }catch(e){}
+  }));
+  // ESPN dates are Eastern; keep games starting on the local calendar day, plus
+  // late games already rolling. If that empties the slate, use everything returned.
+  const local = all.filter(e => dateKey(new Date(e.date)) === todayKey());
+  featured = pickFeatured(local.length ? local : all);
+}
+async function fetchCalls(){
+  try{
+    const r = await fetch(PARK_API + "?yard=1");
+    const res = await r.json();
+    if(res && res.ok) yardCalls = res.calls || [];
+  }catch(e){}
+}
+function parkPost(payload){
+  return fetch(PARK_API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)})
+    .then(r => r.json());
+}
+async function reportFinalIfDone(){
+  if(!featured || !featured.completed) return;
+  const mine = yardCalls.filter(c => c.gameId === featured.id);
+  if(mine.length && mine[0].finalAway === null && featured.away.score !== null){
+    try{ await parkPost({action:"yardFinal", gameId:featured.id, finalAway:featured.away.score, finalHome:featured.home.score}); await fetchCalls(); }catch(e){}
+  }
+}
+
+function lockText(ev){
+  const start = Date.parse(ev.date);
+  const now = Date.now();
+  if(ev.completed) return "FINAL";
+  if(now >= start) return "LOCKED · game under way";
+  const mins = Math.round((start - now) / 60000);
+  const when = new Date(ev.date).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+  if(mins >= 120) return "Locks at " + when + " · " + Math.floor(mins/60) + "h " + (mins%60) + "m left to call";
+  if(mins >= 60) return "Locks at " + when + " · " + Math.floor(mins/60) + "h " + (mins%60) + "m left to call";
+  return "Locks at " + when + " · " + mins + " minutes left to call";
+}
+function myCallToday(){
+  const name = myName().toLowerCase();
+  if(!name) return null;
+  return yardCalls.find(c => c.date === todayKey() && c.name.toLowerCase() === name) || null;
+}
+
+function render(){
+  const app = document.getElementById("app");
+  if(!loaded){ app.innerHTML = '<div class="card centerbox">Loading today\'s game...</div>'; return; }
+  let h = "";
+  // Yesterday's winner
+  const yCalls = yardCalls.filter(c => c.date === yesterdayKey());
+  const yRes = dayResult(yCalls);
+  if(yRes && yRes.winners.length){
+    const w = yRes.winners.map(x => "@" + esc(x.name)).join(" and ");
+    const g = yCalls[0];
+    h += '<div class="card centerbox"><div class="rankline">🏆 YESTERDAY\'S WINNER</div>' +
+      '<div style="margin-top:6px;font-weight:900;font-size:18px">' + w + '</div>' +
+      '<div class="small mut">' + esc(g.awayAbbr) + ' ' + yRes.finalAway + ' at ' + esc(g.homeAbbr) + ' ' + yRes.finalHome +
+      ' · called the margin within ' + yRes.winners[0].err + (yRes.winners[0].dh ? ' · <span class="dh">DIRECT HIT</span>' : '') + '</div></div>';
+  } else if(yCalls.length && yRes && yRes.nobody){
+    h += '<div class="card centerbox"><div class="rankline">YESTERDAY</div><div class="small mut" style="margin-top:6px">Nobody called the winner. The day went unclaimed.</div></div>';
+  }
+  // Today's game
+  if(!featured){
+    h += '<div class="card centerbox"><div class="rankline">NO GAME TODAY</div><div class="small mut" style="margin-top:6px">The slate is empty. Come back tomorrow for the next Yardstick.</div></div>';
+  } else {
+    const ev = featured;
+    const locked = Date.now() >= Date.parse(ev.date) || ev.completed;
+    const mine = myCallToday();
+    if(mine && !draft.touched){ draft.side = mine.side; draft.margin = mine.margin; }
+    const lineTxt = ev.line ? (ev.line.side === "home" ? ev.home.abbr : ev.away.abbr) + " by " + ev.line.margin : "NO LINE";
+    h += '<div class="card hero"><div class="rankline">📏 TODAY\'S YARDSTICK · ' + SPORTS[ev.sport].label + '</div>' +
+      '<div class="teams"><div class="team"><div class="abbr">' + esc(ev.away.abbr) + '</div><div class="tname">' + esc(ev.away.name) + '</div>' +
+      (ev.away.record ? '<div class="rec">' + esc(ev.away.record) + '</div>' : '') +
+      (ev.away.score !== null ? '<div class="abbr">' + ev.away.score + '</div>' : '') + '</div>' +
+      '<div class="center"><div class="yslab">THE LINE</div><div class="ys">' + esc(lineTxt) + '</div><div class="yslab">AT</div></div>' +
+      '<div class="team"><div class="abbr">' + esc(ev.home.abbr) + '</div><div class="tname">' + esc(ev.home.name) + '</div>' +
+      (ev.home.record ? '<div class="rec">' + esc(ev.home.record) + '</div>' : '') +
+      (ev.home.score !== null ? '<div class="abbr">' + ev.home.score + '</div>' : '') + '</div></div>' +
+      '<div class="meta"><span class="lock">' + esc(lockText(ev)) + '</span></div>';
+    const todays = yardCalls.filter(c => c.date === todayKey());
+    if(todays.length){
+      const avg = todays.reduce((s,c) => s + (c.side === "home" ? c.margin : -c.margin), 0) / todays.length;
+      const avgTxt = avg === 0 ? "dead even" : (avg > 0 ? ev.home.abbr : ev.away.abbr) + " by " + Math.abs(avg).toFixed(1);
+      h += '<div class="meta">The Park\'s Yardstick: <b style="color:var(--gold)">' + esc(avgTxt) + '</b> · ' + todays.length + ' call' + (todays.length === 1 ? "" : "s") + ' in</div>';
+    }
+    if(!locked){
+      h += '<div class="pickbtns">' +
+        '<button id="pickAway" class="' + (draft.side === "away" ? "on" : "") + '">' + esc(ev.away.abbr) + ' WINS</button>' +
+        '<button id="pickHome" class="' + (draft.side === "home" ? "on" : "") + '">' + esc(ev.home.abbr) + ' WINS</button></div>' +
+        '<div class="stepper"><button id="mMinus" aria-label="margin down">−</button>' +
+        '<div><div class="mval" id="mVal">' + draft.margin + '</div><div class="mlab">BY THIS MANY</div></div>' +
+        '<button id="mPlus" aria-label="margin up">+</button></div>';
+      if(draft.side){
+        const team = draft.side === "home" ? ev.home : ev.away;
+        h += '<div class="callread">Your call: ' + esc(team.name) + ' by ' + draft.margin + '</div>';
+      }
+      const name = myName();
+      h += '<div class="centerbox" style="margin-top:12px">' +
+        (name ? '<div class="small mut">Calling as <b style="color:var(--ink)">@' + esc(name) + '</b></div>'
+              : '<input type="text" id="nameIn" maxlength="20" placeholder="Pick your @name" value="' + esc(draftName) + '">') +
+        '<br><button class="btn" id="callBtn" ' + (draft.side ? "" : "disabled") + '>' + (mine ? "CHANGE MY CALL" : "MAKE THE CALL") + '</button>' +
+        '<button class="btn ghost" id="shareBtn">SHARE MY CALL</button>' +
+        (msg ? '<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">' + esc(msg) + '</div>' : '') +
+        '<div class="small mut" style="margin-top:8px">One call a day. Change it until the game starts. Closest margin with the right winner takes the day. Exact margin is a Direct Hit.</div></div>';
+    } else {
+      const res = dayResult(todays);
+      if(ev.completed && res && res.winners.length){
+        h += '<div class="callread">🏆 ' + res.winners.map(w => "@" + esc(w.name)).join(" and ") + ' win' + (res.winners.length === 1 ? "s" : "") +
+          ' the day' + (res.winners[0].dh ? ' · <span class="dh">DIRECT HIT</span>' : ' · within ' + res.winners[0].err) + '</div>';
+      } else if(mine){
+        const team = mine.side === "home" ? ev.home : ev.away;
+        h += '<div class="callread">Your call is locked: ' + esc(team.name) + ' by ' + mine.margin + '</div>';
+      } else {
+        h += '<div class="callread">Calls are locked for today. Tomorrow\'s Yardstick drops in the morning.</div>';
+      }
+      h += '<div class="centerbox"><button class="btn ghost" id="shareBtn">SHARE THE GAME</button></div>';
+    }
+    h += '</div>';
+    // Today's calls
+    if(todays.length){
+      h += '<div class="card"><div class="rankline">TODAY\'S CALLS</div><table><tr><th>PLAYER</th><th>CALL</th></tr>' +
+        todays.slice().sort((a,b) => a.name.localeCompare(b.name)).map(c =>
+          '<tr><td>@' + esc(c.name) + '</td><td>' + esc(c.side === "home" ? ev.home.abbr : ev.away.abbr) + ' by ' + c.margin + '</td></tr>').join("") +
+        '</table></div>';
+    }
+  }
+  // All-time board
+  const board = allTimeBoard(yardCalls);
+  h += '<div class="card"><div class="rankline">🏅 THE YARDSTICK BOARD</div>';
+  if(board.length){
+    h += '<table><tr><th>PLAYER</th><th>DAYS WON</th><th>DIRECT HITS</th><th>AVG ERROR</th><th>DAYS</th></tr>' +
+      board.slice(0, 25).map(b => '<tr><td>@' + esc(b.name) + '</td><td>' + b.wins + '</td><td>' + b.dh + '</td><td>' +
+        (b.errN ? (b.errSum / b.errN).toFixed(1) : "–") + '</td><td>' + b.days + '</td></tr>').join("") + '</table>';
+  } else {
+    h += '<div class="small mut centerbox" style="margin-top:8px">No days settled yet. Win today and your name opens the board.</div>';
+  }
+  h += '</div>';
+  app.innerHTML = h;
+  wire();
+}
+
+function wire(){
+  const ev = featured; if(!ev) return;
+  const max = SPORTS[ev.sport].max;
+  const captureName = () => { const ni = document.getElementById("nameIn"); if(ni) draftName = ni.value; };
+  const pa = document.getElementById("pickAway"), ph = document.getElementById("pickHome");
+  if(pa) pa.onclick = () => { captureName(); draft.side = "away"; draft.touched = true; render(); };
+  if(ph) ph.onclick = () => { captureName(); draft.side = "home"; draft.touched = true; render(); };
+  const mm = document.getElementById("mMinus"), mp = document.getElementById("mPlus");
+  if(mm) mm.onclick = () => { captureName(); draft.margin = Math.max(1, draft.margin - 1); draft.touched = true; render(); };
+  if(mp) mp.onclick = () => { captureName(); draft.margin = Math.min(max, draft.margin + 1); draft.touched = true; render(); };
+  const ni0 = document.getElementById("nameIn");
+  if(ni0) ni0.oninput = () => { draftName = ni0.value; };
+  const cb = document.getElementById("callBtn");
+  if(cb) cb.onclick = async () => {
+    let name = myName();
+    const ni = document.getElementById("nameIn");
+    if(ni) name = ni.value.trim().replace(/^@+/, "");
+    if(!/^[A-Za-z0-9_]{2,20}$/.test(name)){ msg = "Pick an @name first: 2 to 20 letters, numbers or underscores."; render(); return; }
+    cb.disabled = true; cb.textContent = "CALLING...";
+    try{
+      const res = await parkPost({action:"yardCall", name:name, date:todayKey(), gameId:ev.id, sport:ev.sport,
+        side:draft.side, margin:draft.margin, gameStart:ev.date,
+        awayAbbr:ev.away.abbr, homeAbbr:ev.home.abbr, awayName:ev.away.name, homeName:ev.home.name});
+      if(res && res.ok){
+        const y = loadYard(); y.name = name; saveYard(y);
+        msg = res.changed ? "Call changed. It rides until lock." : "Your call is in. Closest wins the day.";
+        await fetchCalls();
+      } else {
+        msg = (res && res.why) || "The call did not land. Try again.";
+      }
+    }catch(e){ msg = "The call did not land. Check your connection and try again."; }
+    render();
+  };
+  const sb = document.getElementById("shareBtn");
+  if(sb) sb.onclick = async () => {
+    const name = myName();
+    const mine = myCallToday();
+    const call = mine || (draft.side ? {side:draft.side, margin:draft.margin} : null);
+    let text = "📏 THE YARDSTICK GAME · " + ev.away.name + " at " + ev.home.name + "\n";
+    if(call) text += (name ? "@" + name + " calls " : "My call: ") + (call.side === "home" ? ev.home.name : ev.away.name) + " by " + call.margin + ".\n";
+    text += "One game a day. Everybody calls the winner and the margin. Closest wins the day.\nMake your call: https://dogparkgames.github.io/dog-park/yardstick.html";
+    if(navigator.share){
+      try{ await navigator.share({title:"The Yardstick Game", text:text}); return; }catch(e){ if(e && e.name === "AbortError") return; }
+    }
+    try{ await navigator.clipboard.writeText(text); msg = "Copied. Paste it anywhere."; }
+    catch(e){ msg = text; }
+    render();
+  };
+}
+
+async function boot(){
+  render();
+  await Promise.all([fetchToday(), fetchCalls()]);
+  await reportFinalIfDone();
+  loaded = true;
+  render();
+  setInterval(async () => { await fetchToday(); await fetchCalls(); await reportFinalIfDone(); render(); }, 60000);
+}
+boot();
+</script>
+</body>
+</html>
