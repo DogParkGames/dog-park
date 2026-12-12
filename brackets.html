@@ -125,6 +125,24 @@ td{overflow-wrap:anywhere}
   .pickbtns button{font-size:14px}
   .match .side{font-size:14px}
 }
+
+/* Desktop dimensions (Shane, Dec 11): wider room on big screens, mobile unchanged. */
+@media (min-width:900px){
+ .wrap{max-width:1100px;padding:0 24px 70px}
+ body{font-size:17px}
+ .logo{font-size:54px}
+ .card{padding:24px}
+ .vs{gap:22px}
+ .entrant .imgwrap{max-width:460px;margin:0 auto}
+ .champwrap{width:min(460px,100%)}
+ table{width:100%;font-size:15px}
+ .fullmatch{padding:12px 16px}
+ .sidebtn{font-size:16px;padding:12px}
+}
+@media (min-width:1100px){
+ .wrap{max-width:1200px}
+ .champname{font-size:42px}
+}
 </style>
 </head>
 <body>
@@ -138,7 +156,7 @@ td{overflow-wrap:anywhere}
 <footer>
   Free to play, bragging rights only. Sports brackets live in their own sport tabs in season.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
-  BRACKETS build B10 · December 11, 2026
+  BRACKETS build B11 · December 11, 2026
 </footer>
 </div>
 <script>

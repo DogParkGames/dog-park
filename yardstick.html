@@ -74,6 +74,20 @@ td.pname{overflow-wrap:anywhere;word-break:break-word}
 .dh{color:var(--gold);font-weight:900}
 footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px;line-height:1.6}
 footer a{color:var(--gold)}
+
+/* Desktop dimensions (Shane, Dec 11): wider room on big screens, mobile unchanged. */
+@media (min-width:900px){
+ .wrap{max-width:1100px;padding:0 24px 70px}
+ body{font-size:17px}
+ .logo{font-size:54px}
+ .card{padding:24px}
+ table{width:100%;font-size:16px}
+ th,td{padding:10px 8px}
+ .pickbtns button{max-width:340px;padding:16px}
+}
+@media (min-width:1100px){
+ .wrap{max-width:1200px}
+}
 </style>
 </head>
 <body>
@@ -87,7 +101,7 @@ footer a{color:var(--gold)}
 <footer>
   Free to play, bragging rights only. Scores and schedules live from the ESPN feed.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em.<br>
-  The Yardstick build Y3 · December 11, 2026
+  The Yardstick build Y4 · December 11, 2026
 </footer>
 </div>
 <script>
