@@ -239,7 +239,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S28 · December 11, 2026
+    Game build S29 · December 11, 2026
   </footer>
 </div>
 <script>
@@ -2154,7 +2154,7 @@ function canDeleteTalk(scope){
 function reverifyCardHTML(){
   if(!save.member || !brainAuthFailed) return "";
   return '<div class="card" style="border:2px solid var(--gold)"><div class="rankline">\u26a0 RE-VERIFY THIS DEVICE</div>' +
-    '<div class="joinline">The Park Brain does not recognize this browser\u2019s sign-in key anymore, so your card cannot sync here and admin tools like deleting from the Park Inbox cannot reach the Brain. Your @name, picks and points are safe. Email yourself a fresh code and enter it here to heal this device.</div>' +
+    '<div class="joinline">The Park Brain does not recognize this browser\u2019s sign-in key anymore, so your card cannot sync here and admin tools like deleting from the Park Inbox cannot reach the Brain. Your @name, picks and points are safe. Email yourself a fresh code and enter it here to heal this device. Signing in here signs every other browser or device out of your account.</div>' +
     '<input type="email" id="rvEmail" placeholder="The email you signed up with" value="' + esc(rvDraft.email) + '" style="margin-top:8px">' +
     '<div style="margin-top:6px"><button class="btn small" id="rvSend">EMAIL ME A CODE</button> <span class="small" id="rvMsg"></span></div>' +
     '<input type="text" id="rvCode" inputmode="numeric" placeholder="6-digit code from the email" maxlength="6" value="' + esc(rvDraft.code) + '" style="margin-top:8px">' +
@@ -2201,7 +2201,7 @@ function memberCardHTML(){
       '<div class="small" style="margin-top:6px">' + syncStatusHTML() + '</div></div>';
   }
   return '<div class="card"><div class="rankline">🌳 REGISTER YOUR @NAME</div>' +
-    '<div class="joinline">One stamp, registered. Your @name is your name on your Score Card, the Park Board and every message in the Park. <b>Verify it with an email code and it is yours alone in every browser</b>: your picks count in the Park Yardstick and standings, your card follows you, and talking in the Park unlocks. One account per person, so the numbers stay honest.</div>' +
+    '<div class="joinline">One stamp, registered. Your @name is your name on your Score Card, the Park Board and every message in the Park. <b>Verify it with an email code and it is yours alone</b>: your picks count in the Park Yardstick and standings, and talking in the Park unlocks. One account per person, so the numbers stay honest.<br><b>Account security:</b> your @name and email alone never open your account, they only email you a one-time code. Entering a code signs this device in and signs every other browser or device out.</div>' +
     '<input type="text" id="joinUser" placeholder="Your @name (3 to 16 letters, numbers, _)" maxlength="16" value="' + esc(save.joinDraft && save.joinDraft.user ? save.joinDraft.user : (save.joinPending ? save.joinPending.username : (save.nameLocked && save.name ? save.name.replace(/[^A-Za-z0-9_]/g, "").slice(0, 16) : ""))) + '">' +
     '<div class="small" id="joinPreview" style="margin-top:6px;font-weight:800"></div>' +
     '<input type="text" id="joinEmail" placeholder="Your email, for the verification code" style="margin-top:8px" value="' + esc(save.joinDraft && save.joinDraft.email ? save.joinDraft.email : "") + '">' +
@@ -2295,7 +2295,7 @@ function wireMemberCard(){
     const msg = document.getElementById("joinMsg");
     msg.textContent = "Sending...";
     parkPost({action:"register", username: username, email: email, optIn: optIn}).then(res => {
-      if(res.ok){ parkJoin = {sentTo: email, username: username}; save.joinPending = {username: username}; const d3 = jd(); d3.user = username; d3.email = email; d3.optIn = optIn; d3.step2 = true; store(); document.getElementById("joinStep2").style.display = "block"; msg.textContent = "Code sent. Check your email, it is good for 15 minutes."; }
+      if(res.ok){ parkJoin = {sentTo: email, username: username}; save.joinPending = {username: username}; const d3 = jd(); d3.user = username; d3.email = email; d3.optIn = optIn; d3.step2 = true; store(); document.getElementById("joinStep2").style.display = "block"; msg.textContent = "Code sent. Check your email, it is good for 30 minutes and works once."; }
       else msg.textContent = res.why || "That did not go through.";
     });
   });
