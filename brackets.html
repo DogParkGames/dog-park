@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRACKETS: The Parody Bracket from Dog Park</title>
+<meta name="description" content="BRACKETS from Dog Park. Sixteen parody entries, one faceoff a day. Pick who wins today, winners advance weekly. Free to play.">
+<meta property="og:title" content="BRACKETS">
+<meta property="og:description" content="One faceoff a day. Pick who wins today. Winners advance weekly.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://dogparkgames.github.io/dog-park/og-card.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14171c;--panel:#1d2129;--panel2:#232833;--line:#313947;--ink:#f2f4f6;--mut:#9aa6b5;--green:#2fbf71;--gold:#f2c14e;--red:#ff5252}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 60px}
+header.top{text-align:center;padding:26px 10px 8px}
+header.top img{width:84px;height:84px;object-fit:contain}
+.logo{font-family:Oswald,sans-serif;font-size:clamp(34px,8vw,52px);font-weight:700;letter-spacing:2px;line-height:1.05}
+.logo .y{color:var(--gold)}
+.tagline{color:var(--mut);font-weight:700;margin-top:6px;font-size:15px}
+.tagline b{color:var(--gold)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.card.hero{border-color:var(--gold)}
+.rankline{font-family:Oswald,sans-serif;letter-spacing:1.5px;font-size:19px;text-align:center}
+.small{font-size:13px}.mut{color:var(--mut)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:12px}
+.entrant{text-align:center;min-width:0}
+.entrant .seed{color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:900}
+.entrant .ename{font-family:Oswald,sans-serif;font-size:clamp(20px,5.5vw,30px);font-weight:700;letter-spacing:.5px;line-height:1.15;overflow-wrap:break-word}
+.entrant .eblurb{color:var(--mut);font-size:12.5px;font-weight:700;margin-top:4px}
+.vsmid{font-family:Oswald,sans-serif;font-size:22px;color:var(--mut)}
+.meta{text-align:center;color:var(--mut);font-size:13.5px;font-weight:700;margin-top:10px}
+.meta .lock{color:var(--gold)}
+.pickbtns{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.pickbtns button{flex:1;max-width:260px;padding:14px 10px;border-radius:10px;border:2px solid var(--line);background:#171b22;color:var(--ink);font-family:Oswald,sans-serif;font-size:16px;letter-spacing:.5px;cursor:pointer;overflow-wrap:break-word}
+.pickbtns button.on{border-color:var(--green);background:rgba(47,191,113,.16)}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;border:2px solid var(--green);background:var(--green);color:#08130c;font-family:Oswald,sans-serif;font-size:16px;letter-spacing:1px;cursor:pointer;margin:6px 4px 0}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text]{width:100%;max-width:320px;padding:12px;border-radius:10px;border:2px solid var(--line);background:#12151a;color:var(--ink);font-size:16px;font-weight:700;text-align:center}
+.centerbox{text-align:center}
+.roundhead{font-family:Oswald,sans-serif;letter-spacing:1.5px;font-size:15px;color:var(--gold);margin:14px 0 6px}
+.match{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#171b22}
+.match .side{font-weight:800;font-size:14px;overflow-wrap:break-word}
+.match .side.right{text-align:right}
+.match .side.win{color:var(--green)}
+.match .side.out{color:var(--mut);text-decoration:line-through}
+.match .mid{color:var(--mut);font-size:11px;font-weight:900;letter-spacing:1px;text-align:center;min-width:64px}
+.match.today{border-color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th{font-family:Oswald,sans-serif;letter-spacing:1px;color:var(--mut);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px dashed #232833;font-weight:700}
+footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px;line-height:1.6}
+footer a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <img src="dog-park-logo.png" alt="Dog Park shield">
+  <div class="logo"><span class="y">BRACKETS</span></div>
+  <div class="tagline">One faceoff a day. <b>Pick who wins today.</b> Winners advance weekly.</div>
+</header>
+<div id="app"><div class="card centerbox">Loading the bracket...</div></div>
+<footer>
+  Free to play, bragging rights only. The parody bracket lives here; sports brackets live in their own sport tabs in season.<br>
+  Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
+  BRACKETS build B1 · December 11, 2026
+</footer>
+</div>
+<script>
+"use strict";
+/* ============================================================
+   DESK SEED: swap the theme and entries here. Nothing else in
+   this file needs to change for a new bracket.
+   - id: unique per bracket, votes are stored under it.
+   - startDate: first faceoff day, Pacific. Faceoffs then run
+     one per day in order: 8 in round 1, 4 in round 2, 2 semis,
+     1 final, 15 days total. A round's results post when its
+     last faceoff closes, and its winners advance together.
+   - entries: 16, in seed order 1 to 16.
+   PLACEHOLDER theme and entries, pending Shane approval.
+   ============================================================ */
+const BRACKET = {
+  id: "mascot-madness-1",
+  theme: "Mascot Madness",
+  startDate: "2026-12-14",
+  entries: [
+    {name:"Sir Barksalot", blurb:"PLACEHOLDER. Knight of the dog park."},
+    {name:"Captain Quack", blurb:"PLACEHOLDER. Runs the pond, fears nobody."},
+    {name:"Professor Hoot", blurb:"PLACEHOLDER. Knows things. Judges you."},
+    {name:"Disco Gator", blurb:"PLACEHOLDER. Swamp funk, mirror scales."},
+    {name:"Turbo Turtle", blurb:"PLACEHOLDER. Slow name, fast feet."},
+    {name:"Madame Moose", blurb:"PLACEHOLDER. Antlers up, standards higher."},
+    {name:"Robo Raccoon", blurb:"PLACEHOLDER. Trash panda, upgraded."},
+    {name:"Pirate Parrot", blurb:"PLACEHOLDER. Squawks the playbook."},
+    {name:"Sumo Panda", blurb:"PLACEHOLDER. Bamboo heavyweight."},
+    {name:"Wizard Wombat", blurb:"PLACEHOLDER. Casts naps."},
+    {name:"Breakdance Beaver", blurb:"PLACEHOLDER. Dam good footwork."},
+    {name:"Viking Walrus", blurb:"PLACEHOLDER. Tusks and thunder."},
+    {name:"Ninja Newt", blurb:"PLACEHOLDER. You never saw him."},
+    {name:"Cowboy Coyote", blurb:"PLACEHOLDER. Howls at high noon."},
+    {name:"Disco Duckling", blurb:"PLACEHOLDER. Small bird, big mirror ball."},
+    {name:"Grumpy Groundhog", blurb:"PLACEHOLDER. Six more weeks of attitude."}
+  ],
+  pastChampions: []
+};
+/* Round points for a correct advance pick. */
+const ROUND_POINTS = [10, 20, 40, 80];
+const ROUND_NAMES = ["ROUND 1", "ROUND 2", "SEMIFINALS", "THE FINAL"];
+/* Standard 16 seed pairings, seed numbers. */
+const PAIRINGS = [[1,16],[8,9],[5,12],[4,13],[6,11],[3,14],[7,10],[2,15]];
+
+const PARK_API = "https://script.google.com/macros/s/AKfycbw_zZVUnWKSGJUOT_vqODqUc_Fu9M_BaSxX7HkWM-tSxpdWBqCWtwYqNoavn56UK4eSlg/exec";
+const BRACKET_KEY = "bracketSaveV1";
+let votes = [];        // raw votes for this bracket from the Brain
+let draftPick = null;  // seed number picked in the UI, not yet saved
+let draftName = "";
+let msg = "";
+let loaded = false;
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function loadSave(){ try{ return JSON.parse(localStorage.getItem(BRACKET_KEY)) || {}; }catch(e){ return {}; } }
+function myName(){
+  const s = loadSave();
+  if(s.name) return s.name;
+  try{ const y = JSON.parse(localStorage.getItem("yardSaveV1")); if(y && y.name) return y.name; }catch(e){}
+  try{ const f = JSON.parse(localStorage.getItem("fySaveV1"));
+    if(f && f.member && f.member.username) return f.member.username;
+    if(f && f.name) return String(f.name).replace(/^@+/,"");
+  }catch(e){}
+  return "";
+}
+/* Pacific calendar day, YYYY-MM-DD. Polls close at Pacific midnight. */
+function pacificToday(){
+  return new Intl.DateTimeFormat("en-CA", {timeZone:"America/Los_Angeles", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date());
+}
+function dayDiff(a, b){ // whole days from a to b, both YYYY-MM-DD
+  return Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000);
+}
+function addDays(key, n){
+  const d = new Date(Date.parse(key + "T12:00:00Z") + n * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+function prettyDate(key){
+  return new Date(Date.parse(key + "T12:00:00Z")).toLocaleDateString("en-US", {timeZone:"UTC", weekday:"long", month:"long", day:"numeric"});
+}
+
+/* Faceoff schedule: 15 faceoffs, one per day from startDate.
+   Round sizes 8, 4, 2, 1. Each faceoff knows its two feeder
+   faceoffs in the round before, or its seeds in round 1. */
+function buildSchedule(){
+  const rounds = [];
+  let day = 0;
+  let prev = null;
+  [8, 4, 2, 1].forEach((count, r) => {
+    const round = [];
+    for(let m = 0; m < count; m++){
+      const f = {
+        id: BRACKET.id + "-r" + (r + 1) + "m" + (m + 1),
+        round: r, match: m, dayIndex: day,
+        date: addDays(BRACKET.startDate, day),
+        seeds: r === 0 ? PAIRINGS[m] : null,
+        feeders: r === 0 ? null : [prev[m * 2], prev[m * 2 + 1]]
+      };
+      round.push(f); day++;
+    }
+    rounds.push(round); prev = round;
+  });
+  return rounds;
+}
+const ROUNDS = buildSchedule();
+const FACEOFFS = ROUNDS.reduce((a, r) => a.concat(r), []);
+
+/* A round is settled once its last faceoff day has closed
+   (the Pacific day after it). Results post weekly, round by
+   round, and winners advance together. */
+function roundSettled(r, today){
+  const last = ROUNDS[r][ROUNDS[r].length - 1];
+  return today > last.date;
+}
+function tally(faceoffId){
+  const t = {};
+  votes.forEach(v => { if(v.faceoffId === faceoffId) t[v.pick] = (t[v.pick] || 0) + 1; });
+  return t;
+}
+/* Winner seed of a settled faceoff: most votes that day.
+   A tie, or no votes at all, goes to the higher seed. */
+function faceoffWinner(f, today){
+  if(!roundSettled(f.round, today)) return null;
+  const sides = faceoffSides(f, today);
+  if(!sides) return null;
+  const t = tally(f.id);
+  const a = t["s" + sides[0]] || 0, b = t["s" + sides[1]] || 0;
+  if(a === b) return Math.min(sides[0], sides[1]);
+  return a > b ? sides[0] : sides[1];
+}
+function faceoffSides(f, today){
+  if(f.seeds) return f.seeds;
+  const a = faceoffWinner(f.feeders[0], today);
+  const b = faceoffWinner(f.feeders[1], today);
+  if(a === null || b === null) return null;
+  return [a, b];
+}
+function entry(seed){ return BRACKET.entries[seed - 1]; }
+function myVote(faceoffId){
+  const name = myName().toLowerCase();
+  if(!name) return null;
+  return votes.find(v => v.faceoffId === faceoffId && String(v.name).toLowerCase() === name) || null;
+}
+function board(today){
+  const byName = {};
+  FACEOFFS.forEach(f => {
+    const winner = faceoffWinner(f, today);
+    if(winner === null) return;
+    votes.forEach(v => {
+      if(v.faceoffId !== f.id) return;
+      const k = String(v.name).toLowerCase();
+      const b = byName[k] || (byName[k] = {name:v.name, pts:0, right:0, picks:0});
+      b.picks++;
+      if(v.pick === "s" + winner){ b.pts += ROUND_POINTS[f.round]; b.right++; }
+    });
+  });
+  return Object.values(byName).sort((a, b) => b.pts - a.pts || b.right - a.right || a.name.localeCompare(b.name));
+}
+
+async function fetchVotes(){
+  try{
+    const r = await fetch(PARK_API + "?bracket=1");
+    const res = await r.json();
+    if(res && res.ok) votes = (res.votes || []).filter(v => v.bracketId === BRACKET.id);
+  }catch(e){}
+}
+function parkPost(payload){
+  return fetch(PARK_API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)})
+    .then(r => r.json());
+}
+
+function sideHTML(seed, cls){
+  if(seed === null) return '<div class="side ' + cls + ' mut">To be decided</div>';
+  return '<div class="side ' + cls + '">#' + seed + ' ' + esc(entry(seed).name) + '</div>';
+}
+function matchHTML(f, today){
+  const sides = faceoffSides(f, today);
+  const winner = faceoffWinner(f, today);
+  const isToday = f.date === today;
+  let mid = prettyDate(f.date).replace(/,.*$/, "");
+  if(isToday) mid = "TODAY";
+  else if(winner !== null){
+    const t = tally(f.id);
+    mid = (t["s" + sides[0]] || 0) + " to " + (t["s" + sides[1]] || 0);
+  } else if(f.date < today) mid = "RESULTS " + prettyDate(addDays(ROUNDS[f.round][ROUNDS[f.round].length - 1].date, 1)).replace(/,.*$/, "").toUpperCase();
+  const cls = s => winner === null ? "" : (s === winner ? "win" : "out");
+  return '<div class="match' + (isToday ? " today" : "") + '">' +
+    sideHTML(sides ? sides[0] : null, cls(sides ? sides[0] : null)) +
+    '<div class="mid">' + esc(mid) + '</div>' +
+    sideHTML(sides ? sides[1] : null, "right " + cls(sides ? sides[1] : null)) + '</div>';
+}
+
+function render(){
+  const app = document.getElementById("app");
+  if(!loaded){ app.innerHTML = '<div class="card centerbox">Loading the bracket...</div>'; return; }
+  const today = pacificToday();
+  const dayIndex = dayDiff(BRACKET.startDate, today);
+  let h = "";
+
+  // Today's faceoff, or the state around it.
+  if(dayIndex < 0){
+    const first = FACEOFFS[0];
+    h += '<div class="card hero centerbox"><div class="rankline">🏆 ' + esc(BRACKET.theme.toUpperCase()) + '</div>' +
+      '<div class="meta">The bracket opens <b style="color:var(--gold)">' + esc(prettyDate(BRACKET.startDate)) + '</b>. First faceoff: #' +
+      first.seeds[0] + ' ' + esc(entry(first.seeds[0]).name) + ' vs #' + first.seeds[1] + ' ' + esc(entry(first.seeds[1]).name) + '.</div>' +
+      '<div class="small mut" style="margin-top:8px">One faceoff a day. Pick who wins that day. No champion lock-in. Results post round by round and winners advance together.</div></div>';
+  } else if(dayIndex >= FACEOFFS.length){
+    const champ = faceoffWinner(FACEOFFS[FACEOFFS.length - 1], today);
+    h += '<div class="card hero centerbox"><div class="rankline">🏆 BRACKET CHAMPION</div>' +
+      '<div style="margin-top:8px;font-family:Oswald,sans-serif;font-size:34px;color:var(--gold)">' +
+      (champ ? '#' + champ + ' ' + esc(entry(champ).name) : "To be decided") + '</div>' +
+      '<div class="small mut" style="margin-top:6px">' + esc(BRACKET.theme) + ' is in the books. The next parody bracket drops soon.</div></div>';
+  } else {
+    const f = FACEOFFS[dayIndex];
+    const sides = faceoffSides(f, today);
+    const mine = myVote(f.id);
+    if(mine && draftPick === null) draftPick = Number(String(mine.pick).replace(/^s/, ""));
+    h += '<div class="card hero"><div class="rankline">⚔️ TODAY\'S FACEOFF · ' + ROUND_NAMES[f.round] + '</div>' +
+      '<div class="meta">' + esc(BRACKET.theme) + ' · ' + esc(prettyDate(today)) + '</div>';
+    if(sides){
+      h += '<div class="vs">' +
+        sides.map(seed => '<div class="entrant"><div class="seed">SEED #' + seed + '</div><div class="ename">' + esc(entry(seed).name) +
+          '</div><div class="eblurb">' + esc(entry(seed).blurb) + '</div></div>').join('<div class="vsmid">VS</div>') + '</div>';
+      h += '<div class="pickbtns">' + sides.map(seed =>
+        '<button data-pick="' + seed + '" class="' + (draftPick === seed ? "on" : "") + '">' + esc(entry(seed).name.toUpperCase()) + ' WINS</button>').join("") + '</div>';
+      const name = myName();
+      h += '<div class="centerbox" style="margin-top:12px">' +
+        (name ? '<div class="small mut">Picking as <b style="color:var(--ink)">@' + esc(name) + '</b></div>'
+              : '<input type="text" id="nameIn" maxlength="20" placeholder="Pick your @name" value="' + esc(draftName) + '">') +
+        '<br><button class="btn" id="pickBtn" ' + (draftPick ? "" : "disabled") + '>' + (mine ? "CHANGE MY PICK" : "MAKE THE PICK") + '</button>' +
+        (mine ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:900">Your pick is in: ' + esc(entry(Number(String(mine.pick).replace(/^s/, ""))).name) + '. Change it until midnight Pacific.</div>' : '') +
+        (msg ? '<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">' + esc(msg) + '</div>' : '') +
+        '<div class="small mut" style="margin-top:8px">Poll closes at midnight Pacific. Vote counts stay hidden until the round settles, so nobody rides the bandwagon. A correct advance is worth ' +
+        ROUND_POINTS[f.round] + ' points.</div></div>';
+    } else {
+      h += '<div class="meta">Waiting on the last round to settle.</div>';
+    }
+    h += '</div>';
+  }
+
+  // The bracket grid.
+  h += '<div class="card"><div class="rankline">🏆 ' + esc(BRACKET.theme.toUpperCase()) + '</div>';
+  ROUNDS.forEach((round, r) => {
+    h += '<div class="roundhead">' + ROUND_NAMES[r] + ' · ' + ROUND_POINTS[r] + ' PTS A CORRECT PICK</div>' +
+      round.map(f => matchHTML(f, today)).join("");
+  });
+  h += '<div class="small mut" style="margin-top:10px">A tie, or a faceoff with no votes, advances the higher seed.</div></div>';
+
+  // Brackets board.
+  const rows = board(today);
+  h += '<div class="card"><div class="rankline">🏅 THE BRACKETS BOARD</div>';
+  if(rows.length){
+    h += '<table><tr><th>PLAYER</th><th>POINTS</th><th>RIGHT</th><th>PICKS</th></tr>' +
+      rows.slice(0, 25).map(b => '<tr><td>@' + esc(b.name) + '</td><td>' + b.pts + '</td><td>' + b.right + '</td><td>' + b.picks + '</td></tr>').join("") + '</table>';
+  } else {
+    h += '<div class="small mut centerbox" style="margin-top:8px">No round has settled yet. Points post when round 1 results land.</div>';
+  }
+  h += '</div>';
+
+  // Past champions.
+  h += '<div class="card"><div class="rankline">👑 PAST CHAMPIONS</div>';
+  if(BRACKET.pastChampions.length){
+    h += '<table><tr><th>BRACKET</th><th>CHAMPION</th></tr>' +
+      BRACKET.pastChampions.map(c => '<tr><td>' + esc(c.theme) + '</td><td>' + esc(c.champion) + '</td></tr>').join("") + '</table>';
+  } else {
+    h += '<div class="small mut centerbox" style="margin-top:8px">No champion crowned yet. The first name on this wall is up for grabs.</div>';
+  }
+  h += '</div>';
+
+  app.innerHTML = h;
+  wire();
+}
+
+function wire(){
+  const today = pacificToday();
+  const dayIndex = dayDiff(BRACKET.startDate, today);
+  if(dayIndex < 0 || dayIndex >= FACEOFFS.length) return;
+  const f = FACEOFFS[dayIndex];
+  const captureName = () => { const ni = document.getElementById("nameIn"); if(ni) draftName = ni.value; };
+  document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
+    captureName(); draftPick = Number(b.dataset.pick); render();
+  });
+  const ni0 = document.getElementById("nameIn");
+  if(ni0) ni0.oninput = () => { draftName = ni0.value; };
+  const pb = document.getElementById("pickBtn");
+  if(pb) pb.onclick = async () => {
+    let name = myName();
+    const ni = document.getElementById("nameIn");
+    if(ni) name = ni.value.trim().replace(/^@+/, "");
+    if(!/^[A-Za-z0-9_]{2,20}$/.test(name)){ msg = "Pick an @name first: 2 to 20 letters, numbers or underscores."; render(); return; }
+    if(!draftPick){ msg = "Tap who wins first."; render(); return; }
+    pb.disabled = true; pb.textContent = "PICKING...";
+    try{
+      const res = await parkPost({action:"bracketVote", bracketId:BRACKET.id, faceoffId:f.id,
+        date:today, name:name, pick:"s" + draftPick});
+      if(res && res.ok){
+        const s = loadSave(); s.name = name; localStorage.setItem(BRACKET_KEY, JSON.stringify(s));
+        msg = res.changed ? "Pick changed. It rides until midnight Pacific." : "Your pick is in. Results post when the round settles.";
+        await fetchVotes();
+      } else {
+        msg = (res && res.why) || "The pick did not land. Try again.";
+      }
+    }catch(e){ msg = "The pick did not land. Check your connection and try again."; }
+    render();
+  };
+}
+
+async function boot(){
+  render();
+  await fetchVotes();
+  loaded = true;
+  render();
+  setInterval(async () => { await fetchVotes(); render(); }, 60000);
+}
+boot();
+</script>
+</body>
+</html>

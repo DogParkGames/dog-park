@@ -239,7 +239,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S22 · December 11, 2026
+    Game build S23 · December 11, 2026
   </footer>
 </div>
 <script>
@@ -255,6 +255,25 @@ const SPORTS = {
 };
 const API = "https://site.api.espn.com/apis/site/v2/sports/";
 const PARK_API = "https://script.google.com/macros/s/AKfycbw_zZVUnWKSGJUOT_vqODqUc_Fu9M_BaSxX7HkWM-tSxpdWBqCWtwYqNoavn56UK4eSlg/exec";
+/* Sport brackets live inside their own sport tab in season (Shane, 2026-12-11).
+   Parody never mixes with sports: the BRACKETS menu is the parody line only.
+   Flip active to true and set the link when a sport's bracket season arrives;
+   the strip at the top of that sport tab appears with no other code change. */
+const SPORT_BRACKETS = {
+  NFL:  {active:false, title:"NFL PLAYOFF BRACKET", note:"The NFL bracket opens here when the playoffs arrive in January.", link:""},
+  NBA:  {active:false, title:"NBA PLAYOFF BRACKET", note:"The NBA bracket opens here when the playoffs arrive in spring.", link:""},
+  NCAAB:{active:false, title:"MARCH MADNESS BRACKET", note:"The college bracket opens here when March Madness arrives.", link:""},
+  NHL:  {active:false, title:"NHL PLAYOFF BRACKET", note:"The NHL bracket opens here when the playoffs arrive in spring.", link:""}
+};
+function sportBracketHTML(sport){
+  const cfg = SPORT_BRACKETS[sport];
+  if(!cfg || !cfg.active) return "";
+  return '<div class="card" style="text-align:center;border:2px solid var(--gold)">' +
+    '<div style="font-weight:900;letter-spacing:.08em">🏆 ' + esc(cfg.title) + '</div>' +
+    '<div class="small mut" style="margin-top:3px">' + esc(cfg.note) + '</div>' +
+    (cfg.link ? '<div style="margin-top:8px"><a class="btn" href="' + esc(cfg.link) + '">OPEN THE BRACKET</a></div>' : '') +
+    '</div>';
+}
 const SAVE_KEY = "fySaveV1";
 let save = loadSave();
 let view = "NFL"; // sport key, "LIVE", or "YARD"
@@ -895,8 +914,9 @@ function renderNav(){
   h += '<button data-view="LIVE" class="live ' + (view === "LIVE" ? "on" : "") + '"><span class="dot"></span>LIVE</button>';
   h += '<button data-view="YARD" class="' + (view === "YARD" ? "on" : "") + '">MY PARK</button>';
   h += '<button data-yardstick="1">THE YARDSTICK</button>';
+  h += '<button data-brackets="1">BRACKETS</button>';
   nav.innerHTML = h;
-  nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { if(b.dataset.yardstick){ location.href = "yardstick.html"; return; } view = b.dataset.view; refresh(true); }));
+  nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { if(b.dataset.yardstick){ location.href = "yardstick.html"; return; } if(b.dataset.brackets){ location.href = "brackets.html"; return; } view = b.dataset.view; refresh(true); }));
 }
 function setUpdated(){
   const el = document.getElementById("updatedLine");
@@ -954,7 +974,7 @@ function renderSport(sport){
     aheadHead = '<div class="card" style="text-align:center"><div style="font-weight:900;letter-spacing:.08em">📅 PICK AHEAD · ' + esc(when.toUpperCase()) + '</div><div class="small mut" style="margin-top:3px">Picks made now are saved in the Park and lock when each game starts. Change any pick until then.</div></div>';
     if(!f || f.loading){
       if(!f) fetchAhead(sport, aheadOffset);
-      v.innerHTML = guestBrowserBanner() + nav + aheadHead + '<div class="card">Loading the ' + SPORTS[sport].label + ' games for ' + esc(when) + '...</div>';
+      v.innerHTML = guestBrowserBanner() + nav + sportBracketHTML(sport) + aheadHead + '<div class="card">Loading the ' + SPORTS[sport].label + ' games for ' + esc(when) + '...</div>';
       wireDayNav(v); return;
     }
     if(f.error && !f.events.length){
@@ -970,9 +990,9 @@ function renderSport(sport){
     }
   } else {
     f = feed[sport];
-    if(!f){ v.innerHTML = nav + '<div class="card">Loading the ' + SPORTS[sport].label + ' games...</div>'; wireDayNav(v); return; }
+    if(!f){ v.innerHTML = nav + sportBracketHTML(sport) + '<div class="card">Loading the ' + SPORTS[sport].label + ' games...</div>'; wireDayNav(v); return; }
     if(f.error && !f.events.length){ v.innerHTML = nav + '<div class="err">The score feed did not answer. Your picks are safe.<br><button class="btn small" onclick="refresh(true)">Try again</button></div>'; wireDayNav(v); return; }
-    if(!f.events.length){ v.innerHTML = nav + '<div class="card">No games on the board right now for ' + SPORTS[sport].label + '. Tap a day above to pick ahead.</div>'; wireDayNav(v); return; }
+    if(!f.events.length){ v.innerHTML = nav + sportBracketHTML(sport) + '<div class="card">No games on the board right now for ' + SPORTS[sport].label + '. Tap a day above to pick ahead.</div>'; wireDayNav(v); return; }
   }
   const sorted = sport === "UFC" ? f.events.slice() : f.events.slice().sort((a, b) => new Date(a.date) - new Date(b.date));
   let cardsHtml = "";
@@ -985,7 +1005,7 @@ function renderSport(sport){
   } else {
     cardsHtml = sorted.map(gameCard).join("");
   }
-  v.innerHTML = guestBrowserBanner() + nav + aheadHead + picksStripHTML(sport, aheadOffset > 0 ? sorted : null) + parkLineHTML(sorted.map(e => e.id)) + cardsHtml;
+  v.innerHTML = guestBrowserBanner() + nav + sportBracketHTML(sport) + aheadHead + picksStripHTML(sport, aheadOffset > 0 ? sorted : null) + parkLineHTML(sorted.map(e => e.id)) + cardsHtml;
   wireDayNav(v); wirePickControls(v); wireInfo(v); wireOpenTalk(v);
 }
 function parkMeterHTML(){
