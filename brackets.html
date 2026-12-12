@@ -169,7 +169,7 @@ td{overflow-wrap:anywhere}
 <footer>
   Free to play, bragging rights only. Sports brackets live in their own sport tabs in season.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
-  BRACKETS build B15 · December 12, 2026
+  BRACKETS build B16 · December 12, 2026
 </footer>
 </div>
 <script>
@@ -679,7 +679,7 @@ function fullCardHTML(today){
     (flock && flock.receipt ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:900">' + (encodePicks(confirmedFullPicks || emptyPicks()) === encodePicks(picks) ? 'Saved ' : 'Last saved ') +
       esc(fmtPT(flock.lockedAt)) + ' · Receipt ' + esc(flock.receipt) + '</div>' : '') +
     '<div class="centerbox" style="margin-top:12px">' +
-    (name ? '<div class="small mut">Saving as <b style="color:var(--ink)">@' + esc(name) + '</b>. Picks save as you tap them. Your stats and points ride the board.</div>'
+    (name ? '<div class="small mut">Saving as <b style="color:var(--ink)">@' + esc(name) + '</b>. Tap to select in gold, then SAVE MY PICKS to confirm in green. Your stats and points ride the board.</div>'
           : '<input type="text" id="fullNameIn" maxlength="20" placeholder="@name, optional" value="' + esc(draftFullName || draftName) + '">' +
             '<div class="small mut" style="margin-top:6px">Anyone can play. Pick an @name to keep your stats and points on the board. No @name, your bracket lives on this device and still shares.</div>') +
     '<br><button class="btn" id="fullSaveBtn">SAVE MY PICKS</button>' +
@@ -754,7 +754,7 @@ function render(){
       const dailySealed = !!(mine && dlock && !dailyUnlocked);
       /* The matchup itself is the pick control: tap an image to pick.
          No second set of buttons repeating the same two names. */
-      const confirmedDailyPick = mine && !dailyUnlocked ? Number(String(mine.pick).replace(/^s/, "")) : null;
+      const confirmedDailyPick = mine && dlock && !dailyUnlocked ? Number(String(mine.pick).replace(/^s/, "")) : null;
       h += '<div class="vs">' +
         sides.map(seed => '<button type="button" class="entrant' + (confirmedDailyPick === seed ? " on" : (draftPick === seed ? " draft" : "")) + '" data-pick="' + seed + '" aria-pressed="' + (draftPick === seed) + '"' + (dailySealed ? " disabled" : "") + '>' +
           bigImgHTML(seed) + '<span class="pickchip">' + (confirmedDailyPick === seed ? (dlock ? "✓ PICKED · LOCKED" : "✓ PICKED · SAVED") : (draftPick === seed ? "SELECTED" : "TAP TO PICK")) + '</span>' +
@@ -911,7 +911,6 @@ function wire(){
     storeFullPicks();
     fullMsg = "";
     render();
-    if(effectiveName()) saveFull(true);
   });
   const fni = document.getElementById("fullNameIn");
   if(fni) fni.oninput = () => { draftFullName = fni.value; draftName = fni.value; };
