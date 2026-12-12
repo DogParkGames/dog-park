@@ -15,14 +15,14 @@
 :root{--bg:#14171c;--panel:#1d2129;--panel2:#232833;--line:#313947;--ink:#f2f4f6;--mut:#9aa6b5;--green:#2fbf71;--gold:#f2c14e;--red:#ff5252}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;min-height:100vh}
-.wrap{max-width:760px;margin:0 auto;padding:0 14px 60px}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 14px 60px}
 header.top{text-align:center;padding:26px 10px 8px}
 header.top img{width:84px;height:84px;object-fit:contain}
 .logo{font-family:Oswald,sans-serif;font-size:clamp(34px,8vw,52px);font-weight:700;letter-spacing:2px;line-height:1.05}
 .logo .y{color:var(--gold)}
 .tagline{color:var(--mut);font-weight:700;margin-top:6px;font-size:15px}
 .tagline b{color:var(--gold)}
-.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.card{min-width:0;max-width:100%;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
 .card.hero{border-color:var(--gold)}
 .rankline{font-family:Oswald,sans-serif;letter-spacing:1.5px;font-size:19px;text-align:center}
 .small{font-size:13px}.mut{color:var(--mut)}
@@ -49,9 +49,28 @@ header.top img{width:84px;height:84px;object-fit:contain}
 .btn:disabled{opacity:.45;cursor:default}
 input[type=text]{width:100%;max-width:320px;padding:12px;border-radius:10px;border:2px solid var(--line);background:#12151a;color:var(--ink);font-size:16px;font-weight:700;text-align:center}
 .centerbox{text-align:center}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-th{font-family:Oswald,sans-serif;letter-spacing:1px;color:var(--mut);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
-td{padding:6px 8px;border-bottom:1px dashed #232833;font-weight:700}
+table{width:100%;max-width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;table-layout:fixed}
+th{font-family:Oswald,sans-serif;letter-spacing:1px;color:var(--mut);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word}
+td{padding:6px 8px;border-bottom:1px dashed #232833;font-weight:700;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.results{overflow:hidden;min-width:0;max-width:100%}
+.results .rankline{overflow-wrap:anywhere;word-break:break-word}
+.tablewrap{width:100%;max-width:100%;overflow:hidden}
+.boardtable col.c-player{width:34%}
+.boardtable col.c-stat{width:16.5%}
+.callstable col.c-player{width:62%}
+.callstable col.c-call{width:38%}
+th.num,td.num{text-align:center;font-variant-numeric:tabular-nums}
+td.pname{overflow-wrap:anywhere;word-break:break-word}
+.winnername{overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+@media (max-width:520px){
+  .card{padding:14px 12px}
+  table{font-size:12px}
+  th{letter-spacing:.3px;padding:6px 4px}
+  td{padding:6px 4px}
+  .boardtable col.c-player{width:32%}
+  .boardtable col.c-stat{width:17%}
+  .rankline{font-size:17px;letter-spacing:1px}
+}
 .dh{color:var(--gold);font-weight:900}
 footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px;line-height:1.6}
 footer a{color:var(--gold)}
@@ -68,7 +87,7 @@ footer a{color:var(--gold)}
 <footer>
   Free to play, bragging rights only. Scores and schedules live from the ESPN feed.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em.<br>
-  The Yardstick build Y2 · December 11, 2026
+  The Yardstick build Y3 · December 11, 2026
 </footer>
 </div>
 <script>
@@ -255,12 +274,12 @@ function render(){
   if(yRes && yRes.winners.length){
     const w = yRes.winners.map(x => "@" + esc(x.name)).join(" and ");
     const g = yCalls[0];
-    h += '<div class="card centerbox"><div class="rankline">🏆 YESTERDAY\'S WINNER</div>' +
-      '<div style="margin-top:6px;font-weight:900;font-size:18px">' + w + '</div>' +
+    h += '<div class="card centerbox results"><div class="rankline">🏆 YESTERDAY\'S WINNER</div>' +
+      '<div class="winnername" style="margin-top:6px;font-weight:900;font-size:18px">' + w + '</div>' +
       '<div class="small mut">' + esc(g.awayAbbr) + ' ' + yRes.finalAway + ' at ' + esc(g.homeAbbr) + ' ' + yRes.finalHome +
       ' · called the margin within ' + yRes.winners[0].err + (yRes.winners[0].dh ? ' · <span class="dh">DIRECT HIT</span>' : '') + '</div></div>';
   } else if(yCalls.length && yRes && yRes.nobody){
-    h += '<div class="card centerbox"><div class="rankline">YESTERDAY</div><div class="small mut" style="margin-top:6px">Nobody called the winner. The day went unclaimed.</div></div>';
+    h += '<div class="card centerbox results"><div class="rankline">YESTERDAY</div><div class="small mut" style="margin-top:6px">Nobody called the winner. The day went unclaimed.</div></div>';
   }
   // Today's game
   if(!featured){
@@ -321,19 +340,19 @@ function render(){
     h += '</div>';
     // Today's calls
     if(todays.length){
-      h += '<div class="card"><div class="rankline">TODAY\'S CALLS</div><table><tr><th>PLAYER</th><th>CALL</th></tr>' +
+      h += '<div class="card results"><div class="rankline">TODAY\'S CALLS</div><div class="tablewrap"><table class="callstable"><colgroup><col class="c-player"><col class="c-call"></colgroup><tr><th>PLAYER</th><th class="num">CALL</th></tr>' +
         todays.slice().sort((a,b) => a.name.localeCompare(b.name)).map(c =>
-          '<tr><td>@' + esc(c.name) + '</td><td>' + esc(c.side === "home" ? ev.home.abbr : ev.away.abbr) + ' by ' + c.margin + '</td></tr>').join("") +
-        '</table></div>';
+          '<tr><td class="pname">@' + esc(c.name) + '</td><td class="num">' + esc(c.side === "home" ? ev.home.abbr : ev.away.abbr) + ' by ' + c.margin + '</td></tr>').join("") +
+        '</table></div></div>';
     }
   }
   // All-time board
   const board = allTimeBoard(yardCalls);
-  h += '<div class="card"><div class="rankline">🏅 THE YARDSTICK BOARD</div>';
+  h += '<div class="card results"><div class="rankline">🏅 THE YARDSTICK BOARD</div>';
   if(board.length){
-    h += '<table><tr><th>PLAYER</th><th>DAYS WON</th><th>DIRECT HITS</th><th>AVG ERROR</th><th>DAYS</th></tr>' +
-      board.slice(0, 25).map(b => '<tr><td>@' + esc(b.name) + '</td><td>' + b.wins + '</td><td>' + b.dh + '</td><td>' +
-        (b.errN ? (b.errSum / b.errN).toFixed(1) : "–") + '</td><td>' + b.days + '</td></tr>').join("") + '</table>';
+    h += '<div class="tablewrap"><table class="boardtable"><colgroup><col class="c-player"><col class="c-stat"><col class="c-stat"><col class="c-stat"><col class="c-stat"></colgroup><tr><th>PLAYER</th><th class="num">DAYS WON</th><th class="num">DIRECT HITS</th><th class="num">AVG ERROR</th><th class="num">DAYS</th></tr>' +
+      board.slice(0, 25).map(b => '<tr><td class="pname">@' + esc(b.name) + '</td><td class="num">' + b.wins + '</td><td class="num">' + b.dh + '</td><td class="num">' +
+        (b.errN ? (b.errSum / b.errN).toFixed(1) : "–") + '</td><td class="num">' + b.days + '</td></tr>').join("") + '</table></div>';
   } else {
     h += '<div class="small mut centerbox" style="margin-top:8px">No days settled yet. Win today and your name opens the board.</div>';
   }
