@@ -124,6 +124,9 @@ td{overflow-wrap:anywhere}
   .pickbtns button{font-size:14px}
   .match .side{font-size:14px}
 }
+.igbtn{display:inline-block;padding:11px 16px;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;font-family:Oswald,sans-serif;font-size:15px;font-weight:700;letter-spacing:1px;cursor:pointer;margin:6px 4px 0}
+.igbtn:disabled{opacity:.45;cursor:default}
+.igbtn.small{padding:8px 13px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -137,7 +140,7 @@ td{overflow-wrap:anywhere}
 <footer>
   Free to play, bragging rights only. Sports brackets live in their own sport tabs in season.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
-  BRACKETS build B6 · December 11, 2026
+  BRACKETS build B7 · December 11, 2026
 </footer>
 </div>
 <script>
@@ -470,6 +473,191 @@ function fullPoints(picks, today){
   return pts;
 }
 function encodePicks(picks){ return picks.join(","); }
+/* Instagram sharing: Instagram does not take plain link shares on
+   Android, so these buttons share a generated image file instead.
+   Post cards are 1080 by 1080, story cards 1080 by 1920. */
+function igBtnsHTML(kind, extraClass, disabled){
+  const dis = disabled ? " disabled" : "";
+  const cls = "igbtn" + (extraClass ? " " + extraClass : "");
+  return '<button class="' + cls + '" data-ig="post" data-igkind="' + kind + '"' + dis + '>INSTAGRAM POST</button>' +
+    '<button class="' + cls + '" data-ig="story" data-igkind="' + kind + '"' + dis + '>INSTAGRAM STORY</button>';
+}
+function igLoadLogo(){
+  return new Promise(resolve => {
+    let done = false;
+    const finish = img => { if(!done){ done = true; resolve(img); } };
+    try{
+      const img = new Image();
+      img.onload = () => finish(img.complete && img.naturalWidth ? img : null);
+      img.onerror = () => finish(null);
+      img.src = "dog-park-logo.png";
+      setTimeout(() => finish(img.complete && img.naturalWidth ? img : null), 1200);
+    }catch(e){ finish(null); }
+  });
+}
+function igWrapLines(x, text, maxW){
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  words.forEach(w => {
+    const test = line ? line + " " + w : w;
+    if(x.measureText(test).width <= maxW || !line) line = test;
+    else { lines.push(line); line = w; }
+  });
+  if(line) lines.push(line);
+  return lines;
+}
+function igFitBlock(x, text, startPx, weight, fam, maxW, maxLines){
+  let px = startPx;
+  let lines = [];
+  while(px > 28){
+    x.font = weight + " " + px + "px " + fam;
+    lines = igWrapLines(x, text, maxW);
+    if(lines.length <= maxLines && lines.every(l => x.measureText(l).width <= maxW)) break;
+    px -= 6;
+  }
+  x.font = weight + " " + px + "px " + fam;
+  return {px: px, lines: lines.slice(0, maxLines)};
+}
+async function igMakeCard(kind, opts){
+  const story = kind === "story";
+  const W = 1080, H = story ? 1920 : 1080;
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  const GOLD = "#f2c14e", GREEN = "#2fbf71", INK = "#f2f4f6", MUT = "#9aa6b5";
+  const g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#272d37"); g.addColorStop(1, "#12151a");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const glow = x.createRadialGradient(W / 2, story ? 420 : 240, 40, W / 2, story ? 420 : 240, 620);
+  glow.addColorStop(0, "rgba(214,41,118,0.20)"); glow.addColorStop(1, "rgba(214,41,118,0)");
+  x.fillStyle = glow; x.fillRect(0, 0, W, H);
+  x.strokeStyle = GOLD; x.lineWidth = 6; x.strokeRect(28, 28, W - 56, H - 56);
+  x.strokeStyle = "rgba(242,193,78,0.35)"; x.lineWidth = 2; x.strokeRect(44, 44, W - 88, H - 88);
+  if(document.fonts && document.fonts.ready){
+    try{ await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]); }catch(e){}
+  }
+  const logo = await igLoadLogo();
+  const logoSize = story ? 330 : 250;
+  let y = story ? 150 : 76;
+  if(logo){
+    const scale = Math.min(logoSize / logo.naturalWidth, logoSize / logo.naturalHeight);
+    const lw = logo.naturalWidth * scale, lh = logo.naturalHeight * scale;
+    x.drawImage(logo, (W - lw) / 2, y, lw, lh);
+    y += lh + (story ? 56 : 34);
+  } else {
+    x.fillStyle = GOLD; x.textAlign = "center";
+    x.font = "700 84px Oswald, sans-serif";
+    x.fillText("DOG PARK", W / 2, y + 84);
+    y += 140;
+  }
+  x.textAlign = "center"; x.textBaseline = "alphabetic";
+  x.fillStyle = GOLD; x.font = "700 44px Oswald, sans-serif";
+  x.fillText(String(opts.kicker || "DOG PARK").toUpperCase(), W / 2, y + 44);
+  y += story ? 116 : 92;
+  const title = igFitBlock(x, String(opts.title || "Dog Park").toUpperCase(), story ? 104 : 92, "700", "Oswald, sans-serif", W - 170, 3);
+  x.fillStyle = INK;
+  title.lines.forEach(l => { y += title.px * 1.08; x.fillText(l, W / 2, y); });
+  y += story ? 64 : 44;
+  (opts.lines || []).forEach(line => {
+    const block = igFitBlock(x, line, story ? 62 : 56, "800", "Nunito, sans-serif", W - 180, 2);
+    x.fillStyle = GOLD;
+    block.lines.forEach(l => { y += block.px * 1.18; x.fillText(l, W / 2, y); });
+    y += 18;
+  });
+  if(opts.sub){
+    y += story ? 30 : 16;
+    const sub = igFitBlock(x, opts.sub, story ? 48 : 43, "700", "Nunito, sans-serif", W - 190, 3);
+    x.fillStyle = MUT;
+    sub.lines.forEach(l => { y += sub.px * 1.25; x.fillText(l, W / 2, y); });
+  }
+  const bandH = story ? 190 : 150;
+  const bandY = H - bandH - (story ? 120 : 64);
+  const fg = x.createLinearGradient(0, bandY, 0, bandY + bandH);
+  fg.addColorStop(0, "#2e9e5b"); fg.addColorStop(1, "#1d7a47");
+  x.fillStyle = fg;
+  if(x.roundRect){ x.beginPath(); x.roundRect(72, bandY, W - 144, bandH, 26); x.fill(); }
+  else x.fillRect(72, bandY, W - 144, bandH);
+  x.fillStyle = "#ffffff"; x.font = "900 " + (story ? 52 : 46) + "px Nunito, sans-serif";
+  x.fillText("PLAY FREE", W / 2, bandY + bandH / 2 - 8);
+  x.fillStyle = "#d9ffe9"; x.font = "800 " + (story ? 36 : 33) + "px Nunito, sans-serif";
+  x.fillText(String(opts.footer || "dogparkgames.github.io/dog-park"), W / 2, bandY + bandH / 2 + (story ? 52 : 44));
+  const blob = await new Promise(resolve => {
+    if(cv.toBlob) cv.toBlob(resolve, "image/png");
+    else resolve(null);
+  });
+  if(!blob) throw new Error("card render failed");
+  let file = null;
+  try{ file = new File([blob], "dog-park-instagram-" + kind + ".png", {type: "image/png"}); }
+  catch(e){ file = blob; file.name = "dog-park-instagram-" + kind + ".png"; }
+  window.__igLastCard = {kind: kind, width: W, height: H, title: opts.title || ""};
+  return {blob: blob, file: file, width: W, height: H};
+}
+async function igShare(kind, opts, onMsg){
+  const say = m => { if(onMsg) onMsg(m); };
+  const label = kind === "story" ? "story" : "post";
+  say("Making your Instagram " + label + " card...");
+  let card = null;
+  try{ card = await igMakeCard(kind, opts); }
+  catch(e){ say("The card did not render on this device. The regular share buttons still work."); return; }
+  const shareData = {files: [card.file], title: opts.title || "Dog Park", text: opts.text || ""};
+  if(navigator.canShare && navigator.share && navigator.canShare({files: [card.file]})){
+    try{
+      await navigator.share(shareData);
+      say("Pick Instagram in the share sheet, then Feed or Story. Your card is ready.");
+      return;
+    }catch(e){
+      if(e && e.name === "AbortError"){ say("Share closed. Tap INSTAGRAM " + label.toUpperCase() + " to try again."); return; }
+    }
+  }
+  let downloaded = false;
+  try{
+    const url = URL.createObjectURL(card.blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "dog-park-instagram-" + kind + ".png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { try{ URL.revokeObjectURL(url); }catch(e){} }, 4000);
+    downloaded = true;
+  }catch(e){}
+  let copied = false;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(opts.url || opts.text || "");
+      copied = true;
+    }
+  }catch(e){}
+  try{ window.open("https://www.instagram.com/", "_blank", "noopener"); }catch(e){}
+  say((downloaded ? "Card saved to your downloads. " : "") +
+    (copied ? "Link copied. " : "") +
+    "Open Instagram and post the saved card to your " + (kind === "story" ? "story" : "feed") + ".");
+}
+
+function igBracketOpts(kind){
+  const today = pacificToday();
+  const dayIndex = dayDiff(BRACKET.startDate, today);
+  const f = dayIndex < 0 ? FACEOFFS[0] : FACEOFFS[Math.min(dayIndex, FACEOFFS.length - 1)];
+  const sides = faceoffSides(f, today) || f.seeds || [1, 16];
+  const faceoffLine = "#" + sides[0] + " " + entry(sides[0]).name + " vs #" + sides[1] + " " + entry(sides[1]).name;
+  if(kind === "faceoff") return {kicker:"BRACKETS Faceoff", title:BRACKET.theme, lines:[faceoffLine],
+    sub:"One faceoff a day. Pick who wins today. Anyone can play.",
+    text:"BRACKETS faceoff: " + faceoffLine + " in " + BRACKET.theme + ". Anyone can play, one pick a day.",
+    url:bracketShareURL(), footer:"dogparkgames.github.io/dog-park/brackets.html"};
+  if(kind === "card" || kind === "shared"){
+    const picks = kind === "shared" ? sharedPicks : (bracketLocked(today) && myServerPicks() ? myServerPicks() : fullPicks);
+    const name = kind === "shared" ? sharedName : myName();
+    const champ = picks && picks[14] ? entry(picks[14]).name : "Champion to come";
+    return {kicker:"My Bracket", title:BRACKET.theme,
+      lines:[(name && !isGuestName(name) ? "@" + name + " picked" : "I picked"), champ + " to win it all"],
+      sub:"16 seeded. One faceoff a day. Pick the whole bracket.",
+      text:shareText(picks || [], name), url:cardShareURL(picks || [], name),
+      footer:"dogparkgames.github.io/dog-park/brackets.html"};
+  }
+  return {kicker:"BRACKETS", title:BRACKET.theme,
+    lines:["16 seeded. One faceoff a day.", faceoffLine],
+    sub:"Pick the whole bracket before it opens. Anyone can play.",
+    text:"Pick the whole bracket: " + BRACKET.theme + " in Dog Park BRACKETS. 16 seeded, one faceoff a day, anyone can play.",
+    url:bracketShareURL(), footer:"dogparkgames.github.io/dog-park/brackets.html"};
+}
 function shareBase(){
   return location.origin + location.pathname;
 }
@@ -547,7 +735,8 @@ function fullCardHTML(today){
               '<div class="small mut" style="margin-top:6px">Anyone can play. Pick an @name to keep your stats and points on the board. No @name, your bracket lives on this device and still shares.</div>') +
       '<br><button class="btn" id="fullSaveBtn" ' + (fullComplete(picks) ? "" : "disabled") + '>SAVE MY BRACKET</button>' +
       '<button class="sharebtn" id="shareCardBtn" ' + (fullComplete(picks) ? "" : "disabled") + '>SHARE MY BRACKET</button>' +
-      '<button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' +
+      igBtnsHTML("card", "", !fullComplete(picks)) +
+      '<button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' + igBtnsHTML("bracket") +
       (fullComplete(picks) ? '' : '<div class="small mut" style="margin-top:8px">Pick all 15 to save and share your card.</div>') +
       (fullMsg ? '<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">' + esc(fullMsg) + '</div>' : '') +
       (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') +
@@ -557,13 +746,13 @@ function fullCardHTML(today){
       ' · <b style="color:var(--gold)">' + fullPoints(picks, today) + ' bracket points</b> so far. The daily faceoff still runs every day.</div>' +
       bracketCardHTML(picks, today, "card") +
       '<div class="centerbox" style="margin-top:12px">' +
-      '<button class="sharebtn" id="shareCardBtn">SHARE MY BRACKET</button>' +
-      '<button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' +
+      '<button class="sharebtn" id="shareCardBtn">SHARE MY BRACKET</button>' + igBtnsHTML("card") +
+      '<button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' + igBtnsHTML("bracket") +
       (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') +
       '</div>';
   } else {
     h += '<div class="meta">Whole brackets locked when this one opened. The daily faceoff is still yours to call every day, and the next bracket will open for full picks.</div>' +
-      '<div class="centerbox" style="margin-top:10px"><button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' +
+      '<div class="centerbox" style="margin-top:10px"><button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' + igBtnsHTML("bracket") +
       (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') + '</div>';
   }
   h += '</div>';
@@ -575,7 +764,7 @@ function sharedCardHTML(today){
     '<div class="meta">' + esc(BRACKET.theme) + ' · ' + fullPoints(sharedPicks, today) + ' bracket points so far</div>' +
     bracketCardHTML(sharedPicks, today, "shared") +
     '<div class="centerbox" style="margin-top:12px"><button class="btn" id="ownPicksBtn">MAKE YOUR OWN PICKS</button>' +
-    '<button class="sharebtn" id="shareSharedBtn">SHARE THIS CARD</button>' +
+    '<button class="sharebtn" id="shareSharedBtn">SHARE THIS CARD</button>' + igBtnsHTML("shared") +
     (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') +
     '</div></div>';
 }
@@ -610,8 +799,8 @@ function render(){
       '<div class="vs">' +
       first.seeds.map(seed => '<div class="entrant">' + bigImgHTML(seed) + '<div class="eblurb">' + esc(entry(seed).blurb) + '</div></div>').join('<div class="vsmid">VS</div>') + '</div>' +
       '<div class="small mut" style="margin-top:8px">One faceoff a day. Pick who wins that day. Results post round by round and winners advance together. Want the whole thing? Pick the whole bracket below before it opens.</div>' +
-      '<div class="centerbox" style="margin-top:10px"><button class="sharebtn" id="shareFaceoffBtn">SHARE THIS FACEOFF</button>' +
-      '<button class="sharebtn" id="shareBracketBtn2">SHARE THIS BRACKET</button>' +
+      '<div class="centerbox" style="margin-top:10px"><button class="sharebtn" id="shareFaceoffBtn">SHARE THIS FACEOFF</button>' + igBtnsHTML("faceoff") +
+      '<button class="sharebtn" id="shareBracketBtn2">SHARE THIS BRACKET</button>' + igBtnsHTML("bracket") +
       (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') + '</div></div>';
   } else if(dayIndex >= FACEOFFS.length){
     const champ = faceoffWinner(FACEOFFS[FACEOFFS.length - 1], today);
@@ -638,7 +827,7 @@ function render(){
               : '<input type="text" id="nameIn" maxlength="20" placeholder="@name, optional" value="' + esc(draftName) + '">' +
                 '<div class="small mut" style="margin-top:6px">Anyone can play. Pick an @name to keep your stats and points on the board. Leave it blank and play as a guest, your vote still counts.</div>') +
         '<br><button class="btn" id="pickBtn" ' + (draftPick ? "" : "disabled") + '>' + (mine ? "CHANGE MY PICK" : "MAKE THE PICK") + '</button>' +
-        '<button class="sharebtn" id="shareFaceoffBtn">SHARE THIS FACEOFF</button>' +
+        '<button class="sharebtn" id="shareFaceoffBtn">SHARE THIS FACEOFF</button>' + igBtnsHTML("faceoff") +
         (mine ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:900">Your pick is in: ' + esc(entry(Number(String(mine.pick).replace(/^s/, ""))).name) + '. Change it until midnight Pacific.</div>' : '') +
         (msg ? '<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">' + esc(msg) + '</div>' : '') +
         '<div class="small mut" style="margin-top:8px">Poll closes at midnight Pacific. Pick percentages stay hidden until the whole round settles, so nobody rides the bandwagon, and winners move on only once those percentages are final. A correct advance is worth ' +
@@ -688,6 +877,9 @@ function render(){
 }
 
 function wire(){
+  document.querySelectorAll("[data-ig]").forEach(b => b.onclick = () => {
+    igShare(b.dataset.ig, igBracketOpts(b.dataset.igkind), m => { shareMsg = m; render(); });
+  });
   const today = pacificToday();
   const dayIndex = dayDiff(BRACKET.startDate, today);
 
