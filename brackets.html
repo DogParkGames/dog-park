@@ -138,7 +138,7 @@ td{overflow-wrap:anywhere}
 <footer>
   Free to play, bragging rights only. Sports brackets live in their own sport tabs in season.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
-  BRACKETS build B9 · December 11, 2026
+  BRACKETS build B10 · December 11, 2026
 </footer>
 </div>
 <script>
@@ -355,24 +355,15 @@ function parsePicks(str){
   if(parts.length !== 15 || parts.some(x => isNaN(x) || x < 0 || x > 16)) return null;
   return parts;
 }
-/* Board lines: Bracket points from whole-bracket picks plus Daily
-   points from faceoff votes. @players only, guests never appear. */
+/* Board lines: one scoring source only, whole-bracket picks.
+   Daily faceoff votes decide advancement percentages, never points,
+   so the same pick cannot score twice. @players only. */
 function board(today){
   const byName = {};
   const row = name => {
     const k = String(name).toLowerCase();
-    return byName[k] || (byName[k] = {name:name, bracketPts:0, dailyPts:0, pts:0, right:0, picks:0});
+    return byName[k] || (byName[k] = {name:name, bracketPts:0, right:0, picks:0});
   };
-  FACEOFFS.forEach(f => {
-    const winner = faceoffWinner(f, today);
-    if(winner === null) return;
-    votes.forEach(v => {
-      if(v.faceoffId !== f.id || isGuestName(v.name)) return;
-      const b = row(v.name);
-      b.picks++;
-      if(v.pick === "s" + winner){ b.dailyPts += ROUND_POINTS[f.round]; b.right++; }
-    });
-  });
   bracketPicksRows.forEach(r => {
     if(isGuestName(r.name)) return;
     const picks = parsePicks(r.picks);
@@ -385,8 +376,7 @@ function board(today){
       if(picks[i] === winner){ b.bracketPts += ROUND_POINTS[f.round]; b.right++; }
     });
   });
-  Object.values(byName).forEach(b => { b.pts = b.bracketPts + b.dailyPts; });
-  return Object.values(byName).sort((a, b) => b.pts - a.pts || b.right - a.right || a.name.localeCompare(b.name));
+  return Object.values(byName).sort((a, b) => b.bracketPts - a.bracketPts || b.right - a.right || a.name.localeCompare(b.name));
 }
 
 async function fetchVotes(){
@@ -700,8 +690,8 @@ function render(){
         '<button class="sharebtn" id="shareFaceoffBtn">SHARE THIS FACEOFF</button>' +
         (mine ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:900">Your pick is in: ' + esc(entry(Number(String(mine.pick).replace(/^s/, ""))).name) + '.</div>' + receiptHTML(dlock, "Pick") : '') +
         (msg ? '<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">' + esc(msg) + '</div>' : '') +
-        '<div class="small mut" style="margin-top:8px">' + LOCK_COPY + ' Changeable until match time, ' + esc(closeLabel(today)) + '. Poll closes then. Pick percentages stay hidden until the whole round settles, so nobody rides the bandwagon, and winners move on only once those percentages are final. A correct advance is worth ' +
-        ROUND_POINTS[f.round] + ' daily points.</div>' +
+        '<div class="small mut" style="margin-top:8px">' + LOCK_COPY + ' Changeable until match time, ' + esc(closeLabel(today)) + '. Poll closes then. Pick percentages stay hidden until the whole round settles, so nobody rides the bandwagon, and winners move on only once those percentages are final. ' +
+        'Daily vote: your vote helps decide who advances. Board points come from whole-bracket picks only.</div>' +
         (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') + '</div>';
     } else {
       h += '<div class="meta">Waiting on the last round to settle.</div>';
@@ -742,11 +732,11 @@ function render(){
   const rows = board(today);
   h += '<div class="card"><div class="rankline">🏅 THE BRACKETS BOARD</div>';
   if(rows.length){
-    h += '<table><tr><th>PLAYER</th><th>BRACKET</th><th>DAILY</th><th>TOTAL</th><th>RIGHT</th></tr>' +
-      rows.slice(0, 25).map(b => '<tr><td>@' + esc(b.name) + '</td><td>' + b.bracketPts + '</td><td>' + b.dailyPts + '</td><td>' + b.pts + '</td><td>' + b.right + '</td></tr>').join("") + '</table>' +
-      '<div class="small mut" style="margin-top:8px">Bracket points come from whole-bracket picks. Daily points come from faceoff votes. @players only on this board, guests play for the fun of it.</div>';
+    h += '<table><tr><th>PLAYER</th><th>BRACKET</th><th>RIGHT</th></tr>' +
+      rows.slice(0, 25).map(b => '<tr><td>@' + esc(b.name) + '</td><td>' + b.bracketPts + '</td><td>' + b.right + '</td></tr>').join("") + '</table>' +
+      '<div class="small mut" style="margin-top:8px">Bracket points come from whole-bracket picks only, 10, 20, 40 and 80 by round when a round settles. Daily votes decide who advances, no points. @players only on this board, guests play for the fun of it.</div>';
   } else {
-    h += '<div class="small mut centerbox" style="margin-top:8px">No round has settled yet. Bracket and daily points post when round 1 results land. Anyone can play, @players keep the records.</div>';
+    h += '<div class="small mut centerbox" style="margin-top:8px">No round has settled yet. Bracket points post when round 1 results land. Daily votes decide who advances, no points. Anyone can play, @players keep the records.</div>';
   }
   h += '</div>';
 
