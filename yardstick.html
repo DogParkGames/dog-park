@@ -39,6 +39,15 @@ header.top img{width:84px;height:84px;object-fit:contain}
 .pickbtns{display:flex;gap:8px;justify-content:center;margin-top:14px}
 .pickbtns button{flex:1;max-width:240px;padding:12px;border-radius:10px;border:2px solid var(--line);background:#171b22;color:var(--ink);font-family:Oswald,sans-serif;font-size:17px;letter-spacing:.5px;cursor:pointer}
 .pickbtns button.on{border-color:var(--green);background:rgba(47,191,113,.16)}
+/* Clear until confirmed (Shane, Dec 12): untouched TAP TO PICK clear,
+   tapped draft CHOSEN gold, green confirmed tag only after LOCK. */
+.pickbtns button.draft{border-color:var(--gold);background:rgba(242,193,78,.14);color:var(--gold)}
+.pickbtns button:not(.on):not(.draft){border-color:var(--line);background:#171b22;color:var(--ink);box-shadow:none}
+.pickbtns .picktag{display:block;margin-top:5px;font-size:11px;letter-spacing:1.5px;color:var(--mut)}
+.pickbtns button.draft .picktag{color:var(--gold)}
+.pickbtns button.on .picktag{color:var(--green)}
+.callread.chosen{color:var(--gold)}
+.callread.confirmed{color:var(--green)}
 .stepper{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
 .stepper button{width:52px;height:52px;border-radius:12px;border:2px solid var(--line);background:#171b22;color:var(--ink);font-size:26px;font-weight:900;cursor:pointer}
 .stepper .mval{font-family:Oswald,sans-serif;font-size:40px;color:var(--gold);min-width:76px;text-align:center}
@@ -101,7 +110,7 @@ footer a{color:var(--gold)}
 <footer>
   Free to play, bragging rights only. Scores and schedules live from the ESPN feed.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em.<br>
-  The Yardstick build Y7 · December 12, 2026
+  The Yardstick build Y8 · December 12, 2026
 </footer>
 </div>
 <script>
@@ -434,24 +443,39 @@ function render(){
     }
     if(!locked){
       const call = draftCall();
-      const winSide = call ? call.side : null;
+      /* Tag states, exact (Shane, Dec 12): untouched TAP TO PICK
+         clear both sides, tapped draft CHOSEN gold, green confirmed
+         tag only after LOCK MY CALL lands on the server. A saved
+         call being changed reads CHOSEN gold until it re-locks. */
+      const confirmedCall = !!(mine && call && call.side === mine.side && call.margin === mine.margin);
+      const chosenSide = call ? call.side : draft.anchor;
       const dis = draft.editing ? "" : " disabled";
-      h += '<div class="pickbtns">' +
-        '<button id="pickAway" class="' + (winSide === "away" ? "on" : "") + '"' + dis + '>' + esc(ev.away.abbr) + ' WINS</button>' +
-        '<button id="pickHome" class="' + (winSide === "home" ? "on" : "") + '"' + dis + '>' + esc(ev.home.abbr) + ' WINS</button></div>' +
+      const pickBtn = (side, abbr) => {
+        const confirmed = confirmedCall && mine.side === side;
+        const chosen = !confirmed && chosenSide === side;
+        const cls = confirmed ? "on" : (chosen ? "draft" : "");
+        const tag = confirmed ? "✓ SELECTED · PICKED LOCKED" : (chosen ? "CHOSEN" : "TAP TO PICK");
+        return '<button id="pick' + (side === "home" ? "Home" : "Away") + '" class="' + cls + '"' + dis +
+          ' aria-pressed="' + (confirmed || chosen) + '">' + esc(abbr) + ' WINS<span class="picktag">' + tag + '</span></button>';
+      };
+      h += '<div class="pickbtns">' + pickBtn("away", ev.away.abbr) + pickBtn("home", ev.home.abbr) + '</div>' +
         '<div class="stepper"><button id="mMinus" aria-label="margin down"' + dis + '>−</button>' +
         '<div><div class="mval" id="mVal">' + draft.signed + '</div><div class="mlab">VICTORY MARGIN</div></div>' +
         '<button id="mPlus" aria-label="margin up"' + dis + '>+</button></div>';
-      if(call){
+      if(call && confirmedCall){
+        const team = mine.side === "home" ? ev.home : ev.away;
+        h += '<div class="callread confirmed">🔒 SELECTED · PICKED LOCKED: ' + esc(team.name) + ' by ' + mine.margin + '</div>';
+      } else if(call){
         const team = call.side === "home" ? ev.home : ev.away;
-        h += '<div class="callread">Your call: ' + esc(team.name) + ' by ' + call.margin + '</div>';
+        h += '<div class="callread chosen">CHOSEN: ' + esc(team.name) + ' by ' + call.margin + '. Tap LOCK MY CALL to confirm.</div>';
+      } else if(draft.anchor){
+        const team = draft.anchor === "home" ? ev.home : ev.away;
+        h += '<div class="callread chosen">CHOSEN: ' + esc(team.name) + '. Tap + to count its victory margin. Below 0 flips to the other team.</div>';
       } else {
-        h += '<div class="callread">0: both choices open. Tap a team, then + counts its victory margin. Below 0 flips to the other team.</div>';
+        h += '<div class="callread">Tap a team to choose it, then + counts its victory margin. Below 0 flips to the other team.</div>';
       }
       if(mine && !draft.editing){
-        const team = mine.side === "home" ? ev.home : ev.away;
-        h += '<div class="callread">🔒 LOCKED: ' + esc(team.name) + ' by ' + mine.margin + '</div>' +
-          (draft.receipt ? '<div class="small mut centerbox">Receipt ' + esc(draft.receipt) + (draft.lockedAt ? ' · ' + esc(draft.lockedAt) : '') +
+        h += (draft.receipt ? '<div class="small mut centerbox">Receipt ' + esc(draft.receipt) + (draft.lockedAt ? ' · ' + esc(draft.lockedAt) : '') +
             (draft.prevReceipt ? ' · replaces ' + esc(draft.prevReceipt) : '') + '</div>' : '') +
           '<div class="small mut centerbox">Change it any time until tipoff. Re-locking issues a new receipt.</div>';
       }
@@ -474,7 +498,7 @@ function render(){
           ' the day' + (res.winners[0].dh ? ' · <span class="dh">DIRECT HIT</span>' : ' · within ' + res.winners[0].err) + '</div>';
       } else if(mine){
         const team = mine.side === "home" ? ev.home : ev.away;
-        h += '<div class="callread">Your call is locked: ' + esc(team.name) + ' by ' + mine.margin + '</div>';
+        h += '<div class="callread confirmed">🔒 SELECTED · PICKED LOCKED: ' + esc(team.name) + ' by ' + mine.margin + '</div>';
       } else {
         h += '<div class="callread">Calls are locked for today. Tomorrow\'s Yardstick drops in the morning.</div>';
       }
