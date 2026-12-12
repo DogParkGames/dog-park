@@ -101,7 +101,7 @@ footer a{color:var(--gold)}
 <footer>
   Free to play, bragging rights only. Scores and schedules live from the ESPN feed.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em.<br>
-  The Yardstick build Y5 · December 12, 2026
+  The Yardstick build Y6 · December 12, 2026
 </footer>
 </div>
 <script>
@@ -131,19 +131,61 @@ function receiptFor(name, call){
 }
 let draftName = "";
 let msg = "";
+let msgErr = false;
+let saving = false;
+let storageBlocked = false;
+const memStore = {};
 let loaded = false;
 
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-function loadYard(){ try{ return JSON.parse(localStorage.getItem(YARD_KEY)) || {}; }catch(e){ return {}; } }
-function saveYard(o){ localStorage.setItem(YARD_KEY, JSON.stringify(o)); }
+function storeGet(k){
+  if(k in memStore) return memStore[k];
+  try{ return localStorage.getItem(k); }catch(e){ storageBlocked = true; return null; }
+}
+function storeSet(k, v){
+  memStore[k] = v;
+  try{ localStorage.setItem(k, v); }catch(e){ storageBlocked = true; }
+}
+function loadYard(){ try{ return JSON.parse(storeGet(YARD_KEY)) || {}; }catch(e){ return {}; } }
+function saveYard(o){ storeSet(YARD_KEY, JSON.stringify(o)); }
+function urlName(){
+  try{
+    const q = new URLSearchParams(location.search);
+    const n = (q.get("name") || q.get("player") || "").trim().replace(/^@+/,"");
+    return /^[A-Za-z0-9_]{2,20}$/.test(n) ? n : "";
+  }catch(e){ return ""; }
+}
 function myName(){
   const y = loadYard();
   if(y.name) return y.name;
-  try{ const s = JSON.parse(localStorage.getItem("fySaveV1"));
+  const un = urlName();
+  if(un) return un;
+  try{ const s = JSON.parse(storeGet("fySaveV1"));
     if(s && s.member && s.member.username) return s.member.username;
     if(s && s.name) return String(s.name).replace(/^@+/,"");
   }catch(e){}
-  return "";
+  return draftName.trim().replace(/^@+/,"");
+}
+function persistDraft(){
+  const y = loadYard();
+  const name = myName();
+  if(name) y.name = name;
+  y.draft = {date:todayKey(), gameId:featured ? featured.id : "", anchor:draft.anchor,
+    signed:draft.signed, touched:draft.touched, editing:draft.editing};
+  saveYard(y);
+}
+function restoreDraft(){
+  const y = loadYard();
+  if(y.name) draftName = y.name;
+  const un = urlName();
+  if(un){ draftName = un; const yy = loadYard(); yy.name = un; saveYard(yy); }
+  const d = y.draft;
+  if(d && d.date === todayKey() && featured && String(d.gameId) === String(featured.id) && d.touched){
+    draft.anchor = d.anchor || null;
+    draft.signed = Number(d.signed) || 0;
+    draft.touched = true;
+    draft.editing = d.editing !== false;
+  }
 }
 function dateKey(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
 function espnDate(d){ return d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0"); }
@@ -259,9 +301,25 @@ async function fetchCalls(){
     if(res && res.ok) yardCalls = res.calls || [];
   }catch(e){}
 }
-function parkPost(payload){
-  return fetch(PARK_API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)})
-    .then(r => r.json());
+async function parkPost(payload){
+  // Apps Script answers POST with a redirect; text/plain avoids a CORS preflight
+  // that in-app browsers (Facebook) can drop. yardCall upserts by (date, name),
+  // so one automatic retry on a network failure can never double-save.
+  let lastErr = null;
+  for(let attempt = 0; attempt < 2; attempt++){
+    try{
+      const ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : null;
+      const r = await fetch(PARK_API, {method:"POST", redirect:"follow",
+        headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload),
+        signal: ctl ? ctl.signal : undefined});
+      if(timer) clearTimeout(timer);
+      const text = await r.text();
+      try{ return JSON.parse(text); }
+      catch(e){ throw new Error("bad reply"); }
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error("network");
 }
 async function reportFinalIfDone(){
   if(!featured || !featured.completed) return;
@@ -366,7 +424,9 @@ function render(){
           ? '<button class="btn" id="changeBtn">CHANGE MY CALL</button>'
           : '<button class="btn" id="callBtn" ' + (draftCall() ? "" : "disabled") + '>LOCK MY CALL</button>') +
         '<button class="btn ghost" id="shareBtn">SHARE MY CALL</button>' +
-        (msg ? '<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">' + esc(msg) + '</div>' : '') +
+        (msg ? '<div class="small" style="margin-top:8px;color:' + (msgErr ? 'var(--red)' : 'var(--gold)') + ';font-weight:800">' + esc(msg) + '</div>' : '') +
+        (msgErr && draftCall() ? '<button class="btn" id="retryBtn">RETRY LOCK</button>' : '') +
+        (storageBlocked ? '<div class="small mut" style="margin-top:8px">This browser blocks storage, so your call is kept on the server under your @name. Use the same @name to see it.</div>' : '') +
         '<div class="small mut" style="margin-top:8px">One call a day. Lock it in, change it until tipoff, re-lock for a new receipt. Closest margin with the right winner takes the day. Exact margin is a Direct Hit.</div></div>';
     } else {
       const res = dayResult(todays);
@@ -413,46 +473,64 @@ function wire(){
   const tapTeam = side => { captureName(); draft.touched = true;
     if(draft.signed === 0){ draft.anchor = side; }
     else { const call = draftCall(); if(call.side !== side){ draft.anchor = side; draft.signed = Math.abs(draft.signed); } }
-    render(); };
+    persistDraft(); render(); };
   if(pa) pa.onclick = () => tapTeam("away");
   if(ph) ph.onclick = () => tapTeam("home");
   const mm = document.getElementById("mMinus"), mp = document.getElementById("mPlus");
   if(mm) mm.onclick = () => { captureName(); if(!draft.anchor) draft.anchor = "home";
-    draft.signed = Math.max(-max, draft.signed - 1); draft.touched = true; render(); };
+    draft.signed = Math.max(-max, draft.signed - 1); draft.touched = true; persistDraft(); render(); };
   if(mp) mp.onclick = () => { captureName(); if(!draft.anchor) draft.anchor = "home";
-    draft.signed = Math.min(max, draft.signed + 1); draft.touched = true; render(); };
+    draft.signed = Math.min(max, draft.signed + 1); draft.touched = true; persistDraft(); render(); };
   const chb = document.getElementById("changeBtn");
-  if(chb) chb.onclick = () => { captureName(); draft.editing = true; draft.touched = true; msg = ""; render(); };
+  if(chb) chb.onclick = () => { captureName(); draft.editing = true; draft.touched = true; msg = ""; msgErr = false; persistDraft(); render(); };
   const ni0 = document.getElementById("nameIn");
-  if(ni0) ni0.oninput = () => { draftName = ni0.value; };
-  const cb = document.getElementById("callBtn");
-  if(cb) cb.onclick = async () => {
+  if(ni0) ni0.oninput = () => { draftName = ni0.value; persistDraft(); };
+  const doLock = async () => {
+    if(saving) return;
     let name = myName();
     const ni = document.getElementById("nameIn");
     if(ni) name = ni.value.trim().replace(/^@+/, "");
-    if(!/^[A-Za-z0-9_]{2,20}$/.test(name)){ msg = "Pick an @name first: 2 to 20 letters, numbers or underscores."; render(); return; }
-    cb.disabled = true; cb.textContent = "LOCKING...";
+    if(!/^[A-Za-z0-9_]{2,20}$/.test(name)){ msg = "Pick an @name first: 2 to 20 letters, numbers or underscores."; msgErr = true; render(); return; }
+    const call = draftCall();
+    if(!call){ msg = "Set a margin first: 0 is both choices open."; msgErr = true; render(); return; }
+    draftName = name;
+    persistDraft();
+    saving = true; msg = "Saving your call..."; msgErr = false; render();
     try{
-      const call = draftCall(); if(!call){ msg = "Set a margin first: 0 is both choices open."; render(); return; }
       const res = await parkPost({action:"yardCall", name:name, date:todayKey(), gameId:ev.id, sport:ev.sport,
         side:call.side, margin:call.margin, gameStart:ev.date,
         awayAbbr:ev.away.abbr, homeAbbr:ev.home.abbr, awayName:ev.away.name, homeName:ev.home.name});
       if(res && res.ok){
+        // Locked only after the server confirms AND the call reads back.
+        await fetchCalls();
+        const back = yardCalls.find(c => c.date === todayKey() &&
+          c.name.toLowerCase() === name.toLowerCase() && c.side === call.side && c.margin === call.margin);
+        if(!back) throw new Error("unconfirmed");
         const y = loadYard(); y.name = name;
         draft.prevReceipt = draft.receipt || "";
         draft.receipt = receiptFor(name, call);
         draft.lockedAt = new Date().toLocaleString("en-US", {timeZone:"America/Los_Angeles", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}) + " PT";
         draft.editing = false;
         y.lock = {date:todayKey(), gameId:ev.id, side:call.side, margin:call.margin, receipt:draft.receipt, prevReceipt:draft.prevReceipt, lockedAt:draft.lockedAt};
+        y.draft = {date:todayKey(), gameId:ev.id, anchor:draft.anchor, signed:draft.signed, touched:true, editing:false};
         saveYard(y);
-        msg = "🔒 Locked. Receipt " + draft.receipt + ". Closest wins the day.";
-        await fetchCalls();
+        msg = "🔒 Locked and saved on the server. Receipt " + draft.receipt + ". Closest wins the day.";
+        msgErr = false;
       } else {
-        msg = (res && res.why) || "The call did not land. Try again.";
+        msg = ((res && res.why) || "The server refused the call.") + " Your call is still here, tap RETRY LOCK.";
+        msgErr = true;
       }
-    }catch(e){ msg = "The call did not land. Check your connection and try again."; }
+    }catch(e){
+      msg = "NOT SAVED. The connection dropped before the server confirmed. Your call is still here, tap RETRY LOCK.";
+      msgErr = true;
+    }
+    saving = false;
     render();
   };
+  const cb = document.getElementById("callBtn");
+  if(cb) cb.onclick = doLock;
+  const rb = document.getElementById("retryBtn");
+  if(rb) rb.onclick = doLock;
   const sb = document.getElementById("shareBtn");
   if(sb) sb.onclick = async () => {
     const name = myName();
@@ -474,9 +552,15 @@ async function boot(){
   render();
   await Promise.all([fetchToday(), fetchCalls()]);
   await reportFinalIfDone();
+  restoreDraft();
   loaded = true;
   render();
-  setInterval(async () => { await fetchToday(); await fetchCalls(); await reportFinalIfDone(); render(); }, 60000);
+  setInterval(async () => {
+    if(saving) return;
+    const ni = document.getElementById("nameIn");
+    if(ni && document.activeElement === ni) return;
+    await fetchToday(); await fetchCalls(); await reportFinalIfDone(); render();
+  }, 60000);
 }
 boot();
 </script>
