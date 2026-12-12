@@ -225,9 +225,9 @@ input,textarea,select,button{max-width:100%}
  .wrap{max-width:1200px}
  .team .abbr{font-size:30px}
 }
-/* Toronto Nights floating music banner (Shane, Dec 12): beat composed in code. Top overlay, fast container drift and headline scroll, pauses for controls. */
+/* Crown Frequency floating music banner (Shane, Dec 12): beat composed in code. Top overlay, fast container drift and headline scroll, pauses for controls. */
 body{padding-top:78px}
-.musicbar{position:fixed; left:50%; top:calc(8px + env(safe-area-inset-top,0px)); z-index:55; display:flex; align-items:center; gap:10px; --drift:clamp(0px,calc(50vw - 290px),180px); width:min(560px,calc(100vw - 20px)); padding:8px 10px 8px 14px; background:rgba(13,17,23,.94); border:1px solid var(--gold); border-radius:999px; box-shadow:0 8px 28px rgba(0,0,0,.55); backdrop-filter:blur(6px); animation:musicdrift 8s ease-in-out infinite alternate; will-change:transform}
+.musicbar{position:fixed; left:50%; top:calc(8px + env(safe-area-inset-top,0px)); z-index:55; display:flex; align-items:center; gap:10px; --drift:clamp(0px,calc(50vw - 290px),180px); width:min(560px,calc(100vw - 20px)); padding:8px 10px 8px 14px; background:rgba(13,17,23,.94); border:1px solid var(--gold); border-radius:999px; box-shadow:0 8px 28px rgba(0,0,0,.55); backdrop-filter:blur(6px); animation:musicdrift 4s ease-in-out infinite alternate; will-change:transform}
 .musicbar:hover,.musicbar:focus-within,.musicbar.held{animation-play-state:paused}
 @keyframes musicdrift{from{transform:translateX(calc(-50% - var(--drift)))}to{transform:translateX(calc(-50% + var(--drift)))}}
 .musicbar .note{font-size:20px; line-height:1; flex:none}
@@ -246,7 +246,7 @@ body{padding-top:78px}
 .musicbar .mmute{background:var(--panel2); color:var(--ink); border:1px solid var(--line)}
 .musicbar.playing .note{animation:musicbob .38s ease-in-out infinite}
 @keyframes musicbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@media (max-width:560px){ .musicbar{--drift:32px; width:calc(100vw - 84px); gap:7px; padding:7px 8px 7px 11px; animation-duration:10s} .musicbar .msong{font-size:13px} .musicbar button{padding:8px 10px; font-size:12px} body{padding-top:74px} }
+@media (max-width:560px){ .musicbar{--drift:32px; width:calc(100vw - 84px); gap:7px; padding:7px 8px 7px 11px; animation-duration:5s} .musicbar .msong{font-size:13px} .musicbar button{padding:8px 10px; font-size:12px} body{padding-top:74px} }
 </style>
 </head>
 <body>
@@ -280,17 +280,17 @@ body{padding-top:78px}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S35 · December 12, 2026
+    Game build S36 · December 12, 2026
   </footer>
 </div>
-<div class="musicbar" id="musicBar" role="region" aria-label="Toronto Nights by DogPark music">
+<div class="musicbar" id="musicBar" role="region" aria-label="DogPark Crown Frequency music">
   <span class="note" aria-hidden="true">🎶</span>
   <div class="mtxt">
-    <div class="msong" aria-label="Toronto Nights by DogPark"><div class="mtrack" id="musicTrack"><span><b>Toronto Nights</b> · DogPark · Pick the winner. Call the margin.</span><span aria-hidden="true"><b>Toronto Nights</b> · DogPark · Pick the winner. Call the margin.</span></div></div>
+    <div class="msong" aria-label="DogPark Crown Frequency"><div class="mtrack" id="musicTrack"><span><b>DogPark</b> · Crown Frequency · Pick the winner. Call the margin.</span><span aria-hidden="true"><b>DogPark</b> · Crown Frequency · Pick the winner. Call the margin.</span></div></div>
     <div class="mstat" id="musicStat">Tap anywhere to play</div>
   </div>
-  <button type="button" class="mplay" id="musicPlay" aria-label="Play Toronto Nights">▶ PLAY</button>
-  <button type="button" class="mmute" id="musicMute" aria-label="Mute Toronto Nights">MUTE</button>
+  <button type="button" class="mplay" id="musicPlay" aria-label="Play Crown Frequency">▶ PLAY</button>
+  <button type="button" class="mmute" id="musicMute" aria-label="Mute Crown Frequency">MUTE</button>
 </div>
 <script>
 "use strict";
@@ -2798,7 +2798,7 @@ if(!save.member && !save.welcomed) showWelcome();
 </script>
 <script>
 "use strict";
-/* Toronto Nights (Shane, Dec 12, 2026): beat composed in code with WebAudio. Artist: DogPark. First tap starts it unless muted before; PLAY pauses, MUTE remembered. */
+/* Crown Frequency (Shane, Dec 12, 2026): beat composed in code with WebAudio. Artist: DogPark. First tap starts it unless muted before; PLAY pauses, MUTE remembered. */
 (function(){
   var KEY = "dogparkMusicMuted";
   var bar = document.getElementById("musicBar");
@@ -2811,24 +2811,63 @@ if(!save.member && !save.welcomed) showWelcome();
   var muted = storeGet() === "1";
   var wantPlay = !muted;      /* music is on by default once a tap allows it */
   var ctx = null, master = null, timer = null, step = 0, nextAt = 0;
-  var BPM = 74, STEP = 60 / BPM / 4;   /* 16th notes */
-  /* Moody D minor piano, long 808 sub, sparse hats and snare. */
+  var BPM = 74, STEP = 60 / BPM / 4;   /* 16th notes, bar = 3.24s */
+  /* 332 Hz root with 963 Hz crown solfeggio family: root 332, family 83 / 166 / 332 / 664.
+     Every pitched note is 332 * 2^(semitones/12), E minor colours. */
+  var ROOT = 332;
+  function hz(semi){ return ROOT * Math.pow(2, semi / 12); }
   var CHORDS = [
-    {bass:36.71,  tones:[146.83,174.61,220.00,261.63,329.63]},
-    {bass:29.14,  tones:[116.54,146.83,174.61,220.00,261.63]},
-    {bass:49.00,  tones:[196.00,233.08,293.66,349.23,440.00]},
-    {bass:27.50,  tones:[110.00,138.59,164.81,196.00,261.63]}
+    {bass:hz(-24), tones:[hz(-12),hz(-9),hz(-5),hz(0),hz(3)]},    /* i   root 83 */
+    {bass:hz(-28), tones:[hz(-16),hz(-12),hz(-9),hz(-4),hz(0)]},   /* VI */
+    {bass:hz(-21), tones:[hz(-9),hz(-5),hz(-2),hz(3),hz(7)]},      /* III */
+    {bass:hz(-26), tones:[hz(-14),hz(-10),hz(-7),hz(-2),hz(2)]}    /* VII */
   ];
-  var MELODY = [
-    587.33,0,0,523.25, 0,0,466.16,0, 440.00,0,0,0, 349.23,0,293.66,0,
-    466.16,0,0,440.00, 0,0,349.23,0, 293.66,0,0,0, 261.63,0,0,0,
-    587.33,0,0,523.25, 0,466.16,0,0, 440.00,0,0,392.00, 349.23,0,0,0,
-    440.00,0,0,415.30, 0,0,329.63,0, 293.66,0,0,0, 220.00,0,0,0
+  /* Full song arrangement, 56 bars at 74 BPM = about 3:02, then loops. */
+  var SECTIONS = [
+    {name:"Intro", bars:4, drums:0, melody:0, crown:1},
+    {name:"Verse", bars:12, drums:1, melody:1, crown:0},
+    {name:"Hook", bars:12, drums:2, melody:2, crown:1},
+    {name:"Verse", bars:8, drums:1, melody:1, crown:0},
+    {name:"Bridge", bars:8, drums:0, melody:1, crown:1},
+    {name:"Hook", bars:8, drums:2, melody:2, crown:1},
+    {name:"Outro", bars:4, drums:0, melody:0, crown:1}
+  ];
+  var TOTAL_BARS = SECTIONS.reduce(function(a,x){ return a + x.bars; }, 0);
+  var SONG_SECONDS = TOTAL_BARS * 16 * STEP;
+  function sectionAt(bar){
+    var acc = 0;
+    for(var i = 0; i < SECTIONS.length; i++){
+      if(bar < acc + SECTIONS[i].bars) return {sec:SECTIONS[i], barIn:bar - acc};
+      acc += SECTIONS[i].bars;
+    }
+    return {sec:SECTIONS[0], barIn:0};
+  }
+  /* Melody phrases in semitones from 332, 0 = rest, one phrase per 4 bars. */
+  var PHRASES = [
+    [12,0,0,10, 0,0,7,0, 3,0,0,0, -2,0,-5,0,
+     7,0,0,3, 0,0,-2,0, -5,0,0,0, -9,0,0,0,
+     12,0,0,10, 0,7,0,0, 3,0,0,2, -2,0,0,0,
+     3,0,0,2, 0,0,-2,0, -5,0,0,0, -12,0,0,0],
+    [15,0,12,0, 10,0,7,0, 12,0,0,10, 7,0,3,0,
+     10,0,0,7, 3,0,-2,0, 3,0,0,0, 0,0,0,0,
+     15,0,12,0, 10,0,12,0, 15,0,0,12, 10,0,7,0,
+     12,0,0,10, 7,0,3,0, -2,0,0,0, -5,0,0,0],
+    [7,0,0,3, 0,0,-2,0, -5,0,0,-9, -12,0,0,0,
+     3,0,0,-2, 0,0,-5,0, -9,0,0,0, -12,0,0,0,
+     7,0,0,10, 12,0,0,10, 7,0,0,3, -2,0,0,0,
+     3,0,0,2, 0,0,-2,0, -5,0,0,0, -12,0,0,0]
   ];
   function piano(freq, at, dur, vol){
     tone(freq, at, dur, "triangle", vol);
     tone(freq * 2, at, dur * 0.55, "sine", vol * 0.35);
     tone(freq * 3, at, dur * 0.28, "sine", vol * 0.12);
+  }
+  function crownTone(at, dur, vol){
+    /* Crown solfeggio family 963 Hz (963 / 481.5 / 240.75) over the 332 root. */
+    tone(963, at, dur, "sine", vol * 0.8);
+    tone(481.5, at, dur, "sine", vol * 0.45);
+    tone(332, at, dur, "sine", vol);
+    tone(166, at, dur, "sine", vol * 0.5);
   }
   function sub808(freq, at, dur){
     var o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
@@ -2881,20 +2920,38 @@ if(!save.member && !save.welcomed) showWelcome();
     var g = ctx.createGain(); g.gain.value = 0.34;
     src.connect(f); f.connect(g); g.connect(master);
     src.start(at);
-    tone(185, at, 0.09, "triangle", 0.12);
+    tone(hz(-14), at, 0.09, "triangle", 0.12);
   }
+  var lastSection = "";
   function scheduleStep(s, at){
-    var barIdx = Math.floor(s / 16) % 4, inBar = s % 16, ch = CHORDS[barIdx];
-    if(inBar === 0 || inBar === 10) sub808(ch.bass, at, STEP * (inBar === 0 ? 9 : 5));
-    if(inBar === 0){ for(var i = 0; i < ch.tones.length; i++) piano(ch.tones[i], at + i * 0.012, STEP * 15, 0.055); }
-    if(inBar === 7) piano(ch.tones[2], at, STEP * 7, 0.045);
-    var m = MELODY[s % 64];
-    if(m) piano(m, at, STEP * 6, 0.085);
-    if(inBar === 0 || inBar === 10) kick(at);
-    if(inBar === 4 || inBar === 12) snare(at);
-    if(inBar % 4 === 2) hat(at);
-    if(inBar === 14){ hat(at); hat(at + STEP * 0.5); }
-    if(inBar === 15) hat(at + STEP * 0.5);
+    var songStep = s % (TOTAL_BARS * 16);
+    var bar = Math.floor(songStep / 16), inBar = songStep % 16;
+    var where = sectionAt(bar), sec = where.sec;
+    var ch = CHORDS[bar % 4];
+    if(inBar === 0 && sec.name !== lastSection){
+      lastSection = sec.name;
+      if(isPlaying()) stat.textContent = "Now playing · " + sec.name + " · 963 Hz";
+    }
+    if(sec.crown && inBar === 0) crownTone(at, STEP * 16, sec.drums ? 0.018 : 0.035);
+    if(sec.drums && (inBar === 0 || inBar === 10)) sub808(ch.bass, at, STEP * (inBar === 0 ? 9 : 5));
+    if(!sec.drums && inBar === 0) sub808(ch.bass, at, STEP * 14);
+    if(inBar === 0){ for(var i = 0; i < ch.tones.length; i++) piano(ch.tones[i], at + i * 0.012, STEP * 15, 0.05); }
+    if(inBar === 7 && sec.drums) piano(ch.tones[2], at, STEP * 7, 0.04);
+    if(sec.melody){
+      var phrase = PHRASES[sec.melody === 2 ? 1 : (sec.name === "Bridge" ? 2 : 0)];
+      var semi = phrase[(where.barIn % 4) * 16 + inBar];
+      if(semi) piano(hz(semi), at, STEP * 6, sec.melody === 2 ? 0.09 : 0.075);
+      if(sec.melody === 2 && semi) piano(hz(semi - 12), at, STEP * 6, 0.035);
+    }
+    if(sec.drums){
+      if(inBar === 0 || inBar === 10) kick(at);
+      if(sec.drums === 2 && inBar === 7) kick(at);
+      if(inBar === 4 || inBar === 12) snare(at);
+      if(inBar % 4 === 2) hat(at);
+      if(sec.drums === 2 && inBar % 2 === 0) hat(at + STEP * 0.5);
+      if(inBar === 14){ hat(at); hat(at + STEP * 0.5); }
+      if(inBar === 15) hat(at + STEP * 0.5);
+    }
   }
   function pump(){
     while(nextAt < ctx.currentTime + 0.18){
@@ -2909,10 +2966,10 @@ if(!save.member && !save.welcomed) showWelcome();
     bar.classList.toggle("paused", !playing && !muted);
     bar.classList.toggle("muted", muted);
     playBtn.textContent = playing ? "❚❚ PAUSE" : "▶ PLAY";
-    playBtn.setAttribute("aria-label", playing ? "Pause Toronto Nights" : "Play Toronto Nights");
+    playBtn.setAttribute("aria-label", playing ? "Pause Crown Frequency" : "Play Crown Frequency");
     muteBtn.textContent = muted ? "UNMUTE" : "MUTE";
-    muteBtn.setAttribute("aria-label", muted ? "Unmute Toronto Nights" : "Mute Toronto Nights");
-    stat.textContent = muted ? "Muted" : playing ? "Now playing" :
+    muteBtn.setAttribute("aria-label", muted ? "Unmute Crown Frequency" : "Mute Crown Frequency");
+    stat.textContent = muted ? "Muted" : playing ? ("Now playing" + (lastSection ? " · " + lastSection + " · 963 Hz" : "")) :
       (ctx ? "Paused" : "Tap anywhere to play");
   }
   function start(){
