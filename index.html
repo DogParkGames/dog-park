@@ -29,7 +29,22 @@ header.top{text-align:center; padding:26px 10px 8px}
 .logo .y{color:var(--green)}
 .tagline{color:var(--mut); font-weight:700; margin-top:6px; font-size:15px}
 .tagline b{color:var(--gold)}
-nav.sports{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:18px 0 6px}
+/* Slideable tab strip (Shane, 2026-12-11): swipe or drag like the calendar
+   day row, snap to boxes, edge fade and arrows hint at more boxes. */
+.sportwrap{position:relative; margin:18px 0 6px}
+nav.sports{display:flex; flex-wrap:nowrap; gap:8px; overflow-x:auto; overflow-y:hidden;
+  padding:12px 38px 14px; scroll-snap-type:x proximity; scrollbar-width:none;
+  -webkit-overflow-scrolling:touch; cursor:grab; touch-action:pan-x pan-y;
+  mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+nav.sports::-webkit-scrollbar{display:none}
+nav.sports.dragging{cursor:grabbing; scroll-snap-type:none}
+nav.sports button{flex:none; scroll-snap-align:center; white-space:nowrap}
+.sportarrow{position:absolute; top:50%; transform:translateY(-50%); z-index:3; width:30px; height:52px;
+  border-radius:12px; border:1px solid rgba(242,193,78,.55); background:rgba(8,26,17,.88);
+  color:var(--gold); font-size:20px; font-weight:900; cursor:pointer; line-height:1}
+.sportarrow.left{left:0} .sportarrow.right{right:0}
+.sporthint{text-align:center; color:var(--mut); font-size:11px; font-weight:700; letter-spacing:1.5px; margin-top:-4px}
 /* Globe swirl selection boxes (Shane, 2026-12-11): no old style buttons.
    The swirl layer itself rotates around the heading at the container center:
    an oversized square pseudo element centered behind the stationary label,
@@ -279,7 +294,12 @@ input,textarea,select,button{max-width:100%}
     <div class="logo">DOG <span class="y">PARK</span></div>
     <div class="tagline">Pick the winner. Call the margin. <b>Measure up.</b></div>
   </header>
-  <nav class="sports" id="sportNav"></nav>
+  <div class="sportwrap">
+    <button class="sportarrow left" id="sportLeft" aria-label="Slide tabs left">&#8249;</button>
+    <nav class="sports" id="sportNav" aria-label="Park sections, slide sideways"></nav>
+    <button class="sportarrow right" id="sportRight" aria-label="Slide tabs right">&#8250;</button>
+  </div>
+  <div class="sporthint">SLIDE &#8596; FOR MORE</div>
   <div class="updated" id="updatedLine">Loading games...</div>
   <main id="view"></main>
   <div class="modal" id="welcomeModal" style="display:none">
@@ -304,7 +324,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S26 · December 11, 2026
+    Game build S27 · December 11, 2026
   </footer>
 </div>
 <script>
@@ -970,6 +990,38 @@ function wireTalkDeletes(root){
     } else { btn.textContent = "✕ DELETE"; if(res && res.why === "Verified members only." && save.member){ brainAuthFailed = true; alert("The Park Brain does not recognize this device’s sign-in. Use the RE-VERIFY THIS DEVICE card at the top of MY PARK to email yourself a fresh code, then deletes will work."); render(); } else alert((res && res.why) || "That did not delete."); }
   }));
 }
+let navCenteredView = null;
+function wireSportStrip(nav){
+  if(nav.dataset.wired) return;
+  nav.dataset.wired = "1";
+  let down = false, startX = 0, startScroll = 0, moved = false;
+  nav.addEventListener("pointerdown", e => {
+    if(e.pointerType === "touch") return;
+    down = true; moved = false; startX = e.clientX; startScroll = nav.scrollLeft;
+  });
+  nav.addEventListener("pointermove", e => {
+    if(!down) return;
+    const dx = e.clientX - startX;
+    if(Math.abs(dx) > 5){ moved = true; nav.classList.add("dragging"); }
+    if(moved) nav.scrollLeft = startScroll - dx;
+  });
+  const endDrag = () => { down = false; nav.classList.remove("dragging"); };
+  nav.addEventListener("pointerup", endDrag);
+  nav.addEventListener("pointercancel", endDrag);
+  nav.addEventListener("pointerleave", endDrag);
+  nav.addEventListener("click", e => {
+    if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; }
+  }, true);
+  nav.addEventListener("wheel", e => {
+    if(nav.scrollWidth <= nav.clientWidth) return;
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if(d){ nav.scrollLeft += d; e.preventDefault(); }
+  }, {passive:false});
+  const slide = dir => nav.scrollBy({left: dir * 280, behavior:"smooth"});
+  const bl = document.getElementById("sportLeft"), br = document.getElementById("sportRight");
+  if(bl) bl.addEventListener("click", () => slide(-1));
+  if(br) br.addEventListener("click", () => slide(1));
+}
 function renderNav(){
   const nav = document.getElementById("sportNav");
   let h = "";
@@ -982,6 +1034,17 @@ function renderNav(){
   h += '<button data-brackets="1">BRACKETS</button>';
   nav.innerHTML = h;
   nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { if(b.dataset.yardstick){ location.href = "yardstick.html"; return; } if(b.dataset.brackets){ location.href = "brackets.html"; return; } view = b.dataset.view; refresh(true); }));
+  wireSportStrip(nav);
+  if(navCenteredView !== view){
+    const first = navCenteredView === null;
+    navCenteredView = view;
+    const on = nav.querySelector("button.on");
+    if(on){
+      const target = on.offsetLeft - nav.clientWidth / 2 + on.clientWidth / 2;
+      if(first || !nav.scrollTo) nav.scrollLeft = target;
+      else nav.scrollTo({left: target, behavior:"smooth"});
+    }
+  }
 }
 function setUpdated(){
   const el = document.getElementById("updatedLine");
