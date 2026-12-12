@@ -165,7 +165,7 @@ td{overflow-wrap:anywhere}
 <footer>
   Free to play, bragging rights only. Sports brackets live in their own sport tabs in season.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
-  BRACKETS build B12 · December 12, 2026
+  BRACKETS build B14 · December 12, 2026
 </footer>
 </div>
 <script>
@@ -227,7 +227,6 @@ let sharedPicks = null;  // picks from a shared link, read-only card
 let sharedName = "";
 let showShared = false;
 let dailyUnlocked = false; // explicit unlock before a locked daily pick can change
-let fullUnlocked = false;  // explicit unlock before a locked full bracket can change
 let draftFaceoffId = "";   // which faceoff draftPick belongs to, never carries to another day
 let fullEdited = false;    // local full-bracket edits not yet locked, server copy must not overwrite
 let busy = false;          // a lock save is in flight, background refresh must not re-render under it
@@ -489,7 +488,7 @@ function loadFullPicks(){
   const s = loadSave();
   const mine = (s.fullPicks || {})[BRACKET.id];
   const parsed = Array.isArray(mine) ? parsePicks(mine.join(",")) : parsePicks(mine);
-  return parsed || emptyPicks();
+  return parsed ? cascadePicks(parsed) : emptyPicks();
 }
 let fullPicks = loadFullPicks();
 function storeFullPicks(){
@@ -508,6 +507,12 @@ function fullSides(i, picks){
 }
 /* Clear any later pick that no longer fits its matchup. */
 function cascadePicks(picks){
+  /* A stored seed that is not even in its matchup is not a pick.
+     Clear it so no row can say PICKED for a seed never picked there. */
+  for(let i = 0; i < 8; i++){
+    const sides = FACEOFFS[i].seeds;
+    if(picks[i] !== sides[0] && picks[i] !== sides[1]) picks[i] = 0;
+  }
   for(let i = 8; i < 15; i++){
     const sides = fullSides(i, picks);
     if(!sides || (picks[i] !== sides[0] && picks[i] !== sides[1])) picks[i] = 0;
@@ -516,12 +521,21 @@ function cascadePicks(picks){
 }
 function fullComplete(picks){ return picks.every(x => x >= 1 && x <= 16); }
 function fullCount(picks){ return picks.filter(x => x >= 1).length; }
-function bracketLocked(today){ return today >= BRACKET.startDate; }
+/* Per-matchup locking (Shane, Dec 12): the whole bracket never locks
+   all at once. Each matchup pick locks on its own at 12:00 AM Pacific
+   on its match day; every later matchup stays changeable until its
+   own match time. */
+function matchupLocked(i, today){ return today >= FACEOFFS[i].date; }
+function nextLockLabel(today){
+  const f = FACEOFFS.find(x => x.date > today);
+  return f ? "Next lock: " + prettyDate(f.date) + ", 12:00 AM Pacific." : "Every matchup has locked.";
+}
 function myServerPicks(){
   const name = effectiveName().toLowerCase();
   if(!name) return null;
   const r = bracketPicksRows.find(x => String(x.name).toLowerCase() === name);
-  return r ? parsePicks(r.picks) : null;
+  const p = r ? parsePicks(r.picks) : null;
+  return p ? cascadePicks(p) : null;
 }
 function fullPoints(picks, today){
   let pts = 0;
@@ -566,18 +580,22 @@ function fullMatchHTML(i, picks, today, mode){
   const f = FACEOFFS[i];
   const sides = fullSides(i, picks);
   const winner = faceoffWinner(f, today);
-  const mid = ROUND_NAMES[f.round] + " · " + ROUND_POINTS[f.round] + " PTS";
+  const locked = mode !== "shared" && matchupLocked(i, today);
+  const mid = ROUND_NAMES[f.round] + " · " + ROUND_POINTS[f.round] + " PTS" +
+    (locked ? " · 🔒 LOCKED" : " · " + prettyDate(f.date).replace(/^[A-Za-z]+, /, ""));
   if(!sides){
     return '<div class="fullmatch"><div class="side mut">Pick the earlier rounds first</div>' +
       '<div class="fullmid">' + esc(mid) + '</div><div class="side right mut">To be decided</div></div>';
   }
   const btn = (seed, right) => {
-    const on = picks[i] === seed;
+    const on = picks[i] !== 0 && picks[i] === seed && sides.indexOf(seed) >= 0;
     let cls = "sidebtn" + (right ? " right" : "") + (on ? " on" : "");
     if(winner !== null && on) cls += seed === winner ? " win" : " out";
     const inner = thumbHTML(seed) + '<span class="sname"><span class="sseed">#' + seed + '</span> ' + esc(entry(seed).name) + '</span>' +
-      (on ? '<span class="pickmark">✓ PICKED</span>' : '');
-    if(mode === "edit") return '<button class="' + cls + '" data-full="' + i + '" data-seed="' + seed + '" aria-pressed="' + on + '">' + inner + '</button>';
+      (on ? '<span class="pickmark">✓ PICKED</span>'
+          : (mode === "edit" ? '<span class="pickmark" style="color:var(--mut)">' + (locked ? 'NO PICK' : 'TAP TO PICK') + '</span>' : ''));
+    if(mode === "edit" && !locked) return '<button class="' + cls + '" data-full="' + i + '" data-seed="' + seed + '" aria-pressed="' + on + '">' + inner + '</button>';
+    if(mode === "edit" && locked) return '<button class="' + cls + '" disabled aria-pressed="' + on + '">' + inner + '</button>';
     return '<div class="' + cls + '">' + inner + '</div>';
   };
   return '<div class="fullmatch">' + btn(sides[0], false) +
@@ -596,57 +614,46 @@ function bracketCardHTML(picks, today, mode){
   return h;
 }
 function fullCardHTML(today){
-  const locked = bracketLocked(today);
   const server = myServerPicks();
-  /* Fresh device or cleared storage: adopt the locked server bracket
-     so tracking and progress match what is actually saved. Local
-     unlocked edits are never overwritten. */
-  if(server && !fullEdited && encodePicks(server) !== encodePicks(fullPicks) &&
-     (fullCount(fullPicks) === 0 || fullLock() || locked)){
-    fullPicks = cascadePicks(server.slice());
-    storeFullPicks();
+  /* Tracking merge: locked matchup picks always come from the saved
+     server copy, unlocked local edits are never overwritten. A fresh
+     device adopts the whole saved bracket. */
+  if(server){
+    let merged = fullPicks.slice();
+    let changed = false;
+    for(let i = 0; i < 15; i++){
+      if(matchupLocked(i, today) && merged[i] !== server[i]){ merged[i] = server[i]; changed = true; }
+    }
+    if(!fullEdited && fullCount(fullPicks) === 0 && encodePicks(server) !== encodePicks(fullPicks)){
+      merged = server.slice(); changed = true;
+    }
+    if(changed){ fullPicks = cascadePicks(merged); storeFullPicks(); }
   }
-  const picks = locked && server ? server : fullPicks;
+  const picks = fullPicks;
   const name = effectiveName();
-  let h = '<div class="card"><div class="rankline">🗂️ PICK THE WHOLE BRACKET</div>';
+  const lockedCount = FACEOFFS.filter((f, i) => matchupLocked(i, today)).length;
   const flock = fullLock() || (() => { const nm = effectiveName().toLowerCase();
     const r = nm ? bracketPicksRows.find(x => String(x.name).toLowerCase() === nm) : null;
     return r && r.receipt ? {picks:r.picks, lockedAt:r.lockedAt, receipt:r.receipt, prevReceipt:r.prevReceipt} : null; })();
-  const fullSealed = !locked && flock && flock.picks === encodePicks(picks) && !fullUnlocked;
-  if(!locked){
-    h += '<div class="meta">Call every matchup through the champion, then lock it. Changeable until first match time, <b style="color:var(--gold)">' +
-      esc(closeLabel(addDays(BRACKET.startDate, -1))) + '</b>. ' + LOCK_COPY + '</div>' +
-      '<div class="progressline">' + fullCount(picks) + ' of 15 picked' + (fullComplete(picks) ? ' · complete, ready to lock' : ' · tap a winner in every matchup') + '</div>' +
-      bracketCardHTML(picks, today, fullSealed ? "card" : "edit") +
-      (fullSealed ? receiptHTML(flock, "Bracket") : '') +
-      '<div class="centerbox" style="margin-top:12px">' +
-      (name ? '<div class="small mut">Saving as <b style="color:var(--ink)">@' + esc(name) + '</b>. Your stats and points ride the board.</div>'
-            : '<input type="text" id="fullNameIn" maxlength="20" placeholder="@name, optional" value="' + esc(draftFullName || draftName) + '">' +
-              '<div class="small mut" style="margin-top:6px">Anyone can play. Pick an @name to keep your stats and points on the board. No @name, your bracket lives on this device and still shares.</div>') +
-      (fullSealed
-        ? '<br><button class="btn" id="changeFullBtn">CHANGE MY BRACKET</button>'
-        : '<br><button class="btn" id="fullSaveBtn" ' + (fullComplete(picks) ? "" : "disabled") + '>LOCK MY BRACKET</button>') +
-      '<button class="sharebtn" id="shareCardBtn" ' + (fullComplete(picks) ? "" : "disabled") + '>SHARE MY BRACKET</button>' +
-      '<button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' +
-      (fullComplete(picks) ? '' : '<div class="small mut" style="margin-top:8px">Pick all 15 to save and share your card.</div>') +
-      (fullMsg ? '<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">' + esc(fullMsg) + '</div>' : '') +
-      (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') +
-      '</div>';
-  } else if(fullCount(picks) > 0){
-    h += '<div class="meta">Your bracket is locked final. ' + (name ? '@' + esc(name) : 'Guest card on this device') +
-      ' · <b style="color:var(--gold)">' + fullPoints(picks, today) + ' bracket points</b> so far. The daily faceoff still runs every day.</div>' +
-      bracketCardHTML(picks, today, "card") + receiptHTML(flock, "Bracket") +
-      '<div class="centerbox" style="margin-top:12px">' +
-      '<button class="sharebtn" id="shareCardBtn">SHARE MY BRACKET</button>' +
-      '<button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' +
-      (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') +
-      '</div>';
-  } else {
-    h += '<div class="meta">Whole brackets locked when this one opened. The daily faceoff is still yours to call every day, and the next bracket will open for full picks.</div>' +
-      '<div class="centerbox" style="margin-top:10px"><button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' +
-      (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') + '</div>';
-  }
-  h += '</div>';
+  let h = '<div class="card"><div class="rankline">🗂️ PICK THE WHOLE BRACKET</div>';
+  h += '<div class="meta">Call every matchup through the champion. <b style="color:var(--gold)">Each matchup locks on its own at 12:00 AM Pacific on its match day</b>, later matchups stay open to change until their match time. ' +
+    esc(nextLockLabel(today)) + ' Board points come from these whole-bracket picks only.</div>' +
+    '<div class="progressline">' + fullCount(picks) + ' of 15 picked · ' + lockedCount + ' matchup' + (lockedCount === 1 ? '' : 's') + ' locked · ' +
+    fullPoints(picks, today) + ' bracket points so far</div>' +
+    bracketCardHTML(picks, today, "edit") +
+    (flock && flock.receipt ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:900">Saved ' +
+      esc(fmtPT(flock.lockedAt)) + ' · Receipt ' + esc(flock.receipt) + '</div>' : '') +
+    '<div class="centerbox" style="margin-top:12px">' +
+    (name ? '<div class="small mut">Saving as <b style="color:var(--ink)">@' + esc(name) + '</b>. Picks save as you tap them. Your stats and points ride the board.</div>'
+          : '<input type="text" id="fullNameIn" maxlength="20" placeholder="@name, optional" value="' + esc(draftFullName || draftName) + '">' +
+            '<div class="small mut" style="margin-top:6px">Anyone can play. Pick an @name to keep your stats and points on the board. No @name, your bracket lives on this device and still shares.</div>') +
+    '<br><button class="btn" id="fullSaveBtn">SAVE MY PICKS</button>' +
+    '<button class="sharebtn" id="shareCardBtn" ' + (fullComplete(picks) ? "" : "disabled") + '>SHARE MY BRACKET</button>' +
+    '<button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' +
+    (fullComplete(picks) ? '' : '<div class="small mut" style="margin-top:8px">Pick all 15 to share your card. You can keep changing open matchups after saving.</div>') +
+    (fullMsg ? '<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">' + esc(fullMsg) + '</div>' : '') +
+    (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') +
+    '</div></div>';
   return h;
 }
 function sharedCardHTML(today){
@@ -772,7 +779,7 @@ function wire(){
     showShared = false; shareMsg = "";
     try{ history.replaceState(null, "", location.pathname); }catch(e){}
     render();
-    const el = document.getElementById("fullSaveBtn") || document.querySelector("[data-full]");
+    const el = document.querySelector("[data-full]") || document.getElementById("fullSaveBtn");
     if(el && el.scrollIntoView) el.scrollIntoView();
   };
   const ssb = document.getElementById("shareSharedBtn");
@@ -799,69 +806,74 @@ function wire(){
   });
   const scb = document.getElementById("shareCardBtn");
   if(scb) scb.onclick = () => {
-    const server = myServerPicks();
-    const picks = bracketLocked(today) && server ? server : fullPicks;
+    const picks = fullPicks;
     const fl = fullLock();
     const rc = fl && fl.picks === encodePicks(picks) ? fl.receipt : "";
     doShare(BRACKET.theme + " bracket card", shareText(picks, effectiveName(), rc), cardShareURL(picks, effectiveName(), rc));
   };
 
-  const cfb = document.getElementById("changeFullBtn");
-  if(cfb) cfb.onclick = () => { fullUnlocked = true; fullMsg = "Unlocked. Change anything, then lock again for a new receipt."; render(); };
-  // Whole-bracket editor, before the bracket opens.
-  if(!bracketLocked(today)){
-    document.querySelectorAll("[data-full]").forEach(b => b.onclick = () => {
-      const ni = document.getElementById("fullNameIn");
-      if(ni){ draftFullName = ni.value; draftName = ni.value; }
-      fullPicks[Number(b.dataset.full)] = Number(b.dataset.seed);
-      fullEdited = true;
-      cascadePicks(fullPicks);
-      storeFullPicks();
-      fullMsg = "";
-      render();
-    });
-    const fni = document.getElementById("fullNameIn");
-    if(fni) fni.oninput = () => { draftFullName = fni.value; draftName = fni.value; };
-    const fsb = document.getElementById("fullSaveBtn");
-    if(fsb) fsb.onclick = async () => {
-      if(!fullComplete(fullPicks)){ fullMsg = "Pick all 15 first, champion included."; render(); return; }
-      let name = effectiveName();
-      const ni = document.getElementById("fullNameIn");
-      if(ni) name = ni.value.trim().replace(/^@+/, "");
-      storeFullPicks();
-      busy = true;
-      if(!name){
-        const lockedAt = new Date().toISOString();
-        const prev = fullLock();
-        const receipt = receiptCode([BRACKET.id, "full", guestId(), encodePicks(fullPicks), lockedAt].join("|"));
-        storeFullLock({picks:encodePicks(fullPicks), lockedAt:lockedAt, receipt:receipt, prevReceipt:prev ? prev.receipt : "", name:guestId()});
-        fullUnlocked = false; fullEdited = false; busy = false;
-        fullMsg = "Bracket locked on this device as a guest. Receipt " + receipt + ". Changeable until first match time.";
-        render(); return;
+  // Whole-bracket editor: open matchups stay editable, each one
+  // locks at its own match time. Picks save as they are tapped.
+  const saveFull = async (quiet) => {
+    let name = effectiveName();
+    const ni = document.getElementById("fullNameIn");
+    if(ni) name = ni.value.trim().replace(/^@+/, "");
+    storeFullPicks();
+    if(!name){
+      const savedAt = new Date().toISOString();
+      const prev = fullLock();
+      const receipt = receiptCode([BRACKET.id, "full", guestId(), encodePicks(fullPicks), savedAt].join("|"));
+      storeFullLock({picks:encodePicks(fullPicks), lockedAt:savedAt, receipt:receipt, prevReceipt:prev ? prev.receipt : "", name:guestId()});
+      fullEdited = false;
+      if(!quiet) fullMsg = "Picks saved on this device as a guest. Receipt " + receipt + ". Open matchups stay changeable until their match time.";
+      render(); return;
+    }
+    if(!/^[A-Za-z0-9_]{2,20}$/.test(name)){
+      fullMsg = "That @name needs 2 to 20 letters, numbers or underscores, or leave it blank and play as a guest.";
+      render(); return;
+    }
+    busy = true;
+    try{
+      const res = await parkPost({action:"bracketPicks", bracketId:BRACKET.id, name:name,
+        picks:encodePicks(fullPicks), startDate:BRACKET.startDate});
+      if(res && res.ok){
+        const sv = loadSave(); sv.name = name; localStorage.setItem(BRACKET_KEY, JSON.stringify(sv));
+        /* The Brain merges per matchup: locked picks come back as
+           saved, so adopt its copy as the tracked truth. */
+        const merged = parsePicks(res.picks || "");
+        if(merged){ fullPicks = cascadePicks(merged); storeFullPicks(); }
+        const savedAt = res.lockedAt || new Date().toISOString();
+        const receipt = res.receipt || receiptCode([BRACKET.id, "full", name.toLowerCase(), encodePicks(fullPicks), savedAt].join("|"));
+        storeFullLock({picks:encodePicks(fullPicks), lockedAt:savedAt, receipt:receipt, prevReceipt:res.prevReceipt || "", name:name});
+        fullEdited = false;
+        bracketPicksRows = bracketPicksRows.filter(r => String(r.name).toLowerCase() !== name.toLowerCase())
+          .concat([{bracketId:BRACKET.id, name:name, picks:encodePicks(fullPicks), lockedAt:savedAt, receipt:receipt, prevReceipt:res.prevReceipt || ""}]);
+        fullMsg = "Picks saved for @" + name + ". Receipt " + receipt + ". " + nextLockLabel(today);
+        await fetchVotes();
+      } else {
+        fullMsg = (res && res.why) || "The save did not land. Your picks are safe on this device, try again.";
       }
-      if(!/^[A-Za-z0-9_]{2,20}$/.test(name)){ busy = false; fullMsg = "That @name needs 2 to 20 letters, numbers or underscores, or leave it blank and play as a guest."; render(); return; }
-      fsb.disabled = true; fsb.textContent = "LOCKING...";
-      try{
-        const res = await parkPost({action:"bracketPicks", bracketId:BRACKET.id, name:name,
-          picks:encodePicks(fullPicks), startDate:BRACKET.startDate});
-        if(res && res.ok){
-          const sv = loadSave(); sv.name = name; localStorage.setItem(BRACKET_KEY, JSON.stringify(sv));
-          const lockedAt = res.lockedAt || new Date().toISOString();
-          const receipt = res.receipt || receiptCode([BRACKET.id, "full", name.toLowerCase(), encodePicks(fullPicks), lockedAt].join("|"));
-          storeFullLock({picks:encodePicks(fullPicks), lockedAt:lockedAt, receipt:receipt, prevReceipt:res.prevReceipt || "", name:name});
-          fullUnlocked = false; fullEdited = false;
-          bracketPicksRows = bracketPicksRows.filter(r => String(r.name).toLowerCase() !== name.toLowerCase())
-            .concat([{bracketId:BRACKET.id, name:name, picks:encodePicks(fullPicks), lockedAt:lockedAt, receipt:receipt, prevReceipt:res.prevReceipt || ""}]);
-          fullMsg = "Bracket locked for @" + name + ". Receipt " + receipt + ". Changeable until first match time, then final.";
-          await fetchVotes();
-        } else {
-          fullMsg = (res && res.why) || "The save did not land. Your picks are safe on this device, try again.";
-        }
-      }catch(e){ fullMsg = "The save did not land. Your picks are safe on this device, check your connection and try again."; }
-      busy = false;
-      render();
-    };
-  }
+    }catch(e){ fullMsg = "The save did not land. Your picks are safe on this device, check your connection and try again."; }
+    busy = false;
+    render();
+  };
+  document.querySelectorAll("[data-full]").forEach(b => b.onclick = () => {
+    const i = Number(b.dataset.full);
+    if(matchupLocked(i, today)) return;
+    const ni = document.getElementById("fullNameIn");
+    if(ni){ draftFullName = ni.value; draftName = ni.value; }
+    fullPicks[i] = Number(b.dataset.seed);
+    fullEdited = true;
+    cascadePicks(fullPicks);
+    storeFullPicks();
+    fullMsg = "";
+    render();
+    if(effectiveName()) saveFull(true);
+  });
+  const fni = document.getElementById("fullNameIn");
+  if(fni) fni.oninput = () => { draftFullName = fni.value; draftName = fni.value; };
+  const fsb = document.getElementById("fullSaveBtn");
+  if(fsb) fsb.onclick = () => saveFull(false);
 
   // Daily faceoff vote, @player or guest.
   if(dayIndex < 0 || dayIndex >= FACEOFFS.length) return;
