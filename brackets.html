@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BRACKETS: The Parody Bracket from Dog Park</title>
-<meta name="description" content="BRACKETS from Dog Park. Sixteen parody entries, one faceoff a day. Pick who wins today, winners advance weekly. Free to play.">
+<title>BRACKETS: Greatest Character in Star Wars, from Dog Park</title>
+<meta name="description" content="BRACKETS from Dog Park. Greatest Character in Star Wars: 16 cult classic characters seeded, one faceoff a day. Pick who wins today, winners advance weekly. Free to play.">
 <meta property="og:title" content="BRACKETS">
 <meta property="og:description" content="One faceoff a day. Pick who wins today. Winners advance weekly.">
 <meta property="og:type" content="website">
@@ -31,6 +31,13 @@ header.top img{width:84px;height:84px;object-fit:contain}
 .entrant .seed{color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:900}
 .entrant .ename{font-family:Oswald,sans-serif;font-size:clamp(20px,5.5vw,30px);font-weight:700;letter-spacing:.5px;line-height:1.15;overflow-wrap:break-word}
 .entrant .eblurb{color:var(--mut);font-size:12.5px;font-weight:700;margin-top:4px}
+.entrant .eimg{width:100%;max-width:240px;aspect-ratio:1;object-fit:cover;border-radius:14px;border:2px solid var(--line);display:block;margin:0 auto 8px;background:#171b22}
+.entrant .etile{width:100%;max-width:240px;aspect-ratio:1;border-radius:14px;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;background:#171b22;font-family:Oswald,sans-serif;font-size:56px;color:var(--gold)}
+.match .side{display:flex;align-items:center;gap:8px}
+.match .side.right{flex-direction:row-reverse;text-align:right}
+.match .thumb{width:40px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:0 0 auto;background:#171b22}
+.match .ttile{width:40px;height:40px;border-radius:8px;border:1px solid var(--gold);flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:#171b22;font-family:Oswald,sans-serif;font-size:15px;color:var(--gold)}
+.champimg{width:180px;height:180px;object-fit:cover;border-radius:16px;border:2px solid var(--gold);display:block;margin:10px auto 0;background:#171b22}
 .vsmid{font-family:Oswald,sans-serif;font-size:22px;color:var(--mut)}
 .meta{text-align:center;color:var(--mut);font-size:13.5px;font-weight:700;margin-top:10px}
 .meta .lock{color:var(--gold)}
@@ -66,9 +73,9 @@ footer a{color:var(--gold)}
 </header>
 <div id="app"><div class="card centerbox">Loading the bracket...</div></div>
 <footer>
-  Free to play, bragging rights only. The parody bracket lives here; sports brackets live in their own sport tabs in season.<br>
+  Free to play, bragging rights only. The cult classics bracket lives here; sports brackets live in their own sport tabs in season.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
-  BRACKETS build B1 · December 11, 2026
+  BRACKETS build B2 · December 11, 2026
 </footer>
 </div>
 <script>
@@ -82,29 +89,30 @@ footer a{color:var(--gold)}
      1 final, 15 days total. A round's results post when its
      last faceoff closes, and its winners advance together.
    - entries: 16, in seed order 1 to 16.
-   PLACEHOLDER theme and entries, pending Shane approval.
+   Cult classics line. Seeded by Shane, 2026-12-11.
+   Entry images live in brackets-img/s1.jpg to s16.jpg.
    ============================================================ */
 const BRACKET = {
-  id: "mascot-madness-1",
-  theme: "Mascot Madness",
-  startDate: "2026-12-14",
+  id: "star-wars-greatest-1",
+  theme: "Greatest Character in Star Wars",
+  startDate: "2026-12-12",
   entries: [
-    {name:"Sir Barksalot", blurb:"PLACEHOLDER. Knight of the dog park."},
-    {name:"Captain Quack", blurb:"PLACEHOLDER. Runs the pond, fears nobody."},
-    {name:"Professor Hoot", blurb:"PLACEHOLDER. Knows things. Judges you."},
-    {name:"Disco Gator", blurb:"PLACEHOLDER. Swamp funk, mirror scales."},
-    {name:"Turbo Turtle", blurb:"PLACEHOLDER. Slow name, fast feet."},
-    {name:"Madame Moose", blurb:"PLACEHOLDER. Antlers up, standards higher."},
-    {name:"Robo Raccoon", blurb:"PLACEHOLDER. Trash panda, upgraded."},
-    {name:"Pirate Parrot", blurb:"PLACEHOLDER. Squawks the playbook."},
-    {name:"Sumo Panda", blurb:"PLACEHOLDER. Bamboo heavyweight."},
-    {name:"Wizard Wombat", blurb:"PLACEHOLDER. Casts naps."},
-    {name:"Breakdance Beaver", blurb:"PLACEHOLDER. Dam good footwork."},
-    {name:"Viking Walrus", blurb:"PLACEHOLDER. Tusks and thunder."},
-    {name:"Ninja Newt", blurb:"PLACEHOLDER. You never saw him."},
-    {name:"Cowboy Coyote", blurb:"PLACEHOLDER. Howls at high noon."},
-    {name:"Disco Duckling", blurb:"PLACEHOLDER. Small bird, big mirror ball."},
-    {name:"Grumpy Groundhog", blurb:"PLACEHOLDER. Six more weeks of attitude."}
+    {name:"Darth Vader", blurb:"The dark lord in black armor. The top seed for a reason.", img:"brackets-img/s1.jpg"},
+    {name:"Luke Skywalker", blurb:"Farm boy turned Jedi. The hope of the galaxy.", img:"brackets-img/s2.jpg"},
+    {name:"Han Solo", blurb:"Smuggler, scoundrel, captain of the fastest ship around.", img:"brackets-img/s3.jpg"},
+    {name:"Yoda", blurb:"Small in size, biggest in wisdom. Judge him by his size, do not.", img:"brackets-img/s4.jpg"},
+    {name:"Obi-Wan Kenobi", blurb:"The wise old mentor who started it all.", img:"brackets-img/s5.jpg"},
+    {name:"Princess Leia", blurb:"Royalty who leads rebellions and takes no orders.", img:"brackets-img/s6.jpg"},
+    {name:"R2-D2", blurb:"The little droid who saves everybody, every time.", img:"brackets-img/s7.jpg"},
+    {name:"Chewbacca", blurb:"Seven feet of loyal Wookiee muscle and heart.", img:"brackets-img/s8.jpg"},
+    {name:"Boba Fett", blurb:"The bounty hunter everybody feared, helmet and all.", img:"brackets-img/s9.jpg"},
+    {name:"Darth Maul", blurb:"Horned, tattooed, double bladed nightmare.", img:"brackets-img/s10.jpg"},
+    {name:"Anakin Skywalker", blurb:"The chosen one before the fall.", img:"brackets-img/s11.jpg"},
+    {name:"Emperor Palpatine", blurb:"The puppet master pulling every string.", img:"brackets-img/s12.jpg"},
+    {name:"C-3PO", blurb:"Golden protocol droid, fluent in worry.", img:"brackets-img/s13.jpg"},
+    {name:"Lando Calrissian", blurb:"Smoothest gambler in Cloud City.", img:"brackets-img/s14.jpg"},
+    {name:"Ahsoka Tano", blurb:"The Padawan who walked her own path.", img:"brackets-img/s15.jpg"},
+    {name:"Grogu", blurb:"The kid. Small, green, and stealing every scene.", img:"brackets-img/s16.jpg"}
   ],
   pastChampions: []
 };
@@ -239,9 +247,24 @@ function parkPost(payload){
     .then(r => r.json());
 }
 
+function initials(name){
+  return name.split(/\s+/).map(w => w.replace(/[^A-Za-z0-9]/g, "").charAt(0)).join("").slice(0, 2).toUpperCase();
+}
+function thumbHTML(seed){
+  const e = entry(seed);
+  if(!e.img) return '<span class="ttile">' + esc(initials(e.name)) + '</span>';
+  return '<img class="thumb" src="' + esc(e.img) + '" alt="' + esc(e.name) + '" loading="lazy" ' +
+    'onerror="this.outerHTML=\'<span class=&quot;ttile&quot;>' + esc(initials(e.name)) + '</span>\'">';
+}
+function bigImgHTML(seed){
+  const e = entry(seed);
+  if(!e.img) return '<div class="etile">' + esc(initials(e.name)) + '</div>';
+  return '<img class="eimg" src="' + esc(e.img) + '" alt="' + esc(e.name) + '" loading="lazy" ' +
+    'onerror="this.outerHTML=\'<div class=&quot;etile&quot;>' + esc(initials(e.name)) + '</div>\'">';
+}
 function sideHTML(seed, cls){
   if(seed === null) return '<div class="side ' + cls + ' mut">To be decided</div>';
-  return '<div class="side ' + cls + '">#' + seed + ' ' + esc(entry(seed).name) + '</div>';
+  return '<div class="side ' + cls + '">' + thumbHTML(seed) + '<span>#' + seed + ' ' + esc(entry(seed).name) + '</span></div>';
 }
 function matchHTML(f, today){
   const sides = faceoffSides(f, today);
@@ -273,13 +296,17 @@ function render(){
     h += '<div class="card hero centerbox"><div class="rankline">🏆 ' + esc(BRACKET.theme.toUpperCase()) + '</div>' +
       '<div class="meta">The bracket opens <b style="color:var(--gold)">' + esc(prettyDate(BRACKET.startDate)) + '</b>. First faceoff: #' +
       first.seeds[0] + ' ' + esc(entry(first.seeds[0]).name) + ' vs #' + first.seeds[1] + ' ' + esc(entry(first.seeds[1]).name) + '.</div>' +
+      '<div class="vs">' +
+      first.seeds.map(seed => '<div class="entrant">' + bigImgHTML(seed) + '<div class="seed">SEED #' + seed + '</div><div class="ename">' + esc(entry(seed).name) +
+        '</div><div class="eblurb">' + esc(entry(seed).blurb) + '</div></div>').join('<div class="vsmid">VS</div>') + '</div>' +
       '<div class="small mut" style="margin-top:8px">One faceoff a day. Pick who wins that day. No champion lock-in. Results post round by round and winners advance together.</div></div>';
   } else if(dayIndex >= FACEOFFS.length){
     const champ = faceoffWinner(FACEOFFS[FACEOFFS.length - 1], today);
     h += '<div class="card hero centerbox"><div class="rankline">🏆 BRACKET CHAMPION</div>' +
       '<div style="margin-top:8px;font-family:Oswald,sans-serif;font-size:34px;color:var(--gold)">' +
       (champ ? '#' + champ + ' ' + esc(entry(champ).name) : "To be decided") + '</div>' +
-      '<div class="small mut" style="margin-top:6px">' + esc(BRACKET.theme) + ' is in the books. The next parody bracket drops soon.</div></div>';
+      (champ && entry(champ).img ? '<img class="champimg" src="' + esc(entry(champ).img) + '" alt="' + esc(entry(champ).name) + '" loading="lazy">' : '') +
+      '<div class="small mut" style="margin-top:6px">' + esc(BRACKET.theme) + ' is in the books. The next cult classics bracket drops soon.</div></div>';
   } else {
     const f = FACEOFFS[dayIndex];
     const sides = faceoffSides(f, today);
@@ -289,7 +316,7 @@ function render(){
       '<div class="meta">' + esc(BRACKET.theme) + ' · ' + esc(prettyDate(today)) + '</div>';
     if(sides){
       h += '<div class="vs">' +
-        sides.map(seed => '<div class="entrant"><div class="seed">SEED #' + seed + '</div><div class="ename">' + esc(entry(seed).name) +
+        sides.map(seed => '<div class="entrant">' + bigImgHTML(seed) + '<div class="seed">SEED #' + seed + '</div><div class="ename">' + esc(entry(seed).name) +
           '</div><div class="eblurb">' + esc(entry(seed).blurb) + '</div></div>').join('<div class="vsmid">VS</div>') + '</div>';
       h += '<div class="pickbtns">' + sides.map(seed =>
         '<button data-pick="' + seed + '" class="' + (draftPick === seed ? "on" : "") + '">' + esc(entry(seed).name.toUpperCase()) + ' WINS</button>').join("") + '</div>';
