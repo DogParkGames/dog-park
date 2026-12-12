@@ -225,6 +225,28 @@ input,textarea,select,button{max-width:100%}
  .wrap{max-width:1200px}
  .team .abbr{font-size:30px}
 }
+/* Park Anthem floating music banner (Shane, Dec 12): original WebAudio loop,
+   no audio file. Compact bottom overlay; body padding keeps picks scrollable
+   clear of it, safe-area inset keeps it off phone home indicators. */
+body{padding-bottom:86px}
+.musicbar{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(10px + env(safe-area-inset-bottom,0px)); z-index:55; display:flex; align-items:center; gap:10px; max-width:min(560px,calc(100vw - 20px)); padding:8px 10px 8px 14px; background:rgba(13,17,23,.94); border:1px solid var(--gold); border-radius:999px; box-shadow:0 8px 28px rgba(0,0,0,.55); backdrop-filter:blur(6px)}
+.musicbar .note{font-size:20px; line-height:1; flex:none}
+.musicbar .mtxt{flex:1 1 auto; min-width:0; line-height:1.2}
+.musicbar .msong{font-family:Oswald,sans-serif; letter-spacing:.6px; font-size:14.5px; color:var(--ink); white-space:nowrap; overflow:hidden; -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent); mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.musicbar .mtrack{display:inline-flex; white-space:nowrap; will-change:transform; animation:musicmarquee 14s linear infinite; animation-play-state:paused}
+.musicbar .mtrack span{padding-right:2.6em}
+.musicbar .msong b{color:var(--gold)}
+.musicbar.playing .mtrack{animation-play-state:running}
+.musicbar.paused .mtrack,.musicbar.muted .mtrack{animation-play-state:paused}
+@keyframes musicmarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){ .musicbar .mtrack,.musicbar.playing .note{animation:none} }
+.musicbar .mstat{font-size:11px; font-weight:800; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.musicbar button{flex:none; border:none; cursor:pointer; font-family:Oswald,sans-serif; letter-spacing:.8px; font-size:13px; font-weight:700; padding:9px 13px; border-radius:999px}
+.musicbar .mplay{background:var(--green); color:#08130c}
+.musicbar .mmute{background:var(--panel2); color:var(--ink); border:1px solid var(--line)}
+.musicbar.playing .note{animation:musicbob 1.07s ease-in-out infinite}
+@keyframes musicbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (max-width:560px){ .musicbar{gap:7px; padding:7px 8px 7px 11px} .musicbar .msong{font-size:13px} .musicbar button{padding:8px 10px; font-size:12px} body{padding-bottom:80px} }
 </style>
 </head>
 <body>
@@ -258,8 +280,17 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S30 · December 11, 2026
+    Game build S32 · December 12, 2026
   </footer>
+</div>
+<div class="musicbar" id="musicBar" role="region" aria-label="Park music">
+  <span class="note" aria-hidden="true">🎶</span>
+  <div class="mtxt">
+    <div class="msong" aria-label="Park Anthem by Dog Park Games"><div class="mtrack" id="musicTrack"><span><b>Park Anthem</b> · Dog Park Games · Pick the winner. Call the margin.</span><span aria-hidden="true"><b>Park Anthem</b> · Dog Park Games · Pick the winner. Call the margin.</span></div></div>
+    <div class="mstat" id="musicStat">Tap anywhere to play</div>
+  </div>
+  <button type="button" class="mplay" id="musicPlay" aria-label="Play Park Anthem">▶ PLAY</button>
+  <button type="button" class="mmute" id="musicMute" aria-label="Mute Park Anthem">MUTE</button>
 </div>
 <script>
 "use strict";
@@ -2764,6 +2795,146 @@ refresh(true);
 scheduleAuto();
 wireWelcome();
 if(!save.member && !save.welcomed) showWelcome();
+</script>
+<script>
+"use strict";
+/* Park Anthem (Shane, Dec 12, 2026): an original loop composed in code with
+   WebAudio. No audio file, no sampled or copyrighted music. Artist: Dog Park
+   Games. Song: Park Anthem. Browsers block sound before a tap, so the first
+   tap anywhere starts it, unless the player muted it before (that choice is
+   remembered). PLAY pauses and resumes, MUTE silences and is remembered. */
+(function(){
+  var KEY = "dogparkMusicMuted";
+  var bar = document.getElementById("musicBar");
+  var stat = document.getElementById("musicStat");
+  var playBtn = document.getElementById("musicPlay");
+  var muteBtn = document.getElementById("musicMute");
+  if(!bar || !stat || !playBtn || !muteBtn) return;
+  function storeGet(){ try { return window.localStorage.getItem(KEY); } catch(e){ return null; } }
+  function storeSet(v){ try { window.localStorage.setItem(KEY, v); } catch(e){} }
+  var muted = storeGet() === "1";
+  var wantPlay = !muted;      /* music is on by default once a tap allows it */
+  var ctx = null, master = null, timer = null, step = 0, nextAt = 0;
+  var BPM = 112, STEP = 60 / BPM / 4;   /* 16th notes */
+  /* Original 4-bar loop in C: Cmaj7, Am7, Fmaj7, G. Frequencies in Hz. */
+  var CHORDS = [
+    {bass:65.41,  tones:[261.63,329.63,392.00,493.88]},
+    {bass:55.00,  tones:[220.00,261.63,329.63,392.00]},
+    {bass:43.65,  tones:[174.61,220.00,261.63,329.63]},
+    {bass:49.00,  tones:[196.00,246.94,293.66,349.23]}
+  ];
+  /* Original melody, one entry per 16th step across the 4 bars, 0 = rest. */
+  var MELODY = [
+    523.25,0,659.25,0, 783.99,0,659.25,587.33, 523.25,0,0,493.88, 523.25,0,0,0,
+    440.00,0,523.25,0, 659.25,0,587.33,523.25, 493.88,0,440.00,0, 392.00,0,0,0,
+    349.23,0,440.00,0, 523.25,0,659.25,587.33, 523.25,0,440.00,0, 349.23,0,0,0,
+    392.00,0,493.88,0, 587.33,0,783.99,659.25, 587.33,493.88,587.33,0, 783.99,0,0,0
+  ];
+  function tone(freq, at, dur, type, vol){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(vol, at + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(master);
+    o.start(at); o.stop(at + dur + 0.05);
+  }
+  function kick(at){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(120, at);
+    o.frequency.exponentialRampToValueAtTime(45, at + 0.12);
+    g.gain.setValueAtTime(0.5, at);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.14);
+    o.connect(g); g.connect(master);
+    o.start(at); o.stop(at + 0.16);
+  }
+  function hat(at){
+    var len = Math.floor(ctx.sampleRate * 0.04);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 7000;
+    var g = ctx.createGain(); g.gain.value = 0.10;
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(at);
+  }
+  function scheduleStep(s, at){
+    var barIdx = Math.floor(s / 16) % 4, inBar = s % 16, ch = CHORDS[barIdx];
+    if(inBar % 8 === 0) tone(ch.bass * 2, at, STEP * 7, "triangle", 0.20);
+    if(inBar === 4 || inBar === 12) tone(ch.bass * 3, at, STEP * 3, "triangle", 0.10);
+    if(inBar % 4 === 2){ for(var i = 0; i < ch.tones.length; i++) tone(ch.tones[i], at, STEP * 3.5, "sine", 0.045); }
+    var m = MELODY[s % 64];
+    if(m) tone(m, at, STEP * 3.2, "triangle", 0.13);
+    if(inBar % 8 === 0 || inBar === 10) kick(at);
+    if(inBar % 4 === 2) hat(at);
+  }
+  function pump(){
+    while(nextAt < ctx.currentTime + 0.18){
+      scheduleStep(step, nextAt);
+      step++; nextAt += STEP;
+    }
+  }
+  function isPlaying(){ return !!(ctx && timer && !muted && wantPlay); }
+  function paint(){
+    var playing = isPlaying();
+    bar.classList.toggle("playing", playing);
+    bar.classList.toggle("paused", !playing && !muted);
+    bar.classList.toggle("muted", muted);
+    playBtn.textContent = playing ? "❚❚ PAUSE" : "▶ PLAY";
+    playBtn.setAttribute("aria-label", playing ? "Pause Park Anthem" : "Play Park Anthem");
+    muteBtn.textContent = muted ? "UNMUTE" : "MUTE";
+    muteBtn.setAttribute("aria-label", muted ? "Unmute Park Anthem" : "Mute Park Anthem");
+    stat.textContent = muted ? "Muted" : playing ? "Now playing" :
+      (ctx ? "Paused" : "Tap anywhere to play");
+  }
+  function start(){
+    if(muted || !wantPlay) { paint(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC){ stat.textContent = "Music not supported here"; return; }
+    if(!ctx){
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0.55;
+      var comp = ctx.createDynamicsCompressor();
+      master.connect(comp); comp.connect(ctx.destination);
+    }
+    if(ctx.resume) ctx.resume();
+    if(!timer){
+      step = 0; nextAt = ctx.currentTime + 0.06;
+      pump();
+      timer = setInterval(pump, 60);
+    }
+    paint();
+  }
+  function stop(){
+    if(timer){ clearInterval(timer); timer = null; }
+    if(ctx && ctx.suspend) ctx.suspend();
+    paint();
+  }
+  playBtn.addEventListener("click", function(ev){
+    ev.stopPropagation();
+    if(isPlaying()){ wantPlay = false; stop(); }
+    else { wantPlay = true; if(muted){ muted = false; storeSet("0"); } start(); }
+  });
+  muteBtn.addEventListener("click", function(ev){
+    ev.stopPropagation();
+    muted = !muted;
+    storeSet(muted ? "1" : "0");
+    if(muted) stop();
+    else { wantPlay = true; start(); }
+    paint();
+  });
+  /* First tap anywhere on the page starts the music, browser rules allowing,
+     unless it was muted before. Taps on the banner buttons handle themselves. */
+  function firstTap(ev){
+    if(bar.contains(ev.target)) return;
+    if(!muted && wantPlay && !timer) start();
+  }
+  document.addEventListener("pointerdown", firstTap, true);
+  document.addEventListener("keydown", firstTap, true);
+  paint();
+})();
 </script>
 </body>
 </html>
