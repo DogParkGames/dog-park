@@ -73,6 +73,21 @@ img{max-width:100%}
 .pickbtns button{min-width:0;line-height:1.25}
 .champname{margin-top:8px;font-family:Oswald,sans-serif;font-size:34px;color:var(--gold);line-height:1.15;overflow-wrap:break-word}
 td{overflow-wrap:anywhere}
+
+.sharebtn{display:inline-block;padding:11px 18px;border-radius:10px;border:2px solid var(--gold);background:transparent;color:var(--gold);font-family:Oswald,sans-serif;font-size:15px;letter-spacing:1px;cursor:pointer;margin:6px 4px 0}
+.fullmatch{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:stretch;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#171b22}
+.fullmatch>*{min-width:0}
+.sidebtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px;border-radius:10px;border:2px solid var(--line);background:#12151a;color:var(--ink);font-family:Nunito,sans-serif;font-weight:800;font-size:14px;cursor:pointer;min-width:0}
+.sidebtn.right{flex-direction:row-reverse;text-align:right}
+.sidebtn.on{border-color:var(--green);background:rgba(47,191,113,.16)}
+.sidebtn:disabled{opacity:.45;cursor:default}
+.sidebtn .sname{min-width:0;overflow-wrap:break-word;line-height:1.2}
+.sidebtn .sseed{color:var(--gold);font-size:11px;font-weight:900}
+.sidebtn.win{border-color:var(--green);color:var(--green)}
+.sidebtn.out{color:var(--mut);text-decoration:line-through}
+.fullmid{color:var(--mut);font-size:11px;font-weight:900;letter-spacing:1px;text-align:center;align-self:center;min-width:52px}
+.champbanner{text-align:center;margin-top:12px}
+.progressline{text-align:center;color:var(--mut);font-size:13px;font-weight:800;margin-top:8px}
 @media (max-width:560px){
   .wrap{padding:0 10px 48px}
   .card{padding:14px 12px;border-radius:14px}
@@ -95,6 +110,10 @@ td{overflow-wrap:anywhere}
   .champname{font-size:clamp(24px,7vw,34px)}
   .champimg{width:min(180px,60vw);height:auto;aspect-ratio:1}
   input[type=text]{max-width:100%}
+  .fullmatch{grid-template-columns:1fr;gap:4px;padding:10px 12px}
+  .fullmid{min-width:0;padding:1px 0}
+  .sidebtn{font-size:15px;min-height:52px}
+  .sharebtn{font-size:14px;padding:11px 14px}
 }
 @media (max-width:380px){
   .entrant .eblurb{min-height:6.75em}
@@ -108,13 +127,13 @@ td{overflow-wrap:anywhere}
 <header class="top">
   <img src="dog-park-logo.png" alt="Dog Park shield">
   <div class="logo"><span class="y">BRACKETS</span></div>
-  <div class="tagline">One faceoff a day. <b>Pick who wins today.</b> Winners advance weekly.</div>
+  <div class="tagline">One faceoff a day. <b>Pick who wins today.</b> Winners advance weekly.<br>Anyone can play. Pick an @name to keep your stats and points on the board.</div>
 </header>
 <div id="app"><div class="card centerbox">Loading the bracket...</div></div>
 <footer>
   Free to play, bragging rights only. Sports brackets live in their own sport tabs in season.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
-  BRACKETS build B4 · December 11, 2026
+  BRACKETS build B5 · December 11, 2026
 </footer>
 </div>
 <script>
@@ -164,10 +183,17 @@ const PAIRINGS = [[1,16],[8,9],[5,12],[4,13],[6,11],[3,14],[7,10],[2,15]];
 const PARK_API = "https://script.google.com/macros/s/AKfycbw_zZVUnWKSGJUOT_vqODqUc_Fu9M_BaSxX7HkWM-tSxpdWBqCWtwYqNoavn56UK4eSlg/exec";
 const BRACKET_KEY = "bracketSaveV1";
 let votes = [];        // raw votes for this bracket from the Brain
+let bracketPicksRows = []; // @player whole brackets from the Brain
 let draftPick = null;  // seed number picked in the UI, not yet saved
 let draftName = "";
+let draftFullName = "";
 let msg = "";
+let fullMsg = "";
+let shareMsg = "";
 let loaded = false;
+let sharedPicks = null;  // picks from a shared link, read-only card
+let sharedName = "";
+let showShared = false;
 
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function loadSave(){ try{ return JSON.parse(localStorage.getItem(BRACKET_KEY)) || {}; }catch(e){ return {}; } }
@@ -181,6 +207,20 @@ function myName(){
   }catch(e){}
   return "";
 }
+function isGuestName(n){ return /^guest-[A-Za-z0-9]{4,16}$/.test(String(n || "")); }
+/* Anyone can play: guests vote under a random device id, one vote per
+   faceoff, counted in the poll but kept off stats and the board. */
+function guestId(){
+  const s = loadSave();
+  if(s.guestId && isGuestName(s.guestId)) return s.guestId;
+  let id = "guest-";
+  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+  for(let i = 0; i < 8; i++) id += chars.charAt(Math.floor(Math.random() * chars.length));
+  s.guestId = id;
+  try{ localStorage.setItem(BRACKET_KEY, JSON.stringify(s)); }catch(e){}
+  return id;
+}
+function voteName(){ return myName() || guestId(); }
 /* Pacific calendar day, YYYY-MM-DD. Polls close at Pacific midnight. */
 function pacificToday(){
   return new Intl.DateTimeFormat("en-CA", {timeZone:"America/Los_Angeles", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date());
@@ -254,23 +294,46 @@ function faceoffSides(f, today){
 }
 function entry(seed){ return BRACKET.entries[seed - 1]; }
 function myVote(faceoffId){
-  const name = myName().toLowerCase();
+  const name = voteName().toLowerCase();
   if(!name) return null;
   return votes.find(v => v.faceoffId === faceoffId && String(v.name).toLowerCase() === name) || null;
 }
+function parsePicks(str){
+  const parts = String(str || "").split(",").map(x => parseInt(x, 10));
+  if(parts.length !== 15 || parts.some(x => isNaN(x) || x < 0 || x > 16)) return null;
+  return parts;
+}
+/* Board lines: Bracket points from whole-bracket picks plus Daily
+   points from faceoff votes. @players only, guests never appear. */
 function board(today){
   const byName = {};
+  const row = name => {
+    const k = String(name).toLowerCase();
+    return byName[k] || (byName[k] = {name:name, bracketPts:0, dailyPts:0, pts:0, right:0, picks:0});
+  };
   FACEOFFS.forEach(f => {
     const winner = faceoffWinner(f, today);
     if(winner === null) return;
     votes.forEach(v => {
-      if(v.faceoffId !== f.id) return;
-      const k = String(v.name).toLowerCase();
-      const b = byName[k] || (byName[k] = {name:v.name, pts:0, right:0, picks:0});
+      if(v.faceoffId !== f.id || isGuestName(v.name)) return;
+      const b = row(v.name);
       b.picks++;
-      if(v.pick === "s" + winner){ b.pts += ROUND_POINTS[f.round]; b.right++; }
+      if(v.pick === "s" + winner){ b.dailyPts += ROUND_POINTS[f.round]; b.right++; }
     });
   });
+  bracketPicksRows.forEach(r => {
+    if(isGuestName(r.name)) return;
+    const picks = parsePicks(r.picks);
+    if(!picks) return;
+    const b = row(r.name);
+    FACEOFFS.forEach((f, i) => {
+      const winner = faceoffWinner(f, today);
+      if(winner === null || !picks[i]) return;
+      b.picks++;
+      if(picks[i] === winner){ b.bracketPts += ROUND_POINTS[f.round]; b.right++; }
+    });
+  });
+  Object.values(byName).forEach(b => { b.pts = b.bracketPts + b.dailyPts; });
   return Object.values(byName).sort((a, b) => b.pts - a.pts || b.right - a.right || a.name.localeCompare(b.name));
 }
 
@@ -278,7 +341,10 @@ async function fetchVotes(){
   try{
     const r = await fetch(PARK_API + "?bracket=1");
     const res = await r.json();
-    if(res && res.ok) votes = (res.votes || []).filter(v => v.bracketId === BRACKET.id);
+    if(res && res.ok){
+      votes = (res.votes || []).filter(v => v.bracketId === BRACKET.id);
+      bracketPicksRows = (res.bracketPicks || []).filter(r => r.bracketId === BRACKET.id);
+    }
   }catch(e){}
 }
 function parkPost(payload){
@@ -322,12 +388,190 @@ function matchHTML(f, today){
     sideHTML(sides ? sides[1] : null, "right " + cls(sides ? sides[1] : null)) + '</div>';
 }
 
+/* ===== Pick the whole bracket =====
+   fullPicks: 15 seed numbers in faceoff order, 0 = not picked yet.
+   Later rounds fill from the player's own earlier picks. Changeable
+   until the bracket opens, then locked. Daily voting goes on. */
+const ROUND_OFFSET = [0, 8, 12, 14];
+function emptyPicks(){ return [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]; }
+function loadFullPicks(){
+  const s = loadSave();
+  const mine = (s.fullPicks || {})[BRACKET.id];
+  const parsed = Array.isArray(mine) ? parsePicks(mine.join(",")) : parsePicks(mine);
+  return parsed || emptyPicks();
+}
+let fullPicks = loadFullPicks();
+function storeFullPicks(){
+  const s = loadSave();
+  s.fullPicks = s.fullPicks || {};
+  s.fullPicks[BRACKET.id] = fullPicks.join(",");
+  try{ localStorage.setItem(BRACKET_KEY, JSON.stringify(s)); }catch(e){}
+}
+function fullSides(i, picks){
+  const f = FACEOFFS[i];
+  if(f.seeds) return f.seeds;
+  const base = ROUND_OFFSET[f.round - 1] + f.match * 2;
+  const a = picks[base], b = picks[base + 1];
+  if(!a || !b) return null;
+  return [a, b];
+}
+/* Clear any later pick that no longer fits its matchup. */
+function cascadePicks(picks){
+  for(let i = 8; i < 15; i++){
+    const sides = fullSides(i, picks);
+    if(!sides || (picks[i] !== sides[0] && picks[i] !== sides[1])) picks[i] = 0;
+  }
+  return picks;
+}
+function fullComplete(picks){ return picks.every(x => x >= 1 && x <= 16); }
+function fullCount(picks){ return picks.filter(x => x >= 1).length; }
+function bracketLocked(today){ return today >= BRACKET.startDate; }
+function myServerPicks(){
+  const name = myName().toLowerCase();
+  if(!name) return null;
+  const r = bracketPicksRows.find(x => String(x.name).toLowerCase() === name);
+  return r ? parsePicks(r.picks) : null;
+}
+function fullPoints(picks, today){
+  let pts = 0;
+  FACEOFFS.forEach((f, i) => {
+    const winner = faceoffWinner(f, today);
+    if(winner !== null && picks[i] === winner) pts += ROUND_POINTS[f.round];
+  });
+  return pts;
+}
+function encodePicks(picks){ return picks.join(","); }
+function shareBase(){
+  return location.origin + location.pathname;
+}
+function bracketShareURL(){ return shareBase() + "?b=" + encodeURIComponent(BRACKET.id); }
+function cardShareURL(picks, name){
+  let u = shareBase() + "?b=" + encodeURIComponent(BRACKET.id) + "&p=" + encodePicks(picks);
+  if(name && !isGuestName(name)) u += "&n=" + encodeURIComponent(name);
+  return u;
+}
+async function doShare(title, text, url){
+  if(navigator.share){
+    try{ await navigator.share({title:title, text:text, url:url}); shareMsg = ""; render(); return; }
+    catch(e){ if(e && e.name === "AbortError") return; }
+  }
+  try{
+    await navigator.clipboard.writeText(url);
+    shareMsg = "Link copied. Send it anywhere.";
+  }catch(e){
+    shareMsg = "Copy this link: " + url;
+  }
+  render();
+}
+function shareText(picks, name){
+  const champ = picks[14] ? entry(picks[14]).name : "somebody";
+  const who = name && !isGuestName(name) ? "@" + name : "I";
+  return who + " picked " + champ + " to win " + BRACKET.theme + " in Dog Park BRACKETS. One faceoff a day, anyone can play.";
+}
+/* One matchup row on a bracket card. mode: edit, card, shared. */
+function fullMatchHTML(i, picks, today, mode){
+  const f = FACEOFFS[i];
+  const sides = fullSides(i, picks);
+  const winner = faceoffWinner(f, today);
+  const mid = ROUND_NAMES[f.round] + " · " + ROUND_POINTS[f.round] + " PTS";
+  if(!sides){
+    return '<div class="fullmatch"><div class="side mut">Pick the earlier rounds first</div>' +
+      '<div class="fullmid">' + esc(mid) + '</div><div class="side right mut">To be decided</div></div>';
+  }
+  const btn = (seed, right) => {
+    const on = picks[i] === seed;
+    let cls = "sidebtn" + (right ? " right" : "") + (on ? " on" : "");
+    if(winner !== null && on) cls += seed === winner ? " win" : " out";
+    const inner = thumbHTML(seed) + '<span class="sname"><span class="sseed">#' + seed + '</span> ' + esc(entry(seed).name) + '</span>';
+    if(mode === "edit") return '<button class="' + cls + '" data-full="' + i + '" data-seed="' + seed + '">' + inner + '</button>';
+    return '<div class="' + cls + '">' + inner + '</div>';
+  };
+  return '<div class="fullmatch">' + btn(sides[0], false) +
+    '<div class="fullmid">' + esc(mid) + '</div>' + btn(sides[1], true) + '</div>';
+}
+function bracketCardHTML(picks, today, mode){
+  let h = "";
+  ROUNDS.forEach((round, r) => {
+    h += '<div class="roundhead">' + ROUND_NAMES[r] + ' · ' + ROUND_POINTS[r] + ' PTS A CORRECT PICK</div>';
+    round.forEach(f => { h += fullMatchHTML(ROUND_OFFSET[r] + f.match, picks, today, mode); });
+  });
+  if(picks[14]){
+    h += '<div class="champbanner"><div class="small mut" style="font-weight:900;letter-spacing:2px">CHAMPION PICK</div>' +
+      '<div class="champname">#' + picks[14] + ' ' + esc(entry(picks[14]).name) + '</div>' +
+      (entry(picks[14]).img ? '<img class="champimg" src="' + esc(entry(picks[14]).img) + '" alt="' + esc(entry(picks[14]).name) + '" loading="lazy">' : '') + '</div>';
+  }
+  return h;
+}
+function fullCardHTML(today){
+  const locked = bracketLocked(today);
+  const server = myServerPicks();
+  const picks = locked && server ? server : fullPicks;
+  const name = myName();
+  let h = '<div class="card"><div class="rankline">🗂️ PICK THE WHOLE BRACKET</div>';
+  if(!locked){
+    h += '<div class="meta">Call every matchup through the champion before the bracket opens <b style="color:var(--gold)">' +
+      esc(prettyDate(BRACKET.startDate)) + '</b>. Change anything until then. Once it opens, this bracket locks and the daily faceoff takes over.</div>' +
+      '<div class="progressline">' + fullCount(picks) + ' of 15 picked</div>' +
+      bracketCardHTML(picks, today, "edit") +
+      '<div class="centerbox" style="margin-top:12px">' +
+      (name ? '<div class="small mut">Saving as <b style="color:var(--ink)">@' + esc(name) + '</b>. Your stats and points ride the board.</div>'
+            : '<input type="text" id="fullNameIn" maxlength="20" placeholder="@name, optional" value="' + esc(draftFullName) + '">' +
+              '<div class="small mut" style="margin-top:6px">Anyone can play. Pick an @name to keep your stats and points on the board. No @name, your bracket lives on this device and still shares.</div>') +
+      '<br><button class="btn" id="fullSaveBtn" ' + (fullComplete(picks) ? "" : "disabled") + '>SAVE MY BRACKET</button>' +
+      '<button class="sharebtn" id="shareCardBtn" ' + (fullComplete(picks) ? "" : "disabled") + '>SHARE MY BRACKET</button>' +
+      '<button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' +
+      (fullComplete(picks) ? '' : '<div class="small mut" style="margin-top:8px">Pick all 15 to save and share your card.</div>') +
+      (fullMsg ? '<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">' + esc(fullMsg) + '</div>' : '') +
+      (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') +
+      '</div>';
+  } else if(fullCount(picks) > 0){
+    h += '<div class="meta">Your bracket is locked. ' + (name ? '@' + esc(name) : 'Guest card on this device') +
+      ' · <b style="color:var(--gold)">' + fullPoints(picks, today) + ' bracket points</b> so far. The daily faceoff still runs every day.</div>' +
+      bracketCardHTML(picks, today, "card") +
+      '<div class="centerbox" style="margin-top:12px">' +
+      '<button class="sharebtn" id="shareCardBtn">SHARE MY BRACKET</button>' +
+      '<button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' +
+      (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') +
+      '</div>';
+  } else {
+    h += '<div class="meta">Whole brackets locked when this one opened. The daily faceoff is still yours to call every day, and the next bracket will open for full picks.</div>' +
+      '<div class="centerbox" style="margin-top:10px"><button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' +
+      (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') + '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+function sharedCardHTML(today){
+  const who = sharedName ? "@" + sharedName : "A guest";
+  return '<div class="card hero"><div class="rankline">🗂️ ' + esc(who.toUpperCase()) + '\'S BRACKET</div>' +
+    '<div class="meta">' + esc(BRACKET.theme) + ' · ' + fullPoints(sharedPicks, today) + ' bracket points so far</div>' +
+    bracketCardHTML(sharedPicks, today, "shared") +
+    '<div class="centerbox" style="margin-top:12px"><button class="btn" id="ownPicksBtn">MAKE YOUR OWN PICKS</button>' +
+    '<button class="sharebtn" id="shareSharedBtn">SHARE THIS CARD</button>' +
+    (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') +
+    '</div></div>';
+}
+function parseShared(){
+  try{
+    const q = new URLSearchParams(location.search);
+    if(q.get("b") !== BRACKET.id) return;
+    const picks = parsePicks(q.get("p") || "");
+    if(!picks || !fullComplete(picks)) return;
+    sharedPicks = cascadePicks(picks.slice());
+    if(!fullComplete(sharedPicks)) { sharedPicks = null; return; }
+    const n = String(q.get("n") || "").replace(/^@+/, "");
+    sharedName = /^[A-Za-z0-9_]{2,20}$/.test(n) ? n : "";
+    showShared = true;
+  }catch(e){}
+}
+
 function render(){
   const app = document.getElementById("app");
   if(!loaded){ app.innerHTML = '<div class="card centerbox">Loading the bracket...</div>'; return; }
   const today = pacificToday();
   const dayIndex = dayDiff(BRACKET.startDate, today);
   let h = "";
+  if(showShared && sharedPicks) h += sharedCardHTML(today);
 
   // Today's faceoff, or the state around it.
   if(dayIndex < 0){
@@ -338,7 +582,10 @@ function render(){
       '<div class="vs">' +
       first.seeds.map(seed => '<div class="entrant">' + bigImgHTML(seed) + '<div class="seed">SEED #' + seed + '</div><div class="ename">' + esc(entry(seed).name) +
         '</div><div class="eblurb">' + esc(entry(seed).blurb) + '</div></div>').join('<div class="vsmid">VS</div>') + '</div>' +
-      '<div class="small mut" style="margin-top:8px">One faceoff a day. Pick who wins that day. No champion lock-in. Results post round by round and winners advance together.</div></div>';
+      '<div class="small mut" style="margin-top:8px">One faceoff a day. Pick who wins that day. Results post round by round and winners advance together. Want the whole thing? Pick the whole bracket below before it opens.</div>' +
+      '<div class="centerbox" style="margin-top:10px"><button class="sharebtn" id="shareFaceoffBtn">SHARE THIS FACEOFF</button>' +
+      '<button class="sharebtn" id="shareBracketBtn2">SHARE THIS BRACKET</button>' +
+      (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') + '</div></div>';
   } else if(dayIndex >= FACEOFFS.length){
     const champ = faceoffWinner(FACEOFFS[FACEOFFS.length - 1], today);
     h += '<div class="card hero centerbox"><div class="rankline">🏆 BRACKET CHAMPION</div>' +
@@ -362,17 +609,23 @@ function render(){
       const name = myName();
       h += '<div class="centerbox" style="margin-top:12px">' +
         (name ? '<div class="small mut">Picking as <b style="color:var(--ink)">@' + esc(name) + '</b></div>'
-              : '<input type="text" id="nameIn" maxlength="20" placeholder="Pick your @name" value="' + esc(draftName) + '">') +
+              : '<input type="text" id="nameIn" maxlength="20" placeholder="@name, optional" value="' + esc(draftName) + '">' +
+                '<div class="small mut" style="margin-top:6px">Anyone can play. Pick an @name to keep your stats and points on the board. Leave it blank and play as a guest, your vote still counts.</div>') +
         '<br><button class="btn" id="pickBtn" ' + (draftPick ? "" : "disabled") + '>' + (mine ? "CHANGE MY PICK" : "MAKE THE PICK") + '</button>' +
+        '<button class="sharebtn" id="shareFaceoffBtn">SHARE THIS FACEOFF</button>' +
         (mine ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:900">Your pick is in: ' + esc(entry(Number(String(mine.pick).replace(/^s/, ""))).name) + '. Change it until midnight Pacific.</div>' : '') +
         (msg ? '<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">' + esc(msg) + '</div>' : '') +
         '<div class="small mut" style="margin-top:8px">Poll closes at midnight Pacific. Vote counts stay hidden until the round settles, so nobody rides the bandwagon. A correct advance is worth ' +
-        ROUND_POINTS[f.round] + ' points.</div></div>';
+        ROUND_POINTS[f.round] + ' daily points.</div>' +
+        (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') + '</div>';
     } else {
       h += '<div class="meta">Waiting on the last round to settle.</div>';
     }
     h += '</div>';
   }
+
+  // Pick the whole bracket, or your locked card.
+  h += fullCardHTML(today);
 
   // The bracket grid.
   h += '<div class="card"><div class="rankline">🏆 ' + esc(BRACKET.theme.toUpperCase()) + '</div>';
@@ -386,10 +639,11 @@ function render(){
   const rows = board(today);
   h += '<div class="card"><div class="rankline">🏅 THE BRACKETS BOARD</div>';
   if(rows.length){
-    h += '<table><tr><th>PLAYER</th><th>POINTS</th><th>RIGHT</th><th>PICKS</th></tr>' +
-      rows.slice(0, 25).map(b => '<tr><td>@' + esc(b.name) + '</td><td>' + b.pts + '</td><td>' + b.right + '</td><td>' + b.picks + '</td></tr>').join("") + '</table>';
+    h += '<table><tr><th>PLAYER</th><th>BRACKET</th><th>DAILY</th><th>TOTAL</th><th>RIGHT</th></tr>' +
+      rows.slice(0, 25).map(b => '<tr><td>@' + esc(b.name) + '</td><td>' + b.bracketPts + '</td><td>' + b.dailyPts + '</td><td>' + b.pts + '</td><td>' + b.right + '</td></tr>').join("") + '</table>' +
+      '<div class="small mut" style="margin-top:8px">Bracket points come from whole-bracket picks. Daily points come from faceoff votes. @players only on this board, guests play for the fun of it.</div>';
   } else {
-    h += '<div class="small mut centerbox" style="margin-top:8px">No round has settled yet. Points post when round 1 results land.</div>';
+    h += '<div class="small mut centerbox" style="margin-top:8px">No round has settled yet. Bracket and daily points post when round 1 results land. Anyone can play, @players keep the records.</div>';
   }
   h += '</div>';
 
@@ -410,6 +664,87 @@ function render(){
 function wire(){
   const today = pacificToday();
   const dayIndex = dayDiff(BRACKET.startDate, today);
+
+  // Shared card.
+  const own = document.getElementById("ownPicksBtn");
+  if(own) own.onclick = () => {
+    showShared = false; shareMsg = "";
+    try{ history.replaceState(null, "", location.pathname); }catch(e){}
+    render();
+    const el = document.getElementById("fullSaveBtn") || document.querySelector("[data-full]");
+    if(el && el.scrollIntoView) el.scrollIntoView();
+  };
+  const ssb = document.getElementById("shareSharedBtn");
+  if(ssb) ssb.onclick = () => doShare(BRACKET.theme + " bracket card",
+    shareText(sharedPicks, sharedName), cardShareURL(sharedPicks, sharedName));
+
+  // Share buttons, wherever they sit.
+  const faceoffShare = () => {
+    const f = dayIndex < 0 ? FACEOFFS[0] : FACEOFFS[Math.min(dayIndex, FACEOFFS.length - 1)];
+    const sides = faceoffSides(f, today) || f.seeds || [1, 16];
+    const when = dayIndex < 0 ? "opens " + prettyDate(BRACKET.startDate) : "today";
+    doShare(BRACKET.theme + " faceoff",
+      "BRACKETS faceoff " + when + ": #" + sides[0] + " " + entry(sides[0]).name + " vs #" + sides[1] + " " +
+      entry(sides[1]).name + " in " + BRACKET.theme + ". Anyone can play, one pick a day.",
+      bracketShareURL());
+  };
+  const sfb = document.getElementById("shareFaceoffBtn");
+  if(sfb) sfb.onclick = faceoffShare;
+  ["shareBracketBtn", "shareBracketBtn2"].forEach(id => {
+    const b = document.getElementById(id);
+    if(b) b.onclick = () => doShare(BRACKET.theme + " bracket",
+      "Pick the whole bracket: " + BRACKET.theme + " in Dog Park BRACKETS. 16 seeded, one faceoff a day, anyone can play.",
+      bracketShareURL());
+  });
+  const scb = document.getElementById("shareCardBtn");
+  if(scb) scb.onclick = () => {
+    const server = myServerPicks();
+    const picks = bracketLocked(today) && server ? server : fullPicks;
+    doShare(BRACKET.theme + " bracket card", shareText(picks, myName()), cardShareURL(picks, myName()));
+  };
+
+  // Whole-bracket editor, before the bracket opens.
+  if(!bracketLocked(today)){
+    document.querySelectorAll("[data-full]").forEach(b => b.onclick = () => {
+      const ni = document.getElementById("fullNameIn");
+      if(ni) draftFullName = ni.value;
+      fullPicks[Number(b.dataset.full)] = Number(b.dataset.seed);
+      cascadePicks(fullPicks);
+      storeFullPicks();
+      fullMsg = "";
+      render();
+    });
+    const fni = document.getElementById("fullNameIn");
+    if(fni) fni.oninput = () => { draftFullName = fni.value; };
+    const fsb = document.getElementById("fullSaveBtn");
+    if(fsb) fsb.onclick = async () => {
+      if(!fullComplete(fullPicks)){ fullMsg = "Pick all 15 first, champion included."; render(); return; }
+      let name = myName();
+      const ni = document.getElementById("fullNameIn");
+      if(ni) name = ni.value.trim().replace(/^@+/, "");
+      storeFullPicks();
+      if(!name){
+        fullMsg = "Saved on this device as a guest. Share your card anywhere. Add an @name any time before it opens to put your stats and points on the board.";
+        render(); return;
+      }
+      if(!/^[A-Za-z0-9_]{2,20}$/.test(name)){ fullMsg = "That @name needs 2 to 20 letters, numbers or underscores, or leave it blank and play as a guest."; render(); return; }
+      fsb.disabled = true; fsb.textContent = "SAVING...";
+      try{
+        const res = await parkPost({action:"bracketPicks", bracketId:BRACKET.id, name:name,
+          picks:encodePicks(fullPicks), startDate:BRACKET.startDate});
+        if(res && res.ok){
+          const sv = loadSave(); sv.name = name; localStorage.setItem(BRACKET_KEY, JSON.stringify(sv));
+          fullMsg = "Bracket saved for @" + name + ". Change it any time until the bracket opens, then it locks.";
+          await fetchVotes();
+        } else {
+          fullMsg = (res && res.why) || "The save did not land. Your picks are safe on this device, try again.";
+        }
+      }catch(e){ fullMsg = "The save did not land. Your picks are safe on this device, check your connection and try again."; }
+      render();
+    };
+  }
+
+  // Daily faceoff vote, @player or guest.
   if(dayIndex < 0 || dayIndex >= FACEOFFS.length) return;
   const f = FACEOFFS[dayIndex];
   const captureName = () => { const ni = document.getElementById("nameIn"); if(ni) draftName = ni.value; };
@@ -423,15 +758,21 @@ function wire(){
     let name = myName();
     const ni = document.getElementById("nameIn");
     if(ni) name = ni.value.trim().replace(/^@+/, "");
-    if(!/^[A-Za-z0-9_]{2,20}$/.test(name)){ msg = "Pick an @name first: 2 to 20 letters, numbers or underscores."; render(); return; }
+    const guest = !name;
+    if(guest) name = guestId();
+    else if(!/^[A-Za-z0-9_]{2,20}$/.test(name)){ msg = "That @name needs 2 to 20 letters, numbers or underscores, or leave it blank and play as a guest."; render(); return; }
     if(!draftPick){ msg = "Tap who wins first."; render(); return; }
     pb.disabled = true; pb.textContent = "PICKING...";
     try{
       const res = await parkPost({action:"bracketVote", bracketId:BRACKET.id, faceoffId:f.id,
         date:today, name:name, pick:"s" + draftPick});
       if(res && res.ok){
-        const s = loadSave(); s.name = name; localStorage.setItem(BRACKET_KEY, JSON.stringify(s));
-        msg = res.changed ? "Pick changed. It rides until midnight Pacific." : "Your pick is in. Results post when the round settles.";
+        if(!guest){
+          const sv = loadSave(); sv.name = name; localStorage.setItem(BRACKET_KEY, JSON.stringify(sv));
+        }
+        msg = guest
+          ? "Guest pick is in, it counts in today's poll. Add an @name next time to keep stats and points on the board."
+          : (res.changed ? "Pick changed. It rides until midnight Pacific." : "Your pick is in. Results post when the round settles.");
         await fetchVotes();
       } else {
         msg = (res && res.why) || "The pick did not land. Try again.";
@@ -442,6 +783,7 @@ function wire(){
 }
 
 async function boot(){
+  parseShared();
   render();
   await fetchVotes();
   loaded = true;
