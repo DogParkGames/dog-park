@@ -206,9 +206,6 @@ input,textarea,select,button{max-width:100%}
   th,td{padding:7px 5px} table{font-size:13px} th{font-size:10.5px; letter-spacing:.5px}
   .statbar{grid-template-columns:86px 1fr 38px; font-size:12px; gap:6px}
   .rankline{font-size:17px} .pickmain{font-size:13px} .pickstat{font-size:12px} }
-.igbtn{display:inline-block;padding:11px 16px;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;font-family:Oswald,sans-serif;font-size:15px;font-weight:700;letter-spacing:1px;cursor:pointer;margin:6px 4px 0}
-.igbtn:disabled{opacity:.45;cursor:default}
-.igbtn.small{padding:8px 13px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -242,7 +239,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S24 · December 11, 2026
+    Game build S23 · December 11, 2026
   </footer>
 </div>
 <script>
@@ -1697,7 +1694,7 @@ function parkBoardHTML(){
     h += '<tr><td>' + medal + '</td><td>' + esc(c.name) + (c.sup ? ' <span style="color:var(--gold)">🐾</span>' : '') + (c.name === card.name ? " (you)" : "") + (c.name === card.name && isParkAdmin() ? ' <span style="color:var(--gold)">👑 TOP DOG ADMIN</span>' : "") + (c.name !== card.name && c.name.charAt(0) === "@" ? ' <button class="btn ghost small" data-callout="' + esc(c.name.replace(/^@+/, "")) + '">📣 CALL OUT</button> <button class="btn ghost small" data-page="' + esc(c.name.replace(/^@+/, "")) + '">📄 PAGE</button>' : "") + '</td><td>' + rankEmoji(c.tot.points) + ' ' + rankTitle(c.tot.points) + '</td><td>' + c.tot.points + '</td><td>' + c.tot.picks + '</td><td>' + pct(c.tot.wins, c.tot.picks) + '%</td><td>' + c.tot.dh + '</td><td>' + dhPct(c.tot.dh, c.tot.picks) + '%</td></tr>'; });
   if(save.invitedBy) h += '<div class="card"><div class="joinline">🐾 You came in on <b>' + esc(save.invitedBy) + '</b>\'s invite, so their card is already on your Park Board below. Make your picks, then send your own invite link and grow your board.</div></div>';
   h += '</table></div><div class="small mut" style="margin-top:8px">Send your invite link: one tap puts your card on a friend\'s Park Board and brings them into the game. Season codes still work too. The weekly leaderboard lives on Facebook, cards posted every Monday.</div>' +
-    '<button class="btn" id="inviteBtn">INVITE A PLAYER</button> <button class="btn ghost" id="shareBtn">SHARE MY CARD</button> ' + igBtnsHTML("card") + ' <button class="btn ghost" id="cardImgBtn">DOG TAG CARD IMAGE</button> <button class="btn ghost" id="copyBtn">COPY MY SEASON CODE</button>' +
+    '<button class="btn" id="inviteBtn">INVITE A PLAYER</button> <button class="btn ghost" id="shareBtn">SHARE MY CARD</button> <button class="btn ghost" id="cardImgBtn">DOG TAG CARD IMAGE</button> <button class="btn ghost" id="copyBtn">COPY MY SEASON CODE</button>' +
     '<div class="sharebox" id="shareBox"></div>' +
     '<div style="margin-top:14px"><input type="text" id="importBox" placeholder="Paste a friend\'s DP- season code"></div>' +
     '<button class="btn ghost small" id="importBtn">ADD TO THE BOARD</button> <span class="small" id="importMsg"></span></div>';
@@ -1722,10 +1719,6 @@ function wireShareButtons(){
     shareOut("Dog Park invite", text, box);
   });
   wireBtn("cardImgBtn", () => { drawCardImage(); });
-  wireIgButtons(document, kind => igParkOpts(kind), m => {
-    const box = document.getElementById("shareBox");
-    if(box){ box.style.display = "block"; box.textContent = m; }
-  });
   wireBtn("importBtn", () => {
     const msg = document.getElementById("importMsg");
     const raw = document.getElementById("importBox").value.trim();
@@ -2040,7 +2033,7 @@ function renderPage(){
   let h = '<div class="card"><div class="rankline">\ud83d\udcc4 PLAYER PAGE</div>' +
     '<div style="font-family:Oswald,sans-serif;font-size:30px;font-weight:700;margin-top:6px">@' + esc(pageUser) + (pc && pc.sup ? ' <span style="color:var(--gold)">\ud83d\udc3e</span>' : '') + '</div>' +
     (pc ? '<div class="joinline" style="margin-top:4px">' + rankEmoji(pc.tot.points) + ' <b>' + rankTitle(pc.tot.points) + '</b> \u00b7 ' + pc.tot.points + ' points \u00b7 ' + pc.tot.picks + ' picks \u00b7 ' + pct(pc.tot.wins, pc.tot.picks) + '% wins \u00b7 ' + pc.tot.dh + ' Direct Hits</div>' : '<div class="joinline" style="margin-top:4px">A verified Park player.</div>') +
-    colors + '<div style="margin-top:10px"><button class="btn ghost small" data-backyard="1">\u2190 BACK TO MY PARK</button>' + (mine ? ' <button class="btn small" id="shareProfileBtn">\ud83d\udce4 SHARE MY PROFILE</button> ' + igBtnsHTML("profile", "small") : '') + '</div>' + (mine ? '<div class="sharebox" id="pageShareBox"></div>' : '') + '</div>';
+    colors + '<div style="margin-top:10px"><button class="btn ghost small" data-backyard="1">\u2190 BACK TO MY PARK</button>' + (mine ? ' <button class="btn small" id="shareProfileBtn">\ud83d\udce4 SHARE MY PROFILE</button>' : '') + '</div>' + (mine ? '<div class="sharebox" id="pageShareBox"></div>' : '') + '</div>';
   if(mine) h += scoreCardHTML();
   if(mine) h += lockedPicksHTML();
   if(mine && !profileFilled()) h += profileEditorHTML();
@@ -2072,10 +2065,6 @@ function renderPage(){
     const c = myCard();
     const text = "\ud83d\udc3e DOG PARK · @" + pageUser + " · " + rankEmoji(c.tot.points) + " " + rankTitle(c.tot.points) + "\n" + c.tot.points + " points · " + c.tot.picks + " picks · " + pct(c.tot.wins, c.tot.picks) + "% winners · " + c.tot.dh + " Direct Hits\nThis is my player page in Dog Park, the free sports pick'em game. Pick the winner. Call the margin.\n\nPlay free and put my card on your Park Board with my invite link:\n" + inviteLink();
     shareOut("Dog Park profile", text, document.getElementById("pageShareBox"));
-  });
-  wireIgButtons(v, kind => igParkOpts(kind), m => {
-    const box = document.getElementById("pageShareBox") || document.getElementById("shareBox");
-    if(box){ box.style.display = "block"; box.textContent = m; }
   });
   wireTalkDeletes(v);
   safeWire(wireProfile);
@@ -2550,13 +2539,6 @@ function drawCardImage(){
         }
       });
       box.appendChild(shareImgBtn);
-      ["post", "story"].forEach(kind => {
-        const ib = document.createElement("button");
-        ib.className = "igbtn small"; ib.style.marginTop = "8px"; ib.style.marginLeft = "8px";
-        ib.textContent = kind === "post" ? "INSTAGRAM POST" : "INSTAGRAM STORY";
-        ib.addEventListener("click", () => igShare(kind, igParkOpts("card", text), m => { note.textContent = m; }));
-        box.appendChild(ib);
-      });
       if(img.animate) img.animate([{transform: "scale(1.04)"}, {transform: "scale(1)"}], {duration: 340, easing: "cubic-bezier(.2,2.4,.4,1)"});
     }, "image/png");
   }
@@ -2571,194 +2553,6 @@ function copyOut(text, box, withLinks){
     if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(legacyCopy_(text))); }
     else done(legacyCopy_(text));
   }catch(e){ done(legacyCopy_(text)); }
-}
-/* Instagram sharing: Instagram does not take plain link shares on
-   Android, so these buttons share a generated image file instead.
-   Post cards are 1080 by 1080, story cards 1080 by 1920. */
-function igBtnsHTML(kind, extraClass, disabled){
-  const dis = disabled ? " disabled" : "";
-  const cls = "igbtn" + (extraClass ? " " + extraClass : "");
-  return '<button class="' + cls + '" data-ig="post" data-igkind="' + kind + '"' + dis + '>INSTAGRAM POST</button>' +
-    '<button class="' + cls + '" data-ig="story" data-igkind="' + kind + '"' + dis + '>INSTAGRAM STORY</button>';
-}
-function igLoadLogo(){
-  return new Promise(resolve => {
-    let done = false;
-    const finish = img => { if(!done){ done = true; resolve(img); } };
-    try{
-      const img = new Image();
-      img.onload = () => finish(img.complete && img.naturalWidth ? img : null);
-      img.onerror = () => finish(null);
-      img.src = "dog-park-logo.png";
-      setTimeout(() => finish(img.complete && img.naturalWidth ? img : null), 1200);
-    }catch(e){ finish(null); }
-  });
-}
-function igWrapLines(x, text, maxW){
-  const words = String(text || "").split(/\s+/).filter(Boolean);
-  const lines = [];
-  let line = "";
-  words.forEach(w => {
-    const test = line ? line + " " + w : w;
-    if(x.measureText(test).width <= maxW || !line) line = test;
-    else { lines.push(line); line = w; }
-  });
-  if(line) lines.push(line);
-  return lines;
-}
-function igFitBlock(x, text, startPx, weight, fam, maxW, maxLines){
-  let px = startPx;
-  let lines = [];
-  while(px > 28){
-    x.font = weight + " " + px + "px " + fam;
-    lines = igWrapLines(x, text, maxW);
-    if(lines.length <= maxLines && lines.every(l => x.measureText(l).width <= maxW)) break;
-    px -= 6;
-  }
-  x.font = weight + " " + px + "px " + fam;
-  return {px: px, lines: lines.slice(0, maxLines)};
-}
-async function igMakeCard(kind, opts){
-  const story = kind === "story";
-  const W = 1080, H = story ? 1920 : 1080;
-  const cv = document.createElement("canvas");
-  cv.width = W; cv.height = H;
-  const x = cv.getContext("2d");
-  const GOLD = "#f2c14e", GREEN = "#2fbf71", INK = "#f2f4f6", MUT = "#9aa6b5";
-  const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, "#272d37"); g.addColorStop(1, "#12151a");
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  const glow = x.createRadialGradient(W / 2, story ? 420 : 240, 40, W / 2, story ? 420 : 240, 620);
-  glow.addColorStop(0, "rgba(214,41,118,0.20)"); glow.addColorStop(1, "rgba(214,41,118,0)");
-  x.fillStyle = glow; x.fillRect(0, 0, W, H);
-  x.strokeStyle = GOLD; x.lineWidth = 6; x.strokeRect(28, 28, W - 56, H - 56);
-  x.strokeStyle = "rgba(242,193,78,0.35)"; x.lineWidth = 2; x.strokeRect(44, 44, W - 88, H - 88);
-  if(document.fonts && document.fonts.ready){
-    try{ await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]); }catch(e){}
-  }
-  const logo = await igLoadLogo();
-  const logoSize = story ? 330 : 250;
-  let y = story ? 150 : 76;
-  if(logo){
-    const scale = Math.min(logoSize / logo.naturalWidth, logoSize / logo.naturalHeight);
-    const lw = logo.naturalWidth * scale, lh = logo.naturalHeight * scale;
-    x.drawImage(logo, (W - lw) / 2, y, lw, lh);
-    y += lh + (story ? 56 : 34);
-  } else {
-    x.fillStyle = GOLD; x.textAlign = "center";
-    x.font = "700 84px Oswald, sans-serif";
-    x.fillText("DOG PARK", W / 2, y + 84);
-    y += 140;
-  }
-  x.textAlign = "center"; x.textBaseline = "alphabetic";
-  x.fillStyle = GOLD; x.font = "700 44px Oswald, sans-serif";
-  x.fillText(String(opts.kicker || "DOG PARK").toUpperCase(), W / 2, y + 44);
-  y += story ? 116 : 92;
-  const title = igFitBlock(x, String(opts.title || "Dog Park").toUpperCase(), story ? 104 : 92, "700", "Oswald, sans-serif", W - 170, 3);
-  x.fillStyle = INK;
-  title.lines.forEach(l => { y += title.px * 1.08; x.fillText(l, W / 2, y); });
-  y += story ? 64 : 44;
-  (opts.lines || []).forEach(line => {
-    const block = igFitBlock(x, line, story ? 62 : 56, "800", "Nunito, sans-serif", W - 180, 2);
-    x.fillStyle = GOLD;
-    block.lines.forEach(l => { y += block.px * 1.18; x.fillText(l, W / 2, y); });
-    y += 18;
-  });
-  if(opts.sub){
-    y += story ? 30 : 16;
-    const sub = igFitBlock(x, opts.sub, story ? 48 : 43, "700", "Nunito, sans-serif", W - 190, 3);
-    x.fillStyle = MUT;
-    sub.lines.forEach(l => { y += sub.px * 1.25; x.fillText(l, W / 2, y); });
-  }
-  const bandH = story ? 190 : 150;
-  const bandY = H - bandH - (story ? 120 : 64);
-  const fg = x.createLinearGradient(0, bandY, 0, bandY + bandH);
-  fg.addColorStop(0, "#2e9e5b"); fg.addColorStop(1, "#1d7a47");
-  x.fillStyle = fg;
-  if(x.roundRect){ x.beginPath(); x.roundRect(72, bandY, W - 144, bandH, 26); x.fill(); }
-  else x.fillRect(72, bandY, W - 144, bandH);
-  x.fillStyle = "#ffffff"; x.font = "900 " + (story ? 52 : 46) + "px Nunito, sans-serif";
-  x.fillText("PLAY FREE", W / 2, bandY + bandH / 2 - 8);
-  x.fillStyle = "#d9ffe9"; x.font = "800 " + (story ? 36 : 33) + "px Nunito, sans-serif";
-  x.fillText(String(opts.footer || "dogparkgames.github.io/dog-park"), W / 2, bandY + bandH / 2 + (story ? 52 : 44));
-  const blob = await new Promise(resolve => {
-    if(cv.toBlob) cv.toBlob(resolve, "image/png");
-    else resolve(null);
-  });
-  if(!blob) throw new Error("card render failed");
-  let file = null;
-  try{ file = new File([blob], "dog-park-instagram-" + kind + ".png", {type: "image/png"}); }
-  catch(e){ file = blob; file.name = "dog-park-instagram-" + kind + ".png"; }
-  window.__igLastCard = {kind: kind, width: W, height: H, title: opts.title || ""};
-  return {blob: blob, file: file, width: W, height: H};
-}
-async function igShare(kind, opts, onMsg){
-  const say = m => { if(onMsg) onMsg(m); };
-  const label = kind === "story" ? "story" : "post";
-  say("Making your Instagram " + label + " card...");
-  let card = null;
-  try{ card = await igMakeCard(kind, opts); }
-  catch(e){ say("The card did not render on this device. The regular share buttons still work."); return; }
-  const shareData = {files: [card.file], title: opts.title || "Dog Park", text: opts.text || ""};
-  if(navigator.canShare && navigator.share && navigator.canShare({files: [card.file]})){
-    try{
-      await navigator.share(shareData);
-      say("Pick Instagram in the share sheet, then Feed or Story. Your card is ready.");
-      return;
-    }catch(e){
-      if(e && e.name === "AbortError"){ say("Share closed. Tap INSTAGRAM " + label.toUpperCase() + " to try again."); return; }
-    }
-  }
-  let downloaded = false;
-  try{
-    const url = URL.createObjectURL(card.blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = "dog-park-instagram-" + kind + ".png";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => { try{ URL.revokeObjectURL(url); }catch(e){} }, 4000);
-    downloaded = true;
-  }catch(e){}
-  let copied = false;
-  try{
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      await navigator.clipboard.writeText(opts.url || opts.text || "");
-      copied = true;
-    }
-  }catch(e){}
-  try{ window.open("https://www.instagram.com/", "_blank", "noopener"); }catch(e){}
-  say((downloaded ? "Card saved to your downloads. " : "") +
-    (copied ? "Link copied. " : "") +
-    "Open Instagram and post the saved card to your " + (kind === "story" ? "story" : "feed") + ".");
-}
-
-function igParkOpts(kind, text){
-  const c = myCard();
-  const who = c.name || "Dog Park";
-  if(kind === "invite") return {kicker:"Dog Park Invite", title:"Come Play Dog Park",
-    lines:[who + " invites you", c.tot.points + " points · " + c.tot.dh + " Direct Hits"],
-    sub:"Pick the winner. Call the margin. Measure up.",
-    text:inviteText(), url:inviteLink(), footer:"dogparkgames.github.io/dog-park"};
-  if(kind === "profile") return {kicker:"Player Page", title:who,
-    lines:[rankTitle(c.tot.points), c.tot.points + " points · " + pct(c.tot.wins, c.tot.picks) + "% winners"],
-    sub:c.tot.picks + " picks · " + c.tot.dh + " Direct Hits in Dog Park.",
-    text:text || "", url:inviteLink(), footer:"dogparkgames.github.io/dog-park"};
-  if(kind === "text"){
-    const clean = String(text || "").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, "").split("\n").map(l => l.trim()).filter(Boolean);
-    return {kicker:"Dog Park", title:clean[0] || "Dog Park",
-      lines:clean.slice(1, 3), sub:"Pick the winner. Call the margin. Measure up.",
-      text:text || "", url:"https://dogparkgames.github.io/dog-park/", footer:"dogparkgames.github.io/dog-park"};
-  }
-  return {kicker:"Dog Park", title:who,
-    lines:[rankTitle(c.tot.points), c.tot.points + " points · " + c.tot.picks + " picks"],
-    sub:pct(c.tot.wins, c.tot.picks) + "% winners · " + c.tot.dh + " Direct Hits · " + trophyCase().filter(x => x.got).length + " trophies",
-    text:text || "", url:inviteLink(), footer:"dogparkgames.github.io/dog-park"};
-}
-function wireIgButtons(root, getOpts, onMsg){
-  (root || document).querySelectorAll("[data-ig]").forEach(b => {
-    if(b.dataset.igWired) return;
-    b.dataset.igWired = "1";
-    b.addEventListener("click", () => igShare(b.dataset.ig, getOpts(b.dataset.igkind), onMsg));
-  });
 }
 function shareTargets_(text){
   const page = "https://dogparkgames.github.io/dog-park/";
@@ -2783,17 +2577,6 @@ function addShareLinks(box, text){
     a.className = "btn ghost small"; a.style.display = "inline-block"; a.style.margin = "6px 6px 0 0";
     a.textContent = pair[0]; a.href = pair[1]; a.target = "_blank"; a.rel = "noopener";
     row.appendChild(a);
-  });
-  ["post", "story"].forEach(kind => {
-    const b = document.createElement("button");
-    b.className = "igbtn small"; b.style.margin = "6px 6px 0 0";
-    b.textContent = kind === "post" ? "INSTAGRAM POST" : "INSTAGRAM STORY";
-    b.addEventListener("click", () => igShare(kind, igParkOpts("text", text), m => {
-      const note = document.createElement("div");
-      note.className = "small"; note.style.marginTop = "8px"; note.textContent = m;
-      box.appendChild(note);
-    }));
-    row.appendChild(b);
   });
   box.appendChild(row);
 }
