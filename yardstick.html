@@ -101,7 +101,7 @@ footer a{color:var(--gold)}
 <footer>
   Free to play, bragging rights only. Scores and schedules live from the ESPN feed.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em.<br>
-  The Yardstick build Y4 · December 11, 2026
+  The Yardstick build Y5 · December 12, 2026
 </footer>
 </div>
 <script>
@@ -118,7 +118,17 @@ const PARK_API = "https://script.google.com/macros/s/AKfycbw_zZVUnWKSGJUOT_vqODq
 const YARD_KEY = "yardSaveV1";
 let featured = null;      // today's game event
 let yardCalls = [];       // all calls from Brain
-let draft = {side:null, margin:3};
+let draft = {anchor:null, signed:0, touched:false, editing:true, receipt:"", prevReceipt:"", lockedAt:""};
+function draftCall(){
+  if(!draft.anchor || draft.signed === 0) return null;
+  const side = draft.signed > 0 ? draft.anchor : (draft.anchor === "home" ? "away" : "home");
+  return {side:side, margin:Math.abs(draft.signed)};
+}
+function receiptFor(name, call){
+  const raw = [todayKey(), featured ? featured.id : "", name.toLowerCase(), call.side, call.margin, Date.now()].join("|");
+  let h = 0; for(let i=0;i<raw.length;i++){ h = ((h<<5)-h+raw.charCodeAt(i))|0; }
+  return "DP-" + ("00000000" + (h>>>0).toString(16)).slice(-8).toUpperCase();
+}
 let draftName = "";
 let msg = "";
 let loaded = false;
@@ -302,7 +312,13 @@ function render(){
     const ev = featured;
     const locked = Date.now() >= Date.parse(ev.date) || ev.completed;
     const mine = myCallToday();
-    if(mine && !draft.touched){ draft.side = mine.side; draft.margin = mine.margin; }
+    if(mine && !draft.touched){
+      draft.anchor = mine.side; draft.signed = mine.margin; draft.editing = false;
+      const y = loadYard();
+      if(y.lock && y.lock.date === todayKey() && y.lock.gameId === ev.id && y.lock.side === mine.side && y.lock.margin === mine.margin){
+        draft.receipt = y.lock.receipt || ""; draft.prevReceipt = y.lock.prevReceipt || ""; draft.lockedAt = y.lock.lockedAt || "";
+      }
+    }
     const lineTxt = ev.line ? (ev.line.side === "home" ? ev.home.abbr : ev.away.abbr) + " by " + ev.line.margin : "NO LINE";
     h += '<div class="card hero"><div class="rankline">📏 TODAY\'S YARDSTICK · ' + SPORTS[ev.sport].label + '</div>' +
       '<div class="teams"><div class="team"><div class="abbr">' + esc(ev.away.abbr) + '</div><div class="tname">' + esc(ev.away.name) + '</div>' +
@@ -320,24 +336,38 @@ function render(){
       h += '<div class="meta">The Park\'s Yardstick: <b style="color:var(--gold)">' + esc(avgTxt) + '</b> · ' + todays.length + ' call' + (todays.length === 1 ? "" : "s") + ' in</div>';
     }
     if(!locked){
+      const call = draftCall();
+      const winSide = call ? call.side : null;
+      const dis = draft.editing ? "" : " disabled";
       h += '<div class="pickbtns">' +
-        '<button id="pickAway" class="' + (draft.side === "away" ? "on" : "") + '">' + esc(ev.away.abbr) + ' WINS</button>' +
-        '<button id="pickHome" class="' + (draft.side === "home" ? "on" : "") + '">' + esc(ev.home.abbr) + ' WINS</button></div>' +
-        '<div class="stepper"><button id="mMinus" aria-label="margin down">−</button>' +
-        '<div><div class="mval" id="mVal">' + draft.margin + '</div><div class="mlab">BY THIS MANY</div></div>' +
-        '<button id="mPlus" aria-label="margin up">+</button></div>';
-      if(draft.side){
-        const team = draft.side === "home" ? ev.home : ev.away;
-        h += '<div class="callread">Your call: ' + esc(team.name) + ' by ' + draft.margin + '</div>';
+        '<button id="pickAway" class="' + (winSide === "away" ? "on" : "") + '"' + dis + '>' + esc(ev.away.abbr) + ' WINS</button>' +
+        '<button id="pickHome" class="' + (winSide === "home" ? "on" : "") + '"' + dis + '>' + esc(ev.home.abbr) + ' WINS</button></div>' +
+        '<div class="stepper"><button id="mMinus" aria-label="margin down"' + dis + '>−</button>' +
+        '<div><div class="mval" id="mVal">' + draft.signed + '</div><div class="mlab">VICTORY MARGIN</div></div>' +
+        '<button id="mPlus" aria-label="margin up"' + dis + '>+</button></div>';
+      if(call){
+        const team = call.side === "home" ? ev.home : ev.away;
+        h += '<div class="callread">Your call: ' + esc(team.name) + ' by ' + call.margin + '</div>';
+      } else {
+        h += '<div class="callread">0: both choices open. Tap a team, then + counts its victory margin. Below 0 flips to the other team.</div>';
+      }
+      if(mine && !draft.editing){
+        const team = mine.side === "home" ? ev.home : ev.away;
+        h += '<div class="callread">🔒 LOCKED: ' + esc(team.name) + ' by ' + mine.margin + '</div>' +
+          (draft.receipt ? '<div class="small mut centerbox">Receipt ' + esc(draft.receipt) + (draft.lockedAt ? ' · ' + esc(draft.lockedAt) : '') +
+            (draft.prevReceipt ? ' · replaces ' + esc(draft.prevReceipt) : '') + '</div>' : '') +
+          '<div class="small mut centerbox">Change it any time until tipoff. Re-locking issues a new receipt.</div>';
       }
       const name = myName();
       h += '<div class="centerbox" style="margin-top:12px">' +
         (name ? '<div class="small mut">Calling as <b style="color:var(--ink)">@' + esc(name) + '</b></div>'
               : '<input type="text" id="nameIn" maxlength="20" placeholder="Pick your @name" value="' + esc(draftName) + '">') +
-        '<br><button class="btn" id="callBtn" ' + (draft.side ? "" : "disabled") + '>' + (mine ? "CHANGE MY CALL" : "MAKE THE CALL") + '</button>' +
+        '<br>' + ((mine && !draft.editing)
+          ? '<button class="btn" id="changeBtn">CHANGE MY CALL</button>'
+          : '<button class="btn" id="callBtn" ' + (draftCall() ? "" : "disabled") + '>LOCK MY CALL</button>') +
         '<button class="btn ghost" id="shareBtn">SHARE MY CALL</button>' +
         (msg ? '<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">' + esc(msg) + '</div>' : '') +
-        '<div class="small mut" style="margin-top:8px">One call a day. Change it until the game starts. Closest margin with the right winner takes the day. Exact margin is a Direct Hit.</div></div>';
+        '<div class="small mut" style="margin-top:8px">One call a day. Lock it in, change it until tipoff, re-lock for a new receipt. Closest margin with the right winner takes the day. Exact margin is a Direct Hit.</div></div>';
     } else {
       const res = dayResult(todays);
       if(ev.completed && res && res.winners.length){
@@ -380,11 +410,19 @@ function wire(){
   const max = SPORTS[ev.sport].max;
   const captureName = () => { const ni = document.getElementById("nameIn"); if(ni) draftName = ni.value; };
   const pa = document.getElementById("pickAway"), ph = document.getElementById("pickHome");
-  if(pa) pa.onclick = () => { captureName(); draft.side = "away"; draft.touched = true; render(); };
-  if(ph) ph.onclick = () => { captureName(); draft.side = "home"; draft.touched = true; render(); };
+  const tapTeam = side => { captureName(); draft.touched = true;
+    if(draft.signed === 0){ draft.anchor = side; }
+    else { const call = draftCall(); if(call.side !== side){ draft.anchor = side; draft.signed = Math.abs(draft.signed); } }
+    render(); };
+  if(pa) pa.onclick = () => tapTeam("away");
+  if(ph) ph.onclick = () => tapTeam("home");
   const mm = document.getElementById("mMinus"), mp = document.getElementById("mPlus");
-  if(mm) mm.onclick = () => { captureName(); draft.margin = Math.max(1, draft.margin - 1); draft.touched = true; render(); };
-  if(mp) mp.onclick = () => { captureName(); draft.margin = Math.min(max, draft.margin + 1); draft.touched = true; render(); };
+  if(mm) mm.onclick = () => { captureName(); if(!draft.anchor) draft.anchor = "home";
+    draft.signed = Math.max(-max, draft.signed - 1); draft.touched = true; render(); };
+  if(mp) mp.onclick = () => { captureName(); if(!draft.anchor) draft.anchor = "home";
+    draft.signed = Math.min(max, draft.signed + 1); draft.touched = true; render(); };
+  const chb = document.getElementById("changeBtn");
+  if(chb) chb.onclick = () => { captureName(); draft.editing = true; draft.touched = true; msg = ""; render(); };
   const ni0 = document.getElementById("nameIn");
   if(ni0) ni0.oninput = () => { draftName = ni0.value; };
   const cb = document.getElementById("callBtn");
@@ -393,14 +431,21 @@ function wire(){
     const ni = document.getElementById("nameIn");
     if(ni) name = ni.value.trim().replace(/^@+/, "");
     if(!/^[A-Za-z0-9_]{2,20}$/.test(name)){ msg = "Pick an @name first: 2 to 20 letters, numbers or underscores."; render(); return; }
-    cb.disabled = true; cb.textContent = "CALLING...";
+    cb.disabled = true; cb.textContent = "LOCKING...";
     try{
+      const call = draftCall(); if(!call){ msg = "Set a margin first: 0 is both choices open."; render(); return; }
       const res = await parkPost({action:"yardCall", name:name, date:todayKey(), gameId:ev.id, sport:ev.sport,
-        side:draft.side, margin:draft.margin, gameStart:ev.date,
+        side:call.side, margin:call.margin, gameStart:ev.date,
         awayAbbr:ev.away.abbr, homeAbbr:ev.home.abbr, awayName:ev.away.name, homeName:ev.home.name});
       if(res && res.ok){
-        const y = loadYard(); y.name = name; saveYard(y);
-        msg = res.changed ? "Call changed. It rides until lock." : "Your call is in. Closest wins the day.";
+        const y = loadYard(); y.name = name;
+        draft.prevReceipt = draft.receipt || "";
+        draft.receipt = receiptFor(name, call);
+        draft.lockedAt = new Date().toLocaleString("en-US", {timeZone:"America/Los_Angeles", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}) + " PT";
+        draft.editing = false;
+        y.lock = {date:todayKey(), gameId:ev.id, side:call.side, margin:call.margin, receipt:draft.receipt, prevReceipt:draft.prevReceipt, lockedAt:draft.lockedAt};
+        saveYard(y);
+        msg = "🔒 Locked. Receipt " + draft.receipt + ". Closest wins the day.";
         await fetchCalls();
       } else {
         msg = (res && res.why) || "The call did not land. Try again.";
@@ -412,7 +457,7 @@ function wire(){
   if(sb) sb.onclick = async () => {
     const name = myName();
     const mine = myCallToday();
-    const call = mine || (draft.side ? {side:draft.side, margin:draft.margin} : null);
+    const call = mine || draftCall();
     let text = "📏 THE YARDSTICK · " + ev.away.name + " at " + ev.home.name + "\n";
     if(call) text += (name ? "@" + name + " calls " : "My call: ") + (call.side === "home" ? ev.home.name : ev.away.name) + " by " + call.margin + ".\n";
     text += "One game a day. Everybody calls the winner and the margin. Closest wins the day.\nMake your call: https://dogparkgames.github.io/dog-park/yardstick.html";
