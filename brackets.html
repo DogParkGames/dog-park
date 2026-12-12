@@ -178,7 +178,7 @@ td{overflow-wrap:anywhere}
 <footer>
   Free to play, bragging rights only. Sports brackets live in their own sport tabs in season.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
-  BRACKETS build B21 · December 12, 2026
+  BRACKETS build B22 · December 12, 2026
 </footer>
 </div>
 <script>
@@ -239,7 +239,7 @@ let loaded = false;
 let sharedPicks = null;  // picks from a shared link, read-only card
 let sharedName = "";
 let showShared = false;
-let dailyUnlocked = false; // explicit unlock before a locked daily pick can change
+let dailyUnlocked = false; // legacy flag, a locked daily pick is final in B22 and never unlocks
 let draftFaceoffId = "";   // which faceoff draftPick belongs to, never carries to another day
 let fullEdited = false;    // local full-bracket edits not yet confirmed, server copy must not overwrite
 let confirmedFullPicks = null; // saved truth from server or device receipt, display-neutral on load
@@ -336,7 +336,7 @@ function receiptHTML(lock, label, sessionConfirmed){
     ' locked ' + esc(fmtPT(lock.lockedAt)) + ' · Receipt ' + esc(lock.receipt) + '</div>' +
     (lock.prevReceipt ? '<div class="small mut" style="margin-top:4px">Earlier receipt ' + esc(lock.prevReceipt) + ' was replaced when you changed your pick.</div>' : '');
 }
-const LOCK_COPY = "Nobody can change your locked pick. You can change it until match time. Every lock gets a receipt.";
+const LOCK_COPY = "Locking is final for this matchup. Nobody can change your locked pick, here or in the whole bracket. Every lock gets a receipt.";
 /* Pacific calendar day, YYYY-MM-DD. Polls close at Pacific midnight. */
 function pacificToday(){
   return new Intl.DateTimeFormat("en-CA", {timeZone:"America/Los_Angeles", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date());
@@ -567,6 +567,18 @@ function fullCount(picks){ return picks.filter(x => x >= 1).length; }
    pickable today and its winner can advance. Later matchups stay
    open until their own match day closes. */
 function matchupLocked(i, today){ return today > FACEOFFS[i].date; }
+/* B22 (Shane, Dec 12): locking the initial matchup locks that
+   same Round 1 slot in the whole bracket right then, final.
+   No change button, no tap on either card, and no whole-bracket
+   save can move it. Other Round 1 matchups stay open. */
+function dailyLockedSeed(i){
+  if(i < 0 || i >= FACEOFFS.length) return 0;
+  const f = FACEOFFS[i];
+  const mine = myVote(f.id);
+  const dlock = dailyLock(f.id) || (mine && mine.receipt ? mine : null);
+  return mine && dlock ? Number(String(mine.pick).replace(/^s/, "")) || 0 : 0;
+}
+function slotLocked(i, today){ return matchupLocked(i, today) || !!dailyLockedSeed(i); }
 function nextLockLabel(today){
   const f = FACEOFFS.find(x => x.date >= today);
   return f ? "Next lock: " + prettyDate(addDays(f.date, 1)) + ", 12:00 AM Pacific, when " +
@@ -613,6 +625,20 @@ function sessionConfirmFullAll(picks){
    pick. Nobody is asked to pick the same matchup twice. */
 async function confirmDailySlot(idx, seed, name, sessionConfirm){
   const f = FACEOFFS[idx];
+  const alreadyLocked = dailyLockedSeed(idx);
+  if(alreadyLocked && alreadyLocked !== seed)
+    return {ok:false, why:"That matchup is locked in: " + entry(alreadyLocked).name + ". It cannot be changed."};
+  if(alreadyLocked === seed){
+    const mine = myVote(f.id);
+    const dlock = dailyLock(f.id) || mine || {};
+    draftPick = seed; draftFaceoffId = f.id; dailyUnlocked = false;
+    if(sessionConfirm !== false){
+      sessionChosenDailyPick = seed;
+      sessionConfirmedDaily = {faceoffId:f.id, seed:seed};
+    }
+    storeDraftPick(f.id, seed);
+    return {ok:true, receipt:dlock.receipt || "", lockedAt:dlock.lockedAt || "", prevReceipt:dlock.prevReceipt || "", alreadyLocked:true};
+  }
   const guest = isGuestName(name);
   try{
     const res = await parkPost({action:"bracketVote", bracketId:BRACKET.id, faceoffId:f.id,
@@ -644,6 +670,9 @@ async function confirmDailySlot(idx, seed, name, sessionConfirm){
    copy is the confirmed picks with this slot set, other drafts stay
    gold CHOSEN until SAVE MY PICKS. */
 async function confirmWholeSlot(idx, seed, name, sessionConfirm){
+  const lockedSeed = dailyLockedSeed(idx);
+  if(lockedSeed && lockedSeed !== seed)
+    return {ok:false, why:"That matchup is locked in: " + entry(lockedSeed).name + ". It cannot be changed."};
   const guest = !name || isGuestName(name);
   const who = guest ? guestId() : name;
   const row = guest ? null : bracketPicksRows.find(x => String(x.name).toLowerCase() === who.toLowerCase());
@@ -685,7 +714,7 @@ async function confirmWholeSlot(idx, seed, name, sessionConfirm){
        clear until tapped and confirmed (B20). */
     if(sessionConfirm !== false && confirmed[idx] === seed) sessionConfirmFullSlot(idx, seed);
     fullPicks[idx] = confirmed[idx];
-    for(let i = 0; i < 15; i++) if(matchupLocked(i, pacificToday())) fullPicks[i] = confirmed[i];
+    for(let i = 0; i < 15; i++) if(slotLocked(i, pacificToday())) fullPicks[i] = confirmed[i];
     storeFullPicks();
     bracketPicksRows = bracketPicksRows.filter(r => String(r.name).toLowerCase() !== who.toLowerCase())
       .concat([{bracketId:BRACKET.id, name:who, picks:encodePicks(confirmed), lockedAt:savedAt, receipt:receipt, prevReceipt:res.prevReceipt || ""}]);
@@ -718,13 +747,14 @@ async function syncConfirmedOnBoot(){
   const row = bracketPicksRows.find(x => String(x.name).toLowerCase() === effectiveName().toLowerCase());
   const wholeTime = wholeSeed ? (Date.parse((row && row.lockedAt) || (lk && lk.lockedAt) || "") || 0) : 0;
   const name = effectiveName();
-  if(dailySeed && wholeSeed !== dailySeed && dailyTime >= wholeTime){
-    if(fullPicks[idx] && fullPicks[idx] !== dailySeed) return;
+  if(dailySeed && wholeSeed !== dailySeed){
+    /* B22: a locked initial matchup is final, it wins over any
+       whole-bracket copy or draft for that slot. */
     const res = await confirmWholeSlot(idx, dailySeed, name || (mine && mine.name) || guestId(), false);
     if(!res.ok) fullMsg = "Your locked daily pick is chosen in the whole bracket too. Tap SAVE MY PICKS to confirm it there.";
     return;
   }
-  if(wholeSeed && dailySeed !== wholeSeed && wholeTime > dailyTime){
+  if(!dailySeed && wholeSeed && wholeTime > dailyTime){
     const savedDraft = savedDraftPick(f.id);
     if(savedDraft && savedDraft !== wholeSeed) return;
     if(fullPicks[idx] && fullPicks[idx] !== wholeSeed) return;
@@ -776,9 +806,26 @@ function shareText(picks, name, receipt){
    the finished card it is. */
 function fullMatchHTML(i, picks, today, mode, confirmedPicks, savedPicks, chosenPicks){
   const f = FACEOFFS[i];
-  const sides = fullSidesPartial(i, picks);
+  /* No suggestions before a pick is chosen (Shane, Dec 12, B22):
+     a downstream slot stays TBD with no name, seed or image
+     until its feeder pick is chosen this session or saved.
+     A stored draft alone never projects a name downstream.
+     Shared cards are finished cards and show their names. */
+  const sides = (() => {
+    if(f.seeds || mode === "shared") return fullSidesPartial(i, picks);
+    const base = ROUND_OFFSET[f.round - 1] + f.match * 2;
+    return [base, base + 1].map(feeder => {
+      const seed = picks[feeder] || 0;
+      if(!seed) return 0;
+      const qualified = (chosenPicks && chosenPicks[feeder] === seed) ||
+        (confirmedPicks && confirmedPicks[feeder] === seed) ||
+        (savedPicks && savedPicks[feeder] === seed);
+      return qualified ? seed : 0;
+    });
+  })();
   const winner = faceoffWinner(f, today);
-  const locked = mode !== "shared" && matchupLocked(i, today);
+  const dailySeed = mode === "edit" ? dailyLockedSeed(i) : 0;
+  const locked = mode !== "shared" && (matchupLocked(i, today) || !!dailySeed);
   const mid = ROUND_NAMES[f.round] + " · " + ROUND_POINTS[f.round] + " PTS" +
     (locked ? " · 🔒 LOCKED" : " · " + prettyDate(f.date).replace(/^[A-Za-z]+, /, ""));
   const tbd = right => '<div class="sidebtn' + (right ? ' right' : '') + '" style="opacity:.55;cursor:default"><span class="sname mut">To be decided</span></div>';
@@ -792,7 +839,7 @@ function fullMatchHTML(i, picks, today, mode, confirmedPicks, savedPicks, chosen
        Locked with no pick: NO PICK. A projected downstream
        name stays clear until tapped and confirmed. */
     const confirmedSeed = confirmedPicks ? confirmedPicks[i] : 0;
-    const confirmed = chosen && !!confirmedSeed && confirmedSeed === seed && sides.indexOf(seed) >= 0;
+    const confirmed = !dailySeed && chosen && !!confirmedSeed && confirmedSeed === seed && sides.indexOf(seed) >= 0;
     const sessionChosen = chosenPicks ? chosenPicks[i] === seed : chosen;
     const draft = sessionChosen && chosen && !confirmed && !locked;
     const saved = chosen && !!(savedPicks && savedPicks[i] === seed);
@@ -801,7 +848,7 @@ function fullMatchHTML(i, picks, today, mode, confirmedPicks, savedPicks, chosen
     let tag = '';
     if(confirmed) tag = '<span class="pickmark">✓ SELECTED</span>';
     else if(draft) tag = '<span class="pickmark draftmark">CHOSEN</span>';
-    else if(mode === "edit" && locked && saved) tag = '<span class="pickmark" style="color:var(--mut)">LOCKED</span>';
+    else if(mode === "edit" && locked && (saved || dailySeed === seed)) tag = '<span class="pickmark" style="color:var(--mut)">LOCKED</span>';
     else if(mode === "edit" && locked && !picks[i]) tag = '<span class="pickmark" style="color:var(--mut)">NO PICK</span>';
     else if(mode === "edit" && !locked) tag = '<span class="pickmark" style="color:var(--mut)">TAP TO PICK</span>';
     const inner = thumbHTML(seed) + '<span class="sname"><span class="sseed">#' + seed + '</span> ' + esc(entry(seed).name) + '</span>' + tag;
@@ -818,7 +865,11 @@ function bracketCardHTML(picks, today, mode, confirmedPicks, savedPicks, chosenP
     h += '<div class="roundhead">' + ROUND_NAMES[r] + ' · ' + ROUND_POINTS[r] + ' PTS A CORRECT PICK</div>';
     round.forEach(f => { h += fullMatchHTML(ROUND_OFFSET[r] + f.match, picks, today, mode, confirmedPicks, savedPicks, chosenPicks); });
   });
-  if(picks[14]){
+  const champQualified = mode === "shared" || !!(picks[14] &&
+    ((chosenPicks && chosenPicks[14] === picks[14]) ||
+     (confirmedPicks && confirmedPicks[14] === picks[14]) ||
+     (savedPicks && savedPicks[14] === picks[14])));
+  if(picks[14] && champQualified){
     const champConfirmed = !!(confirmedPicks && confirmedPicks[14] === picks[14]);
     const champChosen = chosenPicks ? chosenPicks[14] === picks[14] : !champConfirmed;
     const champLabel = champConfirmed ? 'CHAMPION SELECTED'
@@ -840,7 +891,7 @@ function fullCardHTML(today){
        Edits in progress keep their draft, but locked matchups always
        show the saved pick, never an unsaved choice. */
     let merged = !fullEdited ? server.slice() : fullPicks.slice();
-    if(fullEdited) for(let i = 0; i < 15; i++) if(matchupLocked(i, today)) merged[i] = server[i];
+    if(fullEdited) for(let i = 0; i < 15; i++) if(slotLocked(i, today)) merged[i] = server[i];
     if(encodePicks(merged) !== encodePicks(fullPicks)){ fullPicks = cascadePicks(merged); storeFullPicks(); }
   }
   const picks = fullPicks;
@@ -862,6 +913,9 @@ function fullCardHTML(today){
   if(!fullSavePending){
     let cleared = false;
     for(let i = 0; i < 15; i++){
+      const dSeed = dailyLockedSeed(i);
+      if(dSeed && picks[i] !== dSeed){ picks[i] = dSeed; cleared = true; }
+      if(dSeed) confirmedFullPicks[i] = dSeed;
       if(matchupLocked(i, today) && picks[i] !== (confirmedFullPicks || emptyPicks())[i]){
         picks[i] = (confirmedFullPicks || emptyPicks())[i]; cleared = true;
       }
@@ -873,13 +927,13 @@ function fullCardHTML(today){
   const savedCount = picks.filter((seed, i) => seed && (confirmedFullPicks || emptyPicks())[i] === seed).length;
   const sessionConfirmedCount = picks.filter((seed, i) => seed && sessionConfirmedFullPicks[i] === seed).length;
   const sessionChosenCount = picks.filter((seed, i) => seed && sessionChosenFullPicks[i] === seed && sessionConfirmedFullPicks[i] !== seed).length;
-  const lockedCount = FACEOFFS.filter((f, i) => matchupLocked(i, today)).length;
+  const lockedCount = FACEOFFS.filter((f, i) => slotLocked(i, today)).length;
   const flock = fullLock() || (() => { const nm = effectiveName().toLowerCase();
     const r = nm ? bracketPicksRows.find(x => String(x.name).toLowerCase() === nm) : null;
     return r && r.receipt ? {picks:r.picks, lockedAt:r.lockedAt, receipt:r.receipt, prevReceipt:r.prevReceipt} : null; })();
   let h = '<div class="card"><div class="rankline">🗂️ PICK THE WHOLE BRACKET</div>';
-  h += '<div class="meta">Call every matchup through the champion. <b style="color:var(--gold)">Each matchup stays open through its match day and locks at 12:00 AM Pacific when that day closes</b>, later matchups stay open to change until their own match day closes. ' +
-    esc(nextLockLabel(today)) + ' Board points come from these whole-bracket picks only. Today matchup here is the same pick as the faceoff above, one pick for both: SAVE MY PICKS also locks the daily pick. Tap a name to choose it, then SAVE MY PICKS to confirm it.</div>' +
+  h += '<div class="meta">Call every matchup through the champion. <b style="color:var(--gold)">Today\'s matchup locks here the moment you lock it above, final.</b> Every other matchup stays open through its match day and locks at 12:00 AM Pacific when that day closes. ' +
+    esc(nextLockLabel(today)) + ' Board points come from these whole-bracket picks only. Today matchup here is the same pick as the faceoff above, one pick for both: SAVE MY PICKS also locks the daily pick, and that lock is final for this matchup. Tap a name to choose it, then SAVE MY PICKS to confirm it.</div>' +
     '<div class="progressline">' + savedCount + ' of 15 saved' + (sessionChosenCount ? ' · ' + sessionChosenCount + ' chosen' : '') + (fullSavePending ? ' · saving...' : '') + ' · ' + lockedCount + ' matchup' + (lockedCount === 1 ? '' : 's') + ' locked · ' +
     fullPoints(picks, today) + ' bracket points so far</div>' +
     bracketCardHTML(picks, today, "edit", sessionConfirmedFullPicks, confirmedFullPicks, sessionChosenFullPicks) +
@@ -890,7 +944,7 @@ function fullCardHTML(today){
     '<br><button class="btn" id="fullSaveBtn">SAVE MY PICKS</button>' +
     '<button class="sharebtn" id="shareCardBtn" ' + (fullComplete(picks) ? "" : "disabled") + '>SHARE MY BRACKET</button>' +
     '<button class="sharebtn" id="shareBracketBtn">SHARE THIS BRACKET</button>' +
-    (fullComplete(picks) ? '' : '<div class="small mut" style="margin-top:8px">Pick all 15 to share your card. You can keep changing open matchups after saving.</div>') +
+    (fullComplete(picks) ? '' : '<div class="small mut" style="margin-top:8px">Pick all 15 to share your card. Open matchups can change after saving, a locked matchup cannot.</div>') +
     (fullMsg ? '<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">' + esc(fullMsg) + '</div>' : '') +
     (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') +
     '</div></div>';
@@ -971,29 +1025,29 @@ function render(){
          one plain saved line under this first matchup card
          carries the saved status and receipt. */
       const confirmedDailyPick = mine && dlock ? Number(String(mine.pick).replace(/^s/, "")) : null;
-      /* A different shared choice is a change already in progress,
-         so LOCK MY PICK shows without asking for the pick again. */
-      if(confirmedDailyPick && draftPick && draftPick !== confirmedDailyPick){ dailyUnlocked = true; dailySealed = false; }
+      /* B22: a locked initial matchup is final. A different
+         draft or whole-bracket copy never unlocks it. */
+      if(confirmedDailyPick){ draftPick = confirmedDailyPick; dailyUnlocked = false; dailySealed = true; }
       const sessionDailyConfirmed = seed => !!(sessionConfirmedDaily && sessionConfirmedDaily.faceoffId === f.id &&
         sessionConfirmedDaily.seed === seed && draftPick === seed);
       const sessionDailyChosen = seed => sessionChosenDailyPick === seed && draftPick === seed && !sessionDailyConfirmed(seed);
       h += '<div class="vs">' +
         sides.map(seed => '<button type="button" class="entrant' + (sessionDailyConfirmed(seed) ? " on" : (sessionDailyChosen(seed) ? " draft" : "")) + '" data-pick="' + seed + '" aria-pressed="' + (sessionDailyConfirmed(seed) || sessionDailyChosen(seed)) + '"' + (dailySealed ? " disabled" : "") + '>' +
           bigImgHTML(seed) + '<span class="pickchip">' + (sessionDailyConfirmed(seed) ? "✓ SELECTED" : (sessionDailyChosen(seed) ? "CHOSEN" : (dailySealed && confirmedDailyPick === seed ? "LOCKED" : "TAP TO PICK"))) + '</span>' +
-          '<span class="eblurb">' + esc(entry(seed).blurb) + '</span></button>').join('<div class="vsmid">VS</div>') + '</div>';
+          '</button>').join('<div class="vsmid">VS</div>') + '</div>';
       const name = effectiveName();
       h += '<div class="centerbox" style="margin-top:12px">' +
         (name ? '<div class="small mut">Picking as <b style="color:var(--ink)">@' + esc(name) + '</b></div>'
               : '<input type="text" id="nameIn" maxlength="20" placeholder="@name, optional" value="' + esc(draftName || draftFullName) + '">' +
                 '<div class="small mut" style="margin-top:6px">Anyone can play. Pick an @name to keep your stats and points on the board. Leave it blank and play as a guest, your vote still counts.</div>') +
         (dailySealed
-          ? '<br><button class="btn" id="changePickBtn">CHANGE MY PICK</button>'
+          ? '<br><button class="btn" disabled>LOCKED</button>'
           : '<br><button class="btn" id="pickBtn" ' + (draftPick ? "" : "disabled") + '>LOCK MY PICK</button>') +
         '<button class="sharebtn" id="shareFaceoffBtn">SHARE THIS FACEOFF</button>' +
         (mine && dailySealed ? '<div class="small" style="margin-top:8px;color:' + (sessionDailyConfirmed(confirmedDailyPick) ? 'var(--green)' : 'var(--mut)') + ';font-weight:900">Saved. Your pick is locked in: ' + esc(entry(Number(String(mine.pick).replace(/^s/, ""))).name) + '.</div>' + receiptHTML(dlock, "Pick", sessionDailyConfirmed(confirmedDailyPick)) : '') +
         (msg ? '<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">' + esc(msg) + '</div>' : '') +
-        '<div class="small mut" style="margin-top:8px">' + LOCK_COPY + ' Changeable until match time, ' + esc(closeLabel(today)) + '. Poll closes then. Pick percentages stay hidden until the whole round settles, so nobody rides the bandwagon, and winners move on only once those percentages are final. ' +
-        'Daily vote: your vote helps decide who advances. Board points come from whole-bracket picks only. One pick for both cards: locking here also confirms this matchup in your whole bracket below.</div>' +
+        '<div class="small mut" style="margin-top:8px">' + LOCK_COPY + ' This matchup closes ' + esc(closeLabel(today)) + '. Poll closes then. Pick percentages stay hidden until the whole round settles, so nobody rides the bandwagon, and winners move on only once those percentages are final. ' +
+        'Daily vote: your vote helps decide who advances. Board points come from whole-bracket picks only. One pick for both cards: locking here also locks this matchup in your whole bracket below, final.</div>' +
         (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') + '</div>';
     } else {
       h += '<div class="meta">Waiting on the last round to settle.</div>';
@@ -1103,6 +1157,9 @@ function wire(){
     let name = effectiveName();
     const ni = document.getElementById("fullNameIn");
     if(ni) name = ni.value.trim().replace(/^@+/, "");
+    /* B22: a save can never overwrite a locked initial matchup. */
+    for(let i = 0; i < 15; i++){ const dSeed = dailyLockedSeed(i); if(dSeed) fullPicks[i] = dSeed; }
+    cascadePicks(fullPicks);
     storeFullPicks();
     fullSavePending = true;
     if(!name){
@@ -1114,7 +1171,7 @@ function wire(){
       sessionConfirmFullAll(fullPicks);
       fullSavePending = false;
       fullEdited = false;
-      if(!quiet) fullMsg = "Picks saved on this device as a guest. Receipt " + receipt + ". Open matchups stay changeable until their match time.";
+      if(!quiet) fullMsg = "Picks saved on this device as a guest. Receipt " + receipt + ". Open matchups stay changeable, a locked matchup is final.";
       await confirmDailyAfterSave(guestId());
       render(); return {ok:true, guest:true};
     }
@@ -1163,7 +1220,7 @@ function wire(){
   };
   document.querySelectorAll("[data-full]").forEach(b => b.onclick = () => {
     const i = Number(b.dataset.full);
-    if(matchupLocked(i, today)) return;
+    if(slotLocked(i, today)) return;
     const ni = document.getElementById("fullNameIn");
     if(ni){ draftFullName = ni.value; draftName = ni.value; }
     fullPicks[i] = Number(b.dataset.seed);
@@ -1180,8 +1237,7 @@ function wire(){
       storeDraftPick(f.id, draftPick);
       const mine = myVote(f.id);
       const dlock = dailyLock(f.id) || (mine && mine.receipt ? mine : null);
-      const confirmedSeed = mine && dlock ? Number(String(mine.pick).replace(/^s/, "")) : 0;
-      dailyUnlocked = !!(confirmedSeed && confirmedSeed !== draftPick);
+      dailyUnlocked = false;
       msg = "";
     }
     fullMsg = "";
@@ -1197,12 +1253,13 @@ function wire(){
   const f = FACEOFFS[dayIndex];
   const captureName = () => { const ni = document.getElementById("nameIn"); if(ni){ draftName = ni.value; draftFullName = ni.value; } };
   document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
+    if(dailyLockedSeed(dayIndex)) return;
     captureName(); draftPick = Number(b.dataset.pick); draftFaceoffId = f.id;
     sessionChosenDailyPick = draftPick; sessionConfirmedDaily = null;
     storeDraftPick(f.id, draftPick);
     /* Same matchup in the whole bracket below: gold CHOSEN there
        too, confirmed green there when this pick locks. */
-    if(!matchupLocked(dayIndex, today)){
+    if(!slotLocked(dayIndex, today)){
       fullPicks[dayIndex] = draftPick;
       cascadePicks(fullPicks);
       storeFullPicks();
@@ -1213,15 +1270,6 @@ function wire(){
   });
   const ni0 = document.getElementById("nameIn");
   if(ni0) ni0.oninput = () => { draftName = ni0.value; draftFullName = ni0.value; };
-  const cpb = document.getElementById("changePickBtn");
-  if(cpb) cpb.onclick = () => {
-    const cur = myVote(f.id);
-    if(cur && !draftPick) draftPick = Number(String(cur.pick).replace(/^s/, ""));
-    /* Change drops any green back to gold CHOSEN until re-lock. */
-    sessionChosenDailyPick = draftPick; sessionConfirmedDaily = null;
-    if(draftPick && !matchupLocked(dayIndex, today)) sessionChooseFullSlot(dayIndex, draftPick);
-    dailyUnlocked = true; msg = "Unlocked. Tap the other image to change, then lock again for a new receipt. The whole bracket matchup below changes with it."; render();
-  };
   const pb = document.getElementById("pickBtn");
   if(pb) pb.onclick = async () => {
     let name = effectiveName();
@@ -1248,10 +1296,10 @@ function wire(){
       const wres = await confirmWholeSlot(dayIndex, seed, name);
       if(wres.ok){
         msg = "Pick locked for both: " + entry(seed).name + " today and in your whole bracket. Receipt " + dres.receipt +
-          ". Changeable until match time, " + closeLabel(today) + ".";
+          ". Final for this matchup.";
         fullMsg = "Whole bracket matchup confirmed: " + entry(seed).name + ". Receipt " + wres.receipt + ".";
       } else {
-        msg = "Pick locked. Receipt " + dres.receipt + ". Changeable until match time, " + closeLabel(today) + ".";
+        msg = "Pick locked. Receipt " + dres.receipt + ". Final for this matchup.";
         fullMsg = "Your daily pick is chosen in the whole bracket too. Tap SAVE MY PICKS to confirm it there.";
         fullEdited = true;
       }
