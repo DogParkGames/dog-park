@@ -51,6 +51,15 @@ header.top img{width:84px;height:84px;object-fit:contain}
 .pickbtns{display:flex;gap:8px;justify-content:center;margin-top:14px}
 .pickbtns button{flex:1;max-width:260px;padding:14px 10px;border-radius:10px;border:2px solid var(--line);background:#171b22;color:var(--ink);font-family:Oswald,sans-serif;font-size:16px;letter-spacing:.5px;cursor:pointer;overflow-wrap:break-word}
 .pickbtns button.on{border-color:var(--green);background:rgba(47,191,113,.16)}
+button.entrant{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;width:100%}
+button.entrant:disabled{cursor:default}
+button.entrant .imgwrap{transition:border-color .15s,box-shadow .15s}
+button.entrant.on .imgwrap{border-color:var(--green);box-shadow:0 0 0 3px rgba(47,191,113,.45)}
+button.entrant:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:14px}
+.pickchip{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;border:2px solid var(--line);color:var(--mut);font-family:Oswald,sans-serif;font-size:13px;letter-spacing:1px}
+button.entrant.on .pickchip{border-color:var(--green);background:var(--green);color:#08130c}
+.sidebtn .pickmark{margin-left:auto;color:var(--green);font-weight:900;flex:0 0 auto}
+.sidebtn.right .pickmark{margin-left:0;margin-right:auto}
 .btn{display:inline-block;padding:12px 20px;border-radius:10px;border:2px solid var(--green);background:var(--green);color:#08130c;font-family:Oswald,sans-serif;font-size:16px;letter-spacing:1px;cursor:pointer;margin:6px 4px 0}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn:disabled{opacity:.45;cursor:default}
@@ -156,7 +165,7 @@ td{overflow-wrap:anywhere}
 <footer>
   Free to play, bragging rights only. Sports brackets live in their own sport tabs in season.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
-  BRACKETS build B11 · December 11, 2026
+  BRACKETS build B12 · December 12, 2026
 </footer>
 </div>
 <script>
@@ -219,6 +228,10 @@ let sharedName = "";
 let showShared = false;
 let dailyUnlocked = false; // explicit unlock before a locked daily pick can change
 let fullUnlocked = false;  // explicit unlock before a locked full bracket can change
+let draftFaceoffId = "";   // which faceoff draftPick belongs to, never carries to another day
+let fullEdited = false;    // local full-bracket edits not yet locked, server copy must not overwrite
+let busy = false;          // a lock save is in flight, background refresh must not re-render under it
+let dataSig = "";          // signature of last Brain data, refresh re-renders only on change
 let sharedReceipt = "";
 
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -247,6 +260,19 @@ function guestId(){
   return id;
 }
 function voteName(){ return myName() || guestId(); }
+/* One identity across the daily and whole-bracket cards: a typed
+   @name on either card is the same player on both. */
+function typedName(){ return String(draftName || draftFullName || "").trim().replace(/^@+/,""); }
+function effectiveName(){ return myName() || typedName(); }
+function storeDraftPick(faceoffId, seed){
+  const sv = loadSave();
+  sv.draftDaily = seed ? {faceoffId:faceoffId, pick:seed} : null;
+  try{ localStorage.setItem(BRACKET_KEY, JSON.stringify(sv)); }catch(e){}
+}
+function savedDraftPick(faceoffId){
+  const d = loadSave().draftDaily;
+  return d && d.faceoffId === faceoffId ? Number(d.pick) || null : null;
+}
 /* Pick locks with receipts: a locked pick cannot be bumped. Changing
    one takes an explicit unlock and a re-lock, and every lock issues a
    receipt code. The old receipt stays as superseded history. */
@@ -364,9 +390,16 @@ function faceoffSides(f, today){
 }
 function entry(seed){ return BRACKET.entries[seed - 1]; }
 function myVote(faceoffId){
-  const name = voteName().toLowerCase();
-  if(!name) return null;
-  return votes.find(v => v.faceoffId === faceoffId && String(v.name).toLowerCase() === name) || null;
+  const names = [effectiveName(), voteName()].filter(Boolean).map(n => n.toLowerCase());
+  const hit = votes.find(v => v.faceoffId === faceoffId && names.indexOf(String(v.name).toLowerCase()) >= 0);
+  if(hit) return hit;
+  /* Server copy missing or stale: the lock receipt on this device is
+     still proof of the pick, so tracking never loses it. */
+  const lk = dailyLock(faceoffId);
+  if(lk && lk.pick && (!lk.name || names.indexOf(String(lk.name).toLowerCase()) >= 0 || isGuestName(lk.name)))
+    return {faceoffId:faceoffId, name:lk.name || effectiveName() || voteName(), pick:lk.pick,
+      lockedAt:lk.lockedAt, receipt:lk.receipt, prevReceipt:lk.prevReceipt, localOnly:true};
+  return null;
 }
 function parsePicks(str){
   const parts = String(str || "").split(",").map(x => parseInt(x, 10));
@@ -404,6 +437,7 @@ async function fetchVotes(){
     if(res && res.ok){
       votes = (res.votes || []).filter(v => v.bracketId === BRACKET.id);
       bracketPicksRows = (res.bracketPicks || []).filter(r => r.bracketId === BRACKET.id);
+      dataSig = JSON.stringify([votes, bracketPicksRows]);
     }
   }catch(e){}
 }
@@ -445,31 +479,6 @@ function champImgHTML(seed){
   return '<div class="champwrap"><img class="champimg" src="' + esc(e.img) + '" alt="' + esc(e.name) +
     '" loading="lazy" onerror="this.parentNode.style.display=\'none\'">' + imgCapHTML(seed) + '</div>';
 }
-function sideHTML(seed, cls){
-  if(seed === null) return '<div class="side ' + cls + ' mut">To be decided</div>';
-  return '<div class="side ' + cls + '">' + thumbHTML(seed) + '<span class="sname"><span class="sseed">#' + seed + '</span> ' + esc(entry(seed).name) + '</span></div>';
-}
-function matchHTML(f, today){
-  const sides = faceoffSides(f, today);
-  const winner = faceoffWinner(f, today);
-  const isToday = f.date === today;
-  let mid = prettyDate(f.date).replace(/,.*$/, "");
-  if(isToday) mid = "TODAY";
-  else if(winner !== null){
-    const t = tally(f.id);
-    const va = t["s" + sides[0]] || 0, vb = t["s" + sides[1]] || 0, tot = va + vb;
-    if(tot > 0){
-      const pa = Math.round(100 * va / tot);
-      mid = pa + "% to " + (100 - pa) + "%";
-    } else mid = "NO VOTES";
-  } else if(f.date < today) mid = "RESULTS " + prettyDate(addDays(ROUNDS[f.round][ROUNDS[f.round].length - 1].date, 1)).replace(/,.*$/, "").toUpperCase();
-  const cls = s => winner === null ? "" : (s === winner ? "win" : "out");
-  return '<div class="match' + (isToday ? " today" : "") + '">' +
-    sideHTML(sides ? sides[0] : null, cls(sides ? sides[0] : null)) +
-    '<div class="mid">' + esc(mid) + '</div>' +
-    sideHTML(sides ? sides[1] : null, "right " + cls(sides ? sides[1] : null)) + '</div>';
-}
-
 /* ===== Pick the whole bracket =====
    fullPicks: 15 seed numbers in faceoff order, 0 = not picked yet.
    Later rounds fill from the player's own earlier picks. Changeable
@@ -509,7 +518,7 @@ function fullComplete(picks){ return picks.every(x => x >= 1 && x <= 16); }
 function fullCount(picks){ return picks.filter(x => x >= 1).length; }
 function bracketLocked(today){ return today >= BRACKET.startDate; }
 function myServerPicks(){
-  const name = myName().toLowerCase();
+  const name = effectiveName().toLowerCase();
   if(!name) return null;
   const r = bracketPicksRows.find(x => String(x.name).toLowerCase() === name);
   return r ? parsePicks(r.picks) : null;
@@ -566,8 +575,9 @@ function fullMatchHTML(i, picks, today, mode){
     const on = picks[i] === seed;
     let cls = "sidebtn" + (right ? " right" : "") + (on ? " on" : "");
     if(winner !== null && on) cls += seed === winner ? " win" : " out";
-    const inner = thumbHTML(seed) + '<span class="sname"><span class="sseed">#' + seed + '</span> ' + esc(entry(seed).name) + '</span>';
-    if(mode === "edit") return '<button class="' + cls + '" data-full="' + i + '" data-seed="' + seed + '">' + inner + '</button>';
+    const inner = thumbHTML(seed) + '<span class="sname"><span class="sseed">#' + seed + '</span> ' + esc(entry(seed).name) + '</span>' +
+      (on ? '<span class="pickmark">✓ PICKED</span>' : '');
+    if(mode === "edit") return '<button class="' + cls + '" data-full="' + i + '" data-seed="' + seed + '" aria-pressed="' + on + '">' + inner + '</button>';
     return '<div class="' + cls + '">' + inner + '</div>';
   };
   return '<div class="fullmatch">' + btn(sides[0], false) +
@@ -588,22 +598,30 @@ function bracketCardHTML(picks, today, mode){
 function fullCardHTML(today){
   const locked = bracketLocked(today);
   const server = myServerPicks();
+  /* Fresh device or cleared storage: adopt the locked server bracket
+     so tracking and progress match what is actually saved. Local
+     unlocked edits are never overwritten. */
+  if(server && !fullEdited && encodePicks(server) !== encodePicks(fullPicks) &&
+     (fullCount(fullPicks) === 0 || fullLock() || locked)){
+    fullPicks = cascadePicks(server.slice());
+    storeFullPicks();
+  }
   const picks = locked && server ? server : fullPicks;
-  const name = myName();
+  const name = effectiveName();
   let h = '<div class="card"><div class="rankline">🗂️ PICK THE WHOLE BRACKET</div>';
-  const flock = fullLock() || (() => { const nm = myName().toLowerCase();
+  const flock = fullLock() || (() => { const nm = effectiveName().toLowerCase();
     const r = nm ? bracketPicksRows.find(x => String(x.name).toLowerCase() === nm) : null;
     return r && r.receipt ? {picks:r.picks, lockedAt:r.lockedAt, receipt:r.receipt, prevReceipt:r.prevReceipt} : null; })();
   const fullSealed = !locked && flock && flock.picks === encodePicks(picks) && !fullUnlocked;
   if(!locked){
     h += '<div class="meta">Call every matchup through the champion, then lock it. Changeable until first match time, <b style="color:var(--gold)">' +
       esc(closeLabel(addDays(BRACKET.startDate, -1))) + '</b>. ' + LOCK_COPY + '</div>' +
-      '<div class="progressline">' + fullCount(picks) + ' of 15 picked</div>' +
+      '<div class="progressline">' + fullCount(picks) + ' of 15 picked' + (fullComplete(picks) ? ' · complete, ready to lock' : ' · tap a winner in every matchup') + '</div>' +
       bracketCardHTML(picks, today, fullSealed ? "card" : "edit") +
       (fullSealed ? receiptHTML(flock, "Bracket") : '') +
       '<div class="centerbox" style="margin-top:12px">' +
       (name ? '<div class="small mut">Saving as <b style="color:var(--ink)">@' + esc(name) + '</b>. Your stats and points ride the board.</div>'
-            : '<input type="text" id="fullNameIn" maxlength="20" placeholder="@name, optional" value="' + esc(draftFullName) + '">' +
+            : '<input type="text" id="fullNameIn" maxlength="20" placeholder="@name, optional" value="' + esc(draftFullName || draftName) + '">' +
               '<div class="small mut" style="margin-top:6px">Anyone can play. Pick an @name to keep your stats and points on the board. No @name, your bracket lives on this device and still shares.</div>') +
       (fullSealed
         ? '<br><button class="btn" id="changeFullBtn">CHANGE MY BRACKET</button>'
@@ -672,9 +690,6 @@ function render(){
     h += '<div class="card hero centerbox"><div class="rankline">🏆 ' + esc(BRACKET.theme.toUpperCase()) + '</div>' +
       '<div class="meta">The bracket opens <b style="color:var(--gold)">' + esc(prettyDate(BRACKET.startDate)) + '</b>. First faceoff: #' +
       first.seeds[0] + ' ' + esc(entry(first.seeds[0]).name) + ' vs #' + first.seeds[1] + ' ' + esc(entry(first.seeds[1]).name) + '.</div>' +
-      '<div class="vs">' +
-      first.seeds.map(seed => '<div class="entrant">' + bigImgHTML(seed) + '<div class="eblurb">' + esc(entry(seed).blurb) + '</div></div>').join('<div class="vsmid">VS</div>') + '</div>' +
-      '<div class="small mut" style="margin-top:8px">One faceoff a day. Pick who wins that day. Results post round by round and winners advance together. Want the whole thing? Pick the whole bracket below before it opens.</div>' +
       '<div class="centerbox" style="margin-top:10px"><button class="sharebtn" id="shareFaceoffBtn">SHARE THIS FACEOFF</button>' +
       '<button class="sharebtn" id="shareBracketBtn2">SHARE THIS BRACKET</button>' +
       (shareMsg ? '<div class="small" style="margin-top:8px;color:var(--green);font-weight:800">' + esc(shareMsg) + '</div>' : '') + '</div></div>';
@@ -687,20 +702,24 @@ function render(){
     const f = FACEOFFS[dayIndex];
     const sides = faceoffSides(f, today);
     const mine = myVote(f.id);
-    if(mine && draftPick === null) draftPick = Number(String(mine.pick).replace(/^s/, ""));
+    if(draftFaceoffId !== f.id){ draftFaceoffId = f.id; draftPick = null; dailyUnlocked = false; }
+    if(draftPick === null) draftPick = mine ? Number(String(mine.pick).replace(/^s/, "")) : savedDraftPick(f.id);
+    if(sides && draftPick !== null && sides.indexOf(draftPick) < 0){ draftPick = null; storeDraftPick(f.id, null); }
     h += '<div class="card hero"><div class="rankline">⚔️ TODAY\'S FACEOFF · ' + ROUND_NAMES[f.round] + '</div>' +
       '<div class="meta">' + esc(BRACKET.theme) + ' · ' + esc(prettyDate(today)) + '</div>';
     if(sides){
-      h += '<div class="vs">' +
-        sides.map(seed => '<div class="entrant">' + bigImgHTML(seed) + '<div class="eblurb">' + esc(entry(seed).blurb) + '</div></div>').join('<div class="vsmid">VS</div>') + '</div>';
       const dlock = dailyLock(f.id) || (mine && mine.receipt ? {pick:mine.pick, lockedAt:mine.lockedAt, receipt:mine.receipt, prevReceipt:mine.prevReceipt} : null);
       const dailySealed = !!(mine && dlock && !dailyUnlocked);
-      h += '<div class="pickbtns">' + sides.map(seed =>
-        '<button data-pick="' + seed + '" ' + (dailySealed ? "disabled " : "") + 'class="' + (draftPick === seed ? "on" : "") + '">' + esc(entry(seed).name.toUpperCase()) + ' WINS</button>').join("") + '</div>';
-      const name = myName();
+      /* The matchup itself is the pick control: tap an image to pick.
+         No second set of buttons repeating the same two names. */
+      h += '<div class="vs">' +
+        sides.map(seed => '<button type="button" class="entrant' + (draftPick === seed ? " on" : "") + '" data-pick="' + seed + '" aria-pressed="' + (draftPick === seed) + '"' + (dailySealed ? " disabled" : "") + '>' +
+          bigImgHTML(seed) + '<span class="pickchip">' + (draftPick === seed ? "✓ YOUR PICK" : "TAP TO PICK") + '</span>' +
+          '<span class="eblurb">' + esc(entry(seed).blurb) + '</span></button>').join('<div class="vsmid">VS</div>') + '</div>';
+      const name = effectiveName();
       h += '<div class="centerbox" style="margin-top:12px">' +
         (name ? '<div class="small mut">Picking as <b style="color:var(--ink)">@' + esc(name) + '</b></div>'
-              : '<input type="text" id="nameIn" maxlength="20" placeholder="@name, optional" value="' + esc(draftName) + '">' +
+              : '<input type="text" id="nameIn" maxlength="20" placeholder="@name, optional" value="' + esc(draftName || draftFullName) + '">' +
                 '<div class="small mut" style="margin-top:6px">Anyone can play. Pick an @name to keep your stats and points on the board. Leave it blank and play as a guest, your vote still counts.</div>') +
         (dailySealed
           ? '<br><button class="btn" id="changePickBtn">CHANGE MY PICK</button>'
@@ -720,32 +739,6 @@ function render(){
   // Pick the whole bracket, or your locked card.
   h += fullCardHTML(today);
 
-  // Your lock receipts stay visible after close.
-  const saveAll = loadSave();
-  const dl = saveAll.dailyLocks || {};
-  const fl2 = fullLock();
-  const receiptRows = Object.keys(dl).map(fid => {
-    const ff = FACEOFFS.find(x => x.id === fid);
-    const lk = dl[fid];
-    return ff && lk && lk.receipt ? '<div class="small" style="margin-top:6px">🔒 ' + esc(prettyDate(ff.date)) + ' pick: <b>' +
-      esc(entry(Number(String(lk.pick).replace(/^s/, ""))).name) + '</b> · ' + esc(fmtPT(lk.lockedAt)) + ' · Receipt ' + esc(lk.receipt) +
-      (lk.prevReceipt ? ' <span class="mut">(earlier ' + esc(lk.prevReceipt) + ' superseded)</span>' : '') + '</div>' : '';
-  }).join("");
-  if(receiptRows || (fl2 && fl2.receipt)){
-    h += '<div class="card"><div class="rankline">🧾 YOUR LOCK RECEIPTS</div>' + receiptRows +
-      (fl2 && fl2.receipt ? '<div class="small" style="margin-top:6px">🔒 Whole bracket · ' + esc(fmtPT(fl2.lockedAt)) + ' · Receipt ' + esc(fl2.receipt) +
-        (fl2.prevReceipt ? ' <span class="mut">(earlier ' + esc(fl2.prevReceipt) + ' superseded)</span>' : '') + '</div>' : '') +
-      '<div class="small mut" style="margin-top:8px">' + LOCK_COPY + '</div></div>';
-  }
-
-  // The bracket grid.
-  h += '<div class="card"><div class="rankline">🏆 ' + esc(BRACKET.theme.toUpperCase()) + '</div>';
-  ROUNDS.forEach((round, r) => {
-    h += '<div class="roundhead">' + ROUND_NAMES[r] + ' · ' + ROUND_POINTS[r] + ' PTS A CORRECT PICK</div>' +
-      round.map(f => matchHTML(f, today)).join("");
-  });
-  h += '<div class="small mut" style="margin-top:10px">Winners move into the next round only after the whole round settles and its pick percentages are final. Until then the next round reads To be decided. A tie, or a faceoff with no votes, advances the higher seed.</div></div>';
-
   // Brackets board.
   const rows = board(today);
   h += '<div class="card"><div class="rankline">🏅 THE BRACKETS BOARD</div>';
@@ -758,15 +751,12 @@ function render(){
   }
   h += '</div>';
 
-  // Past champions.
-  h += '<div class="card"><div class="rankline">👑 PAST CHAMPIONS</div>';
+  // Past champions, only once there is one to show.
   if(BRACKET.pastChampions.length){
-    h += '<table><tr><th>BRACKET</th><th>CHAMPION</th></tr>' +
-      BRACKET.pastChampions.map(c => '<tr><td>' + esc(c.theme) + '</td><td>' + esc(c.champion) + '</td></tr>').join("") + '</table>';
-  } else {
-    h += '<div class="small mut centerbox" style="margin-top:8px">No champion crowned yet. The first name on this wall is up for grabs.</div>';
+    h += '<div class="card"><div class="rankline">👑 PAST CHAMPIONS</div>' +
+      '<table><tr><th>BRACKET</th><th>CHAMPION</th></tr>' +
+      BRACKET.pastChampions.map(c => '<tr><td>' + esc(c.theme) + '</td><td>' + esc(c.champion) + '</td></tr>').join("") + '</table></div>';
   }
-  h += '</div>';
 
   app.innerHTML = h;
   wire();
@@ -813,7 +803,7 @@ function wire(){
     const picks = bracketLocked(today) && server ? server : fullPicks;
     const fl = fullLock();
     const rc = fl && fl.picks === encodePicks(picks) ? fl.receipt : "";
-    doShare(BRACKET.theme + " bracket card", shareText(picks, myName(), rc), cardShareURL(picks, myName(), rc));
+    doShare(BRACKET.theme + " bracket card", shareText(picks, effectiveName(), rc), cardShareURL(picks, effectiveName(), rc));
   };
 
   const cfb = document.getElementById("changeFullBtn");
@@ -822,32 +812,34 @@ function wire(){
   if(!bracketLocked(today)){
     document.querySelectorAll("[data-full]").forEach(b => b.onclick = () => {
       const ni = document.getElementById("fullNameIn");
-      if(ni) draftFullName = ni.value;
+      if(ni){ draftFullName = ni.value; draftName = ni.value; }
       fullPicks[Number(b.dataset.full)] = Number(b.dataset.seed);
+      fullEdited = true;
       cascadePicks(fullPicks);
       storeFullPicks();
       fullMsg = "";
       render();
     });
     const fni = document.getElementById("fullNameIn");
-    if(fni) fni.oninput = () => { draftFullName = fni.value; };
+    if(fni) fni.oninput = () => { draftFullName = fni.value; draftName = fni.value; };
     const fsb = document.getElementById("fullSaveBtn");
     if(fsb) fsb.onclick = async () => {
       if(!fullComplete(fullPicks)){ fullMsg = "Pick all 15 first, champion included."; render(); return; }
-      let name = myName();
+      let name = effectiveName();
       const ni = document.getElementById("fullNameIn");
       if(ni) name = ni.value.trim().replace(/^@+/, "");
       storeFullPicks();
+      busy = true;
       if(!name){
         const lockedAt = new Date().toISOString();
         const prev = fullLock();
         const receipt = receiptCode([BRACKET.id, "full", guestId(), encodePicks(fullPicks), lockedAt].join("|"));
-        storeFullLock({picks:encodePicks(fullPicks), lockedAt:lockedAt, receipt:receipt, prevReceipt:prev ? prev.receipt : ""});
-        fullUnlocked = false;
+        storeFullLock({picks:encodePicks(fullPicks), lockedAt:lockedAt, receipt:receipt, prevReceipt:prev ? prev.receipt : "", name:guestId()});
+        fullUnlocked = false; fullEdited = false; busy = false;
         fullMsg = "Bracket locked on this device as a guest. Receipt " + receipt + ". Changeable until first match time.";
         render(); return;
       }
-      if(!/^[A-Za-z0-9_]{2,20}$/.test(name)){ fullMsg = "That @name needs 2 to 20 letters, numbers or underscores, or leave it blank and play as a guest."; render(); return; }
+      if(!/^[A-Za-z0-9_]{2,20}$/.test(name)){ busy = false; fullMsg = "That @name needs 2 to 20 letters, numbers or underscores, or leave it blank and play as a guest."; render(); return; }
       fsb.disabled = true; fsb.textContent = "LOCKING...";
       try{
         const res = await parkPost({action:"bracketPicks", bracketId:BRACKET.id, name:name,
@@ -856,14 +848,17 @@ function wire(){
           const sv = loadSave(); sv.name = name; localStorage.setItem(BRACKET_KEY, JSON.stringify(sv));
           const lockedAt = res.lockedAt || new Date().toISOString();
           const receipt = res.receipt || receiptCode([BRACKET.id, "full", name.toLowerCase(), encodePicks(fullPicks), lockedAt].join("|"));
-          storeFullLock({picks:encodePicks(fullPicks), lockedAt:lockedAt, receipt:receipt, prevReceipt:res.prevReceipt || ""});
-          fullUnlocked = false;
+          storeFullLock({picks:encodePicks(fullPicks), lockedAt:lockedAt, receipt:receipt, prevReceipt:res.prevReceipt || "", name:name});
+          fullUnlocked = false; fullEdited = false;
+          bracketPicksRows = bracketPicksRows.filter(r => String(r.name).toLowerCase() !== name.toLowerCase())
+            .concat([{bracketId:BRACKET.id, name:name, picks:encodePicks(fullPicks), lockedAt:lockedAt, receipt:receipt, prevReceipt:res.prevReceipt || ""}]);
           fullMsg = "Bracket locked for @" + name + ". Receipt " + receipt + ". Changeable until first match time, then final.";
           await fetchVotes();
         } else {
           fullMsg = (res && res.why) || "The save did not land. Your picks are safe on this device, try again.";
         }
       }catch(e){ fullMsg = "The save did not land. Your picks are safe on this device, check your connection and try again."; }
+      busy = false;
       render();
     };
   }
@@ -871,23 +866,29 @@ function wire(){
   // Daily faceoff vote, @player or guest.
   if(dayIndex < 0 || dayIndex >= FACEOFFS.length) return;
   const f = FACEOFFS[dayIndex];
-  const captureName = () => { const ni = document.getElementById("nameIn"); if(ni) draftName = ni.value; };
+  const captureName = () => { const ni = document.getElementById("nameIn"); if(ni){ draftName = ni.value; draftFullName = ni.value; } };
   document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
-    captureName(); draftPick = Number(b.dataset.pick); render();
+    captureName(); draftPick = Number(b.dataset.pick); draftFaceoffId = f.id;
+    storeDraftPick(f.id, draftPick); msg = ""; render();
   });
   const ni0 = document.getElementById("nameIn");
-  if(ni0) ni0.oninput = () => { draftName = ni0.value; };
+  if(ni0) ni0.oninput = () => { draftName = ni0.value; draftFullName = ni0.value; };
   const cpb = document.getElementById("changePickBtn");
-  if(cpb) cpb.onclick = () => { dailyUnlocked = true; msg = "Unlocked. Change your pick, then lock again for a new receipt."; render(); };
+  if(cpb) cpb.onclick = () => {
+    const cur = myVote(f.id);
+    if(cur) draftPick = Number(String(cur.pick).replace(/^s/, ""));
+    dailyUnlocked = true; msg = "Unlocked. Tap the other image to change, then lock again for a new receipt."; render();
+  };
   const pb = document.getElementById("pickBtn");
   if(pb) pb.onclick = async () => {
-    let name = myName();
+    let name = effectiveName();
     const ni = document.getElementById("nameIn");
     if(ni) name = ni.value.trim().replace(/^@+/, "");
     const guest = !name;
     if(guest) name = guestId();
     else if(!/^[A-Za-z0-9_]{2,20}$/.test(name)){ msg = "That @name needs 2 to 20 letters, numbers or underscores, or leave it blank and play as a guest."; render(); return; }
     if(!draftPick){ msg = "Tap who wins first."; render(); return; }
+    busy = true;
     pb.disabled = true; pb.textContent = "LOCKING...";
     try{
       const res = await parkPost({action:"bracketVote", bracketId:BRACKET.id, faceoffId:f.id,
@@ -898,14 +899,17 @@ function wire(){
         }
         const lockedAt = res.lockedAt || new Date().toISOString();
         const receipt = res.receipt || receiptCode([BRACKET.id, f.id, name.toLowerCase(), "s" + draftPick, lockedAt].join("|"));
-        storeDailyLock(f.id, {pick:"s" + draftPick, lockedAt:lockedAt, receipt:receipt, prevReceipt:res.prevReceipt || ""});
+        storeDailyLock(f.id, {pick:"s" + draftPick, lockedAt:lockedAt, receipt:receipt, prevReceipt:res.prevReceipt || "", name:name});
         dailyUnlocked = false;
+        votes = votes.filter(v => !(v.faceoffId === f.id && String(v.name).toLowerCase() === name.toLowerCase()))
+          .concat([{bracketId:BRACKET.id, faceoffId:f.id, name:name, pick:"s" + draftPick, lockedAt:lockedAt, receipt:receipt, prevReceipt:res.prevReceipt || ""}]);
         msg = "Pick locked. Receipt " + receipt + ". Changeable until match time, " + closeLabel(today) + ".";
         await fetchVotes();
       } else {
         msg = (res && res.why) || "The pick did not land. Try again.";
       }
     }catch(e){ msg = "The pick did not land. Check your connection and try again."; }
+    busy = false;
     render();
   };
 }
@@ -916,7 +920,12 @@ async function boot(){
   await fetchVotes();
   loaded = true;
   render();
-  setInterval(async () => { await fetchVotes(); render(); }, 60000);
+  setInterval(async () => {
+    const before = dataSig;
+    await fetchVotes();
+    const typing = document.activeElement && document.activeElement.tagName === "INPUT";
+    if(dataSig !== before && !busy && !typing) render();
+  }, 60000);
 }
 boot();
 </script>
