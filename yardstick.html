@@ -101,7 +101,7 @@ footer a{color:var(--gold)}
 <footer>
   Free to play, bragging rights only. Scores and schedules live from the ESPN feed.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em.<br>
-  The Yardstick build Y6 · December 12, 2026
+  The Yardstick build Y7 · December 12, 2026
 </footer>
 </div>
 <script>
@@ -294,32 +294,71 @@ async function fetchToday(){
   const local = all.filter(e => dateKey(new Date(e.date)) === todayKey());
   featured = pickFeatured(local.length ? local : all);
 }
+function normalizeCallDate(v){
+  const t = String(v || "");
+  if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const d = new Date(t);
+  return isNaN(d.getTime()) ? t : dateKey(d);
+}
 async function fetchCalls(){
   try{
-    const r = await fetch(PARK_API + "?yard=1");
+    const r = await fetch(PARK_API + "?yard=1&t=" + Date.now(), {cache:"no-store"});
     const res = await r.json();
-    if(res && res.ok) yardCalls = res.calls || [];
+    if(res && res.ok){
+      const byKey = {};
+      (res.calls || []).forEach(c => {
+        c.date = normalizeCallDate(c.date);
+        c.margin = Number(c.margin);
+        byKey[c.date + "|" + String(c.name).toLowerCase() + "|" + c.gameId] = c;
+      });
+      yardCalls = Object.values(byKey);
+      return true;
+    }
   }catch(e){}
+  return false;
+}
+function findSavedCall(name, call, gameId){
+  return yardCalls.find(c => c.date === todayKey() && String(c.gameId) === String(gameId) &&
+    String(c.name).toLowerCase() === name.toLowerCase() && c.side === call.side && Number(c.margin) === call.margin) || null;
+}
+const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+async function readbackCall(name, call, gameId, tries){
+  for(let i = 0; i < tries; i++){
+    if(i) await sleepMs(2000);
+    if(await fetchCalls()){
+      const back = findSavedCall(name, call, gameId);
+      if(back) return back;
+    }
+  }
+  return null;
 }
 async function parkPost(payload){
-  // Apps Script answers POST with a redirect; text/plain avoids a CORS preflight
-  // that in-app browsers (Facebook) can drop. yardCall upserts by (date, name),
-  // so one automatic retry on a network failure can never double-save.
-  let lastErr = null;
-  for(let attempt = 0; attempt < 2; attempt++){
-    try{
-      const ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-      const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : null;
-      const r = await fetch(PARK_API, {method:"POST", redirect:"follow",
-        headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload),
-        signal: ctl ? ctl.signal : undefined});
-      if(timer) clearTimeout(timer);
-      const text = await r.text();
-      try{ return JSON.parse(text); }
-      catch(e){ throw new Error("bad reply"); }
-    }catch(e){ lastErr = e; }
+  // Apps Script POST answers with a redirect to googleusercontent. Reading that
+  // reply cross-origin is the fragile part in in-app browsers, and a live audit
+  // Dec 12 took 16.3s, close to the old 20s abort. So send text/plain no-cors
+  // (opaque reply, no preflight) with a 45s ceiling, and let the caller confirm
+  // by reading the call back. yardCall upserts by (date, name) in intent, and
+  // readback-first confirmation means a retry only fires when the call is
+  // genuinely absent, so retries cannot double-save a confirmed call.
+  const ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 45000) : null;
+  try{
+    await fetch(PARK_API, {method:"POST", mode:"no-cors", redirect:"follow",
+      headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload),
+      signal: ctl ? ctl.signal : undefined});
+    return {ok:true, opaque:true};
+  } finally { if(timer) clearTimeout(timer); }
+}
+async function saveCallConfirmed(payload, name, call, gameId){
+  // Up to 3 sends. After each send, poll the readback; also poll after a
+  // dropped send, because the server may have saved before the reply died.
+  // Only a call still absent after every poll counts as not saved.
+  for(let attempt = 0; attempt < 3; attempt++){
+    try{ await parkPost(payload); }catch(e){}
+    const back = await readbackCall(name, call, gameId, attempt === 2 ? 6 : 4);
+    if(back) return back;
   }
-  throw lastErr || new Error("network");
+  return null;
 }
 async function reportFinalIfDone(){
   if(!featured || !featured.completed) return;
@@ -497,15 +536,10 @@ function wire(){
     persistDraft();
     saving = true; msg = "Saving your call..."; msgErr = false; render();
     try{
-      const res = await parkPost({action:"yardCall", name:name, date:todayKey(), gameId:ev.id, sport:ev.sport,
+      const back = await saveCallConfirmed({action:"yardCall", name:name, date:todayKey(), gameId:ev.id, sport:ev.sport,
         side:call.side, margin:call.margin, gameStart:ev.date,
-        awayAbbr:ev.away.abbr, homeAbbr:ev.home.abbr, awayName:ev.away.name, homeName:ev.home.name});
-      if(res && res.ok){
-        // Locked only after the server confirms AND the call reads back.
-        await fetchCalls();
-        const back = yardCalls.find(c => c.date === todayKey() &&
-          c.name.toLowerCase() === name.toLowerCase() && c.side === call.side && c.margin === call.margin);
-        if(!back) throw new Error("unconfirmed");
+        awayAbbr:ev.away.abbr, homeAbbr:ev.home.abbr, awayName:ev.away.name, homeName:ev.home.name}, name, call, ev.id);
+      if(back){
         const y = loadYard(); y.name = name;
         draft.prevReceipt = draft.receipt || "";
         draft.receipt = receiptFor(name, call);
@@ -517,11 +551,11 @@ function wire(){
         msg = "🔒 Locked and saved on the server. Receipt " + draft.receipt + ". Closest wins the day.";
         msgErr = false;
       } else {
-        msg = ((res && res.why) || "The server refused the call.") + " Your call is still here, tap RETRY LOCK.";
+        msg = "NOT SAVED. The server readback does not show your call yet. Your call is still here, tap RETRY LOCK.";
         msgErr = true;
       }
     }catch(e){
-      msg = "NOT SAVED. The connection dropped before the server confirmed. Your call is still here, tap RETRY LOCK.";
+      msg = "NOT SAVED. The server readback does not show your call yet. Your call is still here, tap RETRY LOCK.";
       msgErr = true;
     }
     saving = false;
