@@ -225,17 +225,15 @@ input,textarea,select,button{max-width:100%}
  .wrap{max-width:1200px}
  .team .abbr{font-size:30px}
 }
-/* DMX tribute floating music banner (Shane, Dec 12): original hard
-   hip-hop beat in code, no DMX recording or lyrics. Top overlay out of
-   gameplay; whole container drifts across the top and pauses for controls. */
+/* Toronto Nights floating music banner (Shane, Dec 12): beat composed in code. Top overlay, fast container drift and headline scroll, pauses for controls. */
 body{padding-top:78px}
-.musicbar{position:fixed; left:50%; top:calc(8px + env(safe-area-inset-top,0px)); z-index:55; display:flex; align-items:center; gap:10px; --drift:clamp(0px,calc(50vw - 290px),180px); width:min(560px,calc(100vw - 20px)); padding:8px 10px 8px 14px; background:rgba(13,17,23,.94); border:1px solid var(--gold); border-radius:999px; box-shadow:0 8px 28px rgba(0,0,0,.55); backdrop-filter:blur(6px); animation:musicdrift 18s ease-in-out infinite alternate; will-change:transform}
+.musicbar{position:fixed; left:50%; top:calc(8px + env(safe-area-inset-top,0px)); z-index:55; display:flex; align-items:center; gap:10px; --drift:clamp(0px,calc(50vw - 290px),180px); width:min(560px,calc(100vw - 20px)); padding:8px 10px 8px 14px; background:rgba(13,17,23,.94); border:1px solid var(--gold); border-radius:999px; box-shadow:0 8px 28px rgba(0,0,0,.55); backdrop-filter:blur(6px); animation:musicdrift 8s ease-in-out infinite alternate; will-change:transform}
 .musicbar:hover,.musicbar:focus-within,.musicbar.held{animation-play-state:paused}
 @keyframes musicdrift{from{transform:translateX(calc(-50% - var(--drift)))}to{transform:translateX(calc(-50% + var(--drift)))}}
 .musicbar .note{font-size:20px; line-height:1; flex:none}
 .musicbar .mtxt{flex:1 1 auto; min-width:0; line-height:1.2}
 .musicbar .msong{font-family:Oswald,sans-serif; letter-spacing:.6px; font-size:14.5px; color:var(--ink); white-space:nowrap; overflow:hidden; -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent); mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
-.musicbar .mtrack{display:inline-flex; white-space:nowrap; will-change:transform; animation:musicmarquee 14s linear infinite; animation-play-state:paused}
+.musicbar .mtrack{display:inline-flex; white-space:nowrap; will-change:transform; animation:musicmarquee 6s linear infinite; animation-play-state:paused}
 .musicbar .mtrack span{padding-right:2.6em}
 .musicbar .msong b{color:var(--gold)}
 .musicbar.playing .mtrack{animation-play-state:running}
@@ -246,9 +244,9 @@ body{padding-top:78px}
 .musicbar button{flex:none; border:none; cursor:pointer; font-family:Oswald,sans-serif; letter-spacing:.8px; font-size:13px; font-weight:700; padding:9px 13px; border-radius:999px}
 .musicbar .mplay{background:var(--green); color:#08130c}
 .musicbar .mmute{background:var(--panel2); color:var(--ink); border:1px solid var(--line)}
-.musicbar.playing .note{animation:musicbob .63s ease-in-out infinite}
+.musicbar.playing .note{animation:musicbob .38s ease-in-out infinite}
 @keyframes musicbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@media (max-width:560px){ .musicbar{--drift:32px; width:calc(100vw - 84px); gap:7px; padding:7px 8px 7px 11px; animation-duration:22s} .musicbar .msong{font-size:13px} .musicbar button{padding:8px 10px; font-size:12px} body{padding-top:74px} }
+@media (max-width:560px){ .musicbar{--drift:32px; width:calc(100vw - 84px); gap:7px; padding:7px 8px 7px 11px; animation-duration:10s} .musicbar .msong{font-size:13px} .musicbar button{padding:8px 10px; font-size:12px} body{padding-top:74px} }
 </style>
 </head>
 <body>
@@ -282,17 +280,17 @@ body{padding-top:78px}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S33 · December 12, 2026
+    Game build S35 · December 12, 2026
   </footer>
 </div>
-<div class="musicbar" id="musicBar" role="region" aria-label="DMX tribute music">
+<div class="musicbar" id="musicBar" role="region" aria-label="Toronto Nights by DogPark music">
   <span class="note" aria-hidden="true">🎶</span>
   <div class="mtxt">
-    <div class="msong" aria-label="Ruff Ryder Anthem Tribute Beat, DMX tribute"><div class="mtrack" id="musicTrack"><span><b>DMX</b> · Ruff Ryder Anthem (Tribute Beat) · Pick the winner. Call the margin.</span><span aria-hidden="true"><b>DMX</b> · Ruff Ryder Anthem (Tribute Beat) · Pick the winner. Call the margin.</span></div></div>
+    <div class="msong" aria-label="Toronto Nights by DogPark"><div class="mtrack" id="musicTrack"><span><b>Toronto Nights</b> · DogPark · Pick the winner. Call the margin.</span><span aria-hidden="true"><b>Toronto Nights</b> · DogPark · Pick the winner. Call the margin.</span></div></div>
     <div class="mstat" id="musicStat">Tap anywhere to play</div>
   </div>
-  <button type="button" class="mplay" id="musicPlay" aria-label="Play Ruff Ryder Anthem tribute beat">▶ PLAY</button>
-  <button type="button" class="mmute" id="musicMute" aria-label="Mute Ruff Ryder Anthem tribute beat">MUTE</button>
+  <button type="button" class="mplay" id="musicPlay" aria-label="Play Toronto Nights">▶ PLAY</button>
+  <button type="button" class="mmute" id="musicMute" aria-label="Mute Toronto Nights">MUTE</button>
 </div>
 <script>
 "use strict";
@@ -2800,12 +2798,7 @@ if(!save.member && !save.welcomed) showWelcome();
 </script>
 <script>
 "use strict";
-/* DMX tribute beat (Shane, Dec 12, 2026): an original hard hip-hop loop
-   composed in code with WebAudio, in a DMX style. No audio file, no DMX
-   recording, sample, melody, or lyrics. Banner: DMX, Ruff Ryder Anthem
-   (Tribute Beat). Browsers block sound before a tap, so the first
-   tap anywhere starts it, unless the player muted it before (that choice is
-   remembered). PLAY pauses and resumes, MUTE silences and is remembered. */
+/* Toronto Nights (Shane, Dec 12, 2026): beat composed in code with WebAudio. Artist: DogPark. First tap starts it unless muted before; PLAY pauses, MUTE remembered. */
 (function(){
   var KEY = "dogparkMusicMuted";
   var bar = document.getElementById("musicBar");
@@ -2818,21 +2811,36 @@ if(!save.member && !save.welcomed) showWelcome();
   var muted = storeGet() === "1";
   var wantPlay = !muted;      /* music is on by default once a tap allows it */
   var ctx = null, master = null, timer = null, step = 0, nextAt = 0;
-  var BPM = 95, STEP = 60 / BPM / 4;   /* 16th notes */
-  /* Original dark minor loop: sub bass roots and sparse piano-style stabs.
-     Written for this page, not a transcription of any DMX track. */
+  var BPM = 74, STEP = 60 / BPM / 4;   /* 16th notes */
+  /* Moody D minor piano, long 808 sub, sparse hats and snare. */
   var CHORDS = [
-    {bass:36.71,  tones:[146.83,174.61,220.00]},
-    {bass:36.71,  tones:[146.83,174.61,220.00]},
-    {bass:32.70,  tones:[130.81,155.56,196.00]},
-    {bass:41.20,  tones:[164.81,196.00,246.94]}
+    {bass:36.71,  tones:[146.83,174.61,220.00,261.63,329.63]},
+    {bass:29.14,  tones:[116.54,146.83,174.61,220.00,261.63]},
+    {bass:49.00,  tones:[196.00,233.08,293.66,349.23,440.00]},
+    {bass:27.50,  tones:[110.00,138.59,164.81,196.00,261.63]}
   ];
   var MELODY = [
-    293.66,0,0,0, 0,0,261.63,0, 293.66,0,0,349.23, 0,0,0,0,
-    293.66,0,0,0, 0,0,261.63,0, 220.00,0,0,0, 0,0,0,0,
-    261.63,0,0,0, 0,0,233.08,0, 261.63,0,0,311.13, 0,0,0,0,
-    329.63,0,0,0, 0,0,293.66,0, 246.94,0,0,0, 0,0,0,0
+    587.33,0,0,523.25, 0,0,466.16,0, 440.00,0,0,0, 349.23,0,293.66,0,
+    466.16,0,0,440.00, 0,0,349.23,0, 293.66,0,0,0, 261.63,0,0,0,
+    587.33,0,0,523.25, 0,466.16,0,0, 440.00,0,0,392.00, 349.23,0,0,0,
+    440.00,0,0,415.30, 0,0,329.63,0, 293.66,0,0,0, 220.00,0,0,0
   ];
+  function piano(freq, at, dur, vol){
+    tone(freq, at, dur, "triangle", vol);
+    tone(freq * 2, at, dur * 0.55, "sine", vol * 0.35);
+    tone(freq * 3, at, dur * 0.28, "sine", vol * 0.12);
+  }
+  function sub808(freq, at, dur){
+    var o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = "sine";
+    o.frequency.setValueAtTime(freq * 2.2, at);
+    o.frequency.exponentialRampToValueAtTime(freq, at + 0.09);
+    f.type = "lowpass"; f.frequency.value = 220;
+    g.gain.setValueAtTime(0.62, at);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(f); f.connect(g); g.connect(master);
+    o.start(at); o.stop(at + dur + 0.05);
+  }
   function tone(freq, at, dur, type, vol){
     var o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type; o.frequency.value = freq;
@@ -2877,13 +2885,15 @@ if(!save.member && !save.welcomed) showWelcome();
   }
   function scheduleStep(s, at){
     var barIdx = Math.floor(s / 16) % 4, inBar = s % 16, ch = CHORDS[barIdx];
-    if(inBar === 0 || inBar === 7 || inBar === 10) tone(ch.bass * 2, at, STEP * 5, "sine", 0.30);
-    if(inBar === 0 || inBar === 6 || inBar === 11){ for(var i = 0; i < ch.tones.length; i++) tone(ch.tones[i], at, STEP * 2.4, "triangle", 0.055); }
+    if(inBar === 0 || inBar === 10) sub808(ch.bass, at, STEP * (inBar === 0 ? 9 : 5));
+    if(inBar === 0){ for(var i = 0; i < ch.tones.length; i++) piano(ch.tones[i], at + i * 0.012, STEP * 15, 0.055); }
+    if(inBar === 7) piano(ch.tones[2], at, STEP * 7, 0.045);
     var m = MELODY[s % 64];
-    if(m) tone(m, at, STEP * 2.8, "square", 0.035);
-    if(inBar === 0 || inBar === 7 || inBar === 10) kick(at);
+    if(m) piano(m, at, STEP * 6, 0.085);
+    if(inBar === 0 || inBar === 10) kick(at);
     if(inBar === 4 || inBar === 12) snare(at);
-    if(inBar % 2 === 0) hat(at);
+    if(inBar % 4 === 2) hat(at);
+    if(inBar === 14){ hat(at); hat(at + STEP * 0.5); }
     if(inBar === 15) hat(at + STEP * 0.5);
   }
   function pump(){
@@ -2899,9 +2909,9 @@ if(!save.member && !save.welcomed) showWelcome();
     bar.classList.toggle("paused", !playing && !muted);
     bar.classList.toggle("muted", muted);
     playBtn.textContent = playing ? "❚❚ PAUSE" : "▶ PLAY";
-    playBtn.setAttribute("aria-label", playing ? "Pause Ruff Ryder Anthem tribute beat" : "Play Ruff Ryder Anthem tribute beat");
+    playBtn.setAttribute("aria-label", playing ? "Pause Toronto Nights" : "Play Toronto Nights");
     muteBtn.textContent = muted ? "UNMUTE" : "MUTE";
-    muteBtn.setAttribute("aria-label", muted ? "Unmute Ruff Ryder Anthem tribute beat" : "Mute Ruff Ryder Anthem tribute beat");
+    muteBtn.setAttribute("aria-label", muted ? "Unmute Toronto Nights" : "Mute Toronto Nights");
     stat.textContent = muted ? "Muted" : playing ? "Now playing" :
       (ctx ? "Paused" : "Tap anywhere to play");
   }
