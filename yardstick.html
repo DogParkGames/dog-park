@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Yardstick Game: One Game. One Call. Closest Wins.</title>
-<meta name="description" content="The Yardstick Game from Dog Park. One featured game a day. Everybody calls the winner and the margin. Closest call wins the day. Free to play.">
-<meta property="og:title" content="The Yardstick Game">
+<title>The Yardstick: One Game. One Call. Closest Wins.</title>
+<meta name="description" content="The Yardstick from Dog Park. One featured game a day. Everybody calls the winner and the margin. Closest call wins the day. Free to play.">
+<meta property="og:title" content="The Yardstick">
 <meta property="og:description" content="One game. One call. Closest wins the day.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://dogparkgames.github.io/dog-park/og-card.jpg">
@@ -61,14 +61,14 @@ footer a{color:var(--gold)}
 <div class="wrap">
 <header class="top">
   <img src="dog-park-logo.png" alt="Dog Park shield">
-  <div class="logo">THE <span class="y">YARDSTICK</span> GAME</div>
+  <div class="logo">THE <span class="y">YARDSTICK</span></div>
   <div class="tagline">One game. One call. <b>Closest wins the day.</b></div>
 </header>
 <div id="app"><div class="card centerbox">Loading today's game...</div></div>
 <footer>
   Free to play, bragging rights only. Scores and schedules live from the ESPN feed.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em.<br>
-  Yardstick Game build Y1 · December 11, 2026
+  The Yardstick build Y2 · December 11, 2026
 </footer>
 </div>
 <script>
@@ -380,11 +380,11 @@ function wire(){
     const name = myName();
     const mine = myCallToday();
     const call = mine || (draft.side ? {side:draft.side, margin:draft.margin} : null);
-    let text = "📏 THE YARDSTICK GAME · " + ev.away.name + " at " + ev.home.name + "\n";
+    let text = "📏 THE YARDSTICK · " + ev.away.name + " at " + ev.home.name + "\n";
     if(call) text += (name ? "@" + name + " calls " : "My call: ") + (call.side === "home" ? ev.home.name : ev.away.name) + " by " + call.margin + ".\n";
     text += "One game a day. Everybody calls the winner and the margin. Closest wins the day.\nMake your call: https://dogparkgames.github.io/dog-park/yardstick.html";
     if(navigator.share){
-      try{ await navigator.share({title:"The Yardstick Game", text:text}); return; }catch(e){ if(e && e.name === "AbortError") return; }
+      try{ await navigator.share({title:"The Yardstick", text:text}); return; }catch(e){ if(e && e.name === "AbortError") return; }
     }
     try{ await navigator.clipboard.writeText(text); msg = "Copied. Paste it anywhere."; }
     catch(e){ msg = text; }
