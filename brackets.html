@@ -62,6 +62,45 @@ th{font-family:Oswald,sans-serif;letter-spacing:1px;color:var(--mut);text-align:
 td{padding:6px 8px;border-bottom:1px dashed #232833;font-weight:700}
 footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px;line-height:1.6}
 footer a{color:var(--gold)}
+img{max-width:100%}
+.vs{align-items:start}
+.vs>*,.match>*,.pickbtns>*{min-width:0}
+.entrant{display:flex;flex-direction:column;align-items:center}
+.entrant .ename,.entrant .eblurb{width:100%}
+.entrant .eimg,.match .thumb,.champimg{object-position:50% 22%}
+.match .sname{min-width:0;overflow-wrap:break-word;line-height:1.2}
+.match .sseed{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.5px}
+.pickbtns button{min-width:0;line-height:1.25}
+.champname{margin-top:8px;font-family:Oswald,sans-serif;font-size:34px;color:var(--gold);line-height:1.15;overflow-wrap:break-word}
+td{overflow-wrap:anywhere}
+@media (max-width:560px){
+  .wrap{padding:0 10px 48px}
+  .card{padding:14px 12px;border-radius:14px}
+  .rankline{font-size:17px;letter-spacing:1px;line-height:1.3;overflow-wrap:break-word}
+  .vs{gap:6px}
+  .vsmid{font-size:18px;margin-top:17%}
+  .entrant .seed{font-size:10px;letter-spacing:1.5px}
+  .entrant .ename{font-size:clamp(17px,5.2vw,21px);min-height:2.3em;display:flex;align-items:center;justify-content:center}
+  .entrant .eblurb{font-size:12px;line-height:1.35;min-height:5.4em}
+  .entrant .eimg,.entrant .etile{border-radius:12px}
+  .pickbtns{gap:6px}
+  .pickbtns button{padding:13px 6px;font-size:15px;min-height:58px}
+  .match{grid-template-columns:1fr;gap:3px;padding:10px 12px}
+  .match .side{font-size:15px;gap:10px}
+  .match .thumb,.match .ttile{width:36px;height:36px}
+  .match .mid{min-width:0;font-size:10px;padding:1px 0}
+  .roundhead{font-size:14px}
+  table{font-size:13px}
+  th,td{padding:6px 5px}
+  .champname{font-size:clamp(24px,7vw,34px)}
+  .champimg{width:min(180px,60vw);height:auto;aspect-ratio:1}
+  input[type=text]{max-width:100%}
+}
+@media (max-width:380px){
+  .entrant .eblurb{min-height:6.75em}
+  .pickbtns button{font-size:14px}
+  .match .side{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -75,7 +114,7 @@ footer a{color:var(--gold)}
 <footer>
   Free to play, bragging rights only. Sports brackets live in their own sport tabs in season.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
-  BRACKETS build B3 · December 11, 2026
+  BRACKETS build B4 · December 11, 2026
 </footer>
 </div>
 <script>
@@ -264,7 +303,7 @@ function bigImgHTML(seed){
 }
 function sideHTML(seed, cls){
   if(seed === null) return '<div class="side ' + cls + ' mut">To be decided</div>';
-  return '<div class="side ' + cls + '">' + thumbHTML(seed) + '<span>#' + seed + ' ' + esc(entry(seed).name) + '</span></div>';
+  return '<div class="side ' + cls + '">' + thumbHTML(seed) + '<span class="sname"><span class="sseed">#' + seed + '</span> ' + esc(entry(seed).name) + '</span></div>';
 }
 function matchHTML(f, today){
   const sides = faceoffSides(f, today);
@@ -303,7 +342,7 @@ function render(){
   } else if(dayIndex >= FACEOFFS.length){
     const champ = faceoffWinner(FACEOFFS[FACEOFFS.length - 1], today);
     h += '<div class="card hero centerbox"><div class="rankline">🏆 BRACKET CHAMPION</div>' +
-      '<div style="margin-top:8px;font-family:Oswald,sans-serif;font-size:34px;color:var(--gold)">' +
+      '<div class="champname">' +
       (champ ? '#' + champ + ' ' + esc(entry(champ).name) : "To be decided") + '</div>' +
       (champ && entry(champ).img ? '<img class="champimg" src="' + esc(entry(champ).img) + '" alt="' + esc(entry(champ).name) + '" loading="lazy">' : '') +
       '<div class="small mut" style="margin-top:6px">' + esc(BRACKET.theme) + ' is in the books. The next bracket drops soon.</div></div>';
