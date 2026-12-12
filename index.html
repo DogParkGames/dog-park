@@ -60,6 +60,21 @@ nav.sports button .dot{display:inline-block; width:8px; height:8px; border-radiu
 .formchip{display:inline-block; width:22px; height:22px; line-height:22px; text-align:center; border-radius:6px; font-size:12px; font-weight:900; margin-right:4px; background:#2a3040}
 .formchip.w{background:var(--green-d); color:#fff}
 .formchip.l{background:#6e3434; color:#fff}
+.muhead{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; margin-bottom:4px}
+.muhead .muabbr{font-family:Oswald,sans-serif; font-size:20px; letter-spacing:1px}
+.muhead .muabbr.away{text-align:left}
+.muhead .muabbr.home{text-align:right}
+.muhead .muvs{color:var(--mut); font-size:11px; font-weight:900; letter-spacing:1px}
+.muhead .muname{font-size:11px; color:var(--mut); font-weight:700}
+.muhead .muname.home{text-align:right}
+.murow{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; padding:5px 0; border-bottom:1px dashed #232833; font-size:13px; font-weight:700}
+.murow .muval.away{text-align:left}
+.murow .muval.home{text-align:right}
+.murow .mulab{color:var(--mut); font-size:11px; font-weight:900; letter-spacing:.5px; text-align:center; text-transform:uppercase; max-width:110px}
+.murow .muval.better{color:var(--gold)}
+.murow .muval .formchip{width:19px; height:19px; line-height:19px; font-size:11px; margin-right:2px}
+.musec{font-family:Oswald,sans-serif; letter-spacing:1px; font-size:13px; color:var(--gold); margin:10px 0 2px}
+
 .ysruler{margin-top:10px}
 .ysends{display:flex; justify-content:space-between; font-size:11px; font-weight:900; color:var(--mut); letter-spacing:.5px}
 .ysends .ysmid{color:var(--ink)}
@@ -218,7 +233,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S18 · December 11, 2026
+    Game build S19 · December 11, 2026
   </footer>
 </div>
 <script>
@@ -1245,42 +1260,109 @@ async function toggleInfo(id, side){
   const ev = findEvent(id); if(!ev) return;
   if(ev.sport === "UFC") return;
   const panel = document.getElementById("info-" + id); if(!panel) return;
-  if(openInfo[id] === side){ panel.style.display = "none"; openInfo[id] = null; return; }
-  openInfo[id] = side;
+  if(openInfo[id]){ panel.style.display = "none"; openInfo[id] = null; return; }
+  openInfo[id] = true;
   panel.style.display = "block";
-  panel.innerHTML = '<span class="mut">Loading team info...</span>';
+  panel.innerHTML = '<span class="mut">Loading matchup...</span>';
   if(!summaries[id]){
     try{
       const r = await fetch(API + SPORTS[ev.sport].path + "/summary?event=" + id);
       summaries[id] = await r.json();
     }catch(e){ summaries[id] = null; }
   }
-  if(openInfo[id] !== side) return;
-  panel.innerHTML = buildTeamInfo(ev, side, summaries[id]);
+  if(!openInfo[id]) return;
+  panel.innerHTML = buildMatchup(ev, summaries[id]);
 }
-function buildTeamInfo(ev, side, data){
-  const t = side === "home" ? ev.home : ev.away;
-  let h = '<h4>' + esc(t.name) + (t.record ? ' · <span style="color:var(--gold)">' + esc(t.record) + '</span>' : '') + '</h4>';
-  if(!data) return h + '<div class="mut small">The stats feed did not answer for this game. Try again in a bit.</div>';
-  const venue = data.gameInfo && data.gameInfo.venue && data.gameInfo.venue.fullName;
-  if(venue) h += '<div class="venue">📍 ' + esc(venue) + '</div>';
+function muNum(v){
+  if(v === null || v === undefined) return null;
+  const t = String(v).trim();
+  const frac = t.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if(frac) return Number(frac[2]) ? Number(frac[1]) / Number(frac[2]) : null;
+  const clock = t.match(/^(\d+):(\d{2})$/);
+  if(clock) return Number(clock[1]) * 60 + Number(clock[2]);
+  const m = t.replace(/,/g, "").match(/-?\d+(?:\.\d+)?/);
+  return m ? Number(m[0]) : null;
+}
+const MU_LOWER = ["turnover", "foul", "penalt", "error", "giveaway", "sacks allowed", "hits allowed", "walks allowed"];
+function muBetter(label, aVal, bVal){
+  const a = muNum(aVal), b = muNum(bVal);
+  if(a === null || b === null || a === b) return "";
+  const lower = MU_LOWER.some(k => String(label).toLowerCase().indexOf(k) !== -1);
+  const awayWins = lower ? a < b : a > b;
+  return awayWins ? "away" : "home";
+}
+function muRow(label, aHTML, bHTML, better){
+  return '<div class="murow"><div class="muval away' + (better === "away" ? " better" : "") + '">' + aHTML + '</div>' +
+    '<div class="mulab">' + esc(label) + '</div>' +
+    '<div class="muval home' + (better === "home" ? " better" : "") + '">' + bHTML + '</div></div>';
+}
+function muTeam(ev, t, data){
+  const out = { form: null, leaders: {}, leaderOrder: [], stats: {}, statOrder: [] };
+  if(!data) return out;
   const l5 = (data.lastFiveGames || []).find(x => String((x.team || {}).id) === String(t.id));
-  if(l5 && l5.events && l5.events.length){
-    h += '<div style="margin:6px 0">' + l5.events.map(e => '<span class="formchip ' + (e.gameResult === "W" ? "w" : "l") + '">' + esc(e.gameResult || "?") + '</span>').join("") + '<span class="mut small" style="margin-left:4px">last five</span></div>';
-  }
+  if(l5 && l5.events && l5.events.length) out.form = l5.events;
   const tl = (data.leaders || []).find(x => (x.team || {}).abbreviation === t.abbr);
   if(tl && tl.leaders){
-    for(const cat of tl.leaders.slice(0, 3)){
+    for(const cat of tl.leaders){
       const ld = (cat.leaders || [])[0] || {};
-      h += '<div class="leaderline"><span>' + esc(cat.displayName || "") + ':</span> ' + esc((ld.athlete || {}).displayName || "") + ' · ' + esc(ld.displayValue || "") + '</div>';
+      const key = cat.displayName || cat.name || "";
+      if(!key || out.leaders[key]) continue;
+      out.leaders[key] = { name: (ld.athlete || {}).displayName || "", value: ld.displayValue || "" };
+      out.leaderOrder.push(key);
     }
   }
   const bt = ((data.boxscore || {}).teams || []).find(x => (x.team || {}).abbreviation === t.abbr);
-  if(bt && bt.statistics && bt.statistics.length){
-    h += '<div class="statgrid">' + bt.statistics.slice(0, 6).map(s => '<div><span>' + esc(s.label || s.name || "") + '</span><b>' + esc(s.displayValue || "") + '</b></div>').join("") + '</div>';
+  if(bt && bt.statistics){
+    for(const st of bt.statistics){
+      const key = st.label || st.name || "";
+      if(!key || out.stats[key] !== undefined) continue;
+      out.stats[key] = st.displayValue || "";
+      out.statOrder.push(key);
+    }
   }
-  if(h.indexOf("leaderline") === -1 && h.indexOf("statgrid") === -1) h += '<div class="mut small">No team stats posted for this game yet.</div>';
-  return h;
+  return out;
+}
+function buildMatchup(ev, data){
+  const A = ev.away, H = ev.home;
+  let h = '<div class="muhead"><div><div class="muabbr away">' + esc(A.abbr) + '</div><div class="muname">' + esc(A.name) + '</div></div>' +
+    '<div class="muvs">MATCHUP</div>' +
+    '<div><div class="muabbr home">' + esc(H.abbr) + '</div><div class="muname home">' + esc(H.name) + '</div></div></div>';
+  if(!data) return h + '<div class="mut small">The stats feed did not answer for this game. Try again in a bit.</div>';
+  const venue = data.gameInfo && data.gameInfo.venue && data.gameInfo.venue.fullName;
+  if(venue) h += '<div class="venue" style="text-align:center">📍 ' + esc(venue) + '</div>';
+  const a = muTeam(ev, A, data), b = muTeam(ev, H, data);
+  let rows = "";
+  if(A.record || H.record){
+    const pct = r => { const m = String(r || "").match(/(\d+)-(\d+)/); if(!m) return null; const w = Number(m[1]), l = Number(m[2]); return (w + l) ? w / (w + l) : null; };
+    const pa = pct(A.record), pb = pct(H.record);
+    const better = (pa !== null && pb !== null && pa !== pb) ? (pa > pb ? "away" : "home") : "";
+    rows += muRow("Record", esc(A.record || "–"), esc(H.record || "–"), better);
+  }
+  if(a.form || b.form){
+    const chips = f => f ? f.map(e => '<span class="formchip ' + (e.gameResult === "W" ? "w" : "l") + '">' + esc(e.gameResult || "?") + '</span>').join("") : "–";
+    const wins = f => f ? f.filter(e => e.gameResult === "W").length : null;
+    const wa = wins(a.form), wb = wins(b.form);
+    const better = (wa !== null && wb !== null && wa !== wb) ? (wa > wb ? "away" : "home") : "";
+    rows += muRow("Last five", chips(a.form), chips(b.form), better);
+  }
+  const cats = a.leaderOrder.concat(b.leaderOrder.filter(k => !a.leaders[k])).slice(0, 4);
+  if(cats.length){
+    rows += '<div class="musec">TEAM LEADERS</div>';
+    for(const k of cats){
+      const la = a.leaders[k], lb = b.leaders[k];
+      const cell = l => l ? esc(l.name) + (l.value ? ' · ' + esc(l.value) : '') : "–";
+      rows += muRow(k, cell(la), cell(lb), muBetter(k, la && la.value, lb && lb.value));
+    }
+  }
+  const stats = a.statOrder.concat(b.statOrder.filter(k => b.stats[k] !== undefined && a.stats[k] === undefined));
+  if(stats.length){
+    rows += '<div class="musec">TEAM STATS</div>';
+    for(const k of stats){
+      rows += muRow(k, esc(a.stats[k] !== undefined ? a.stats[k] : "–"), esc(b.stats[k] !== undefined ? b.stats[k] : "–"), muBetter(k, a.stats[k], b.stats[k]));
+    }
+  }
+  if(!rows) return h + '<div class="mut small">No team stats posted for this game yet.</div>';
+  return h + rows;
 }
 function wireInfo(root){
   root.querySelectorAll("[data-info]").forEach(el => el.addEventListener("click", () => toggleInfo(el.dataset.info, el.dataset.side)));
