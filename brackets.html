@@ -169,7 +169,7 @@ td{overflow-wrap:anywhere}
 <footer>
   Free to play, bragging rights only. Sports brackets live in their own sport tabs in season.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
-  BRACKETS build B16 · December 12, 2026
+  BRACKETS build B17 · December 12, 2026
 </footer>
 </div>
 <script>
@@ -516,6 +516,16 @@ function fullSides(i, picks){
   if(!a || !b) return null;
   return [a, b];
 }
+/* Projected sides as far as picks have advanced: a known winner
+   shows in its slot even before the other feeder is picked, so
+   every later round, semifinals included, always shows its full
+   matchups filling in. 0 = slot not decided yet. */
+function fullSidesPartial(i, picks){
+  const f = FACEOFFS[i];
+  if(f.seeds) return f.seeds.slice();
+  const base = ROUND_OFFSET[f.round - 1] + f.match * 2;
+  return [picks[base] || 0, picks[base + 1] || 0];
+}
 /* Clear any later pick that no longer fits its matchup. */
 function cascadePicks(picks){
   /* A stored seed that is not even in its matchup is not a pick.
@@ -525,21 +535,24 @@ function cascadePicks(picks){
     if(picks[i] !== sides[0] && picks[i] !== sides[1]) picks[i] = 0;
   }
   for(let i = 8; i < 15; i++){
-    const sides = fullSides(i, picks);
-    if(!sides || (picks[i] !== sides[0] && picks[i] !== sides[1])) picks[i] = 0;
+    const sides = fullSidesPartial(i, picks);
+    if(!picks[i] || (picks[i] !== sides[0] && picks[i] !== sides[1])) picks[i] = 0;
   }
   return picks;
 }
 function fullComplete(picks){ return picks.every(x => x >= 1 && x <= 16); }
 function fullCount(picks){ return picks.filter(x => x >= 1).length; }
 /* Per-matchup locking (Shane, Dec 12): the whole bracket never locks
-   all at once. Each matchup pick locks on its own at 12:00 AM Pacific
-   on its match day; every later matchup stays changeable until its
-   own match time. */
-function matchupLocked(i, today){ return today >= FACEOFFS[i].date; }
+   all at once. Each matchup pick stays changeable through its whole
+   match day and locks at 12:00 AM Pacific when that day closes, the
+   same close as the daily faceoff, so today's matchup is always
+   pickable today and its winner can advance. Later matchups stay
+   open until their own match day closes. */
+function matchupLocked(i, today){ return today > FACEOFFS[i].date; }
 function nextLockLabel(today){
-  const f = FACEOFFS.find(x => x.date > today);
-  return f ? "Next lock: " + prettyDate(f.date) + ", 12:00 AM Pacific." : "Every matchup has locked.";
+  const f = FACEOFFS.find(x => x.date >= today);
+  return f ? "Next lock: " + prettyDate(addDays(f.date, 1)) + ", 12:00 AM Pacific, when " +
+    ROUND_NAMES[f.round].toLowerCase() + " match " + (f.match + 1) + " closes." : "Every matchup has locked.";
 }
 function myServerPicks(){
   const name = effectiveName().toLowerCase();
@@ -589,36 +602,41 @@ function shareText(picks, name, receipt){
 /* One matchup row on a bracket card. mode: edit, card, shared. */
 function fullMatchHTML(i, picks, today, mode, confirmedPicks){
   const f = FACEOFFS[i];
-  const sides = fullSides(i, picks);
+  const sides = fullSidesPartial(i, picks);
   const winner = faceoffWinner(f, today);
   const locked = mode !== "shared" && matchupLocked(i, today);
   const mid = ROUND_NAMES[f.round] + " · " + ROUND_POINTS[f.round] + " PTS" +
     (locked ? " · 🔒 LOCKED" : " · " + prettyDate(f.date).replace(/^[A-Za-z]+, /, ""));
-  if(!sides){
-    return '<div class="fullmatch"><div class="side mut">Pick the earlier rounds first</div>' +
-      '<div class="fullmid">' + esc(mid) + '</div><div class="side right mut">To be decided</div></div>';
-  }
+  const tbd = right => '<div class="sidebtn' + (right ? ' right' : '') + '" style="opacity:.55;cursor:default"><span class="sname mut">To be decided</span></div>';
   const btn = (seed, right) => {
     const selected = picks[i] !== 0 && picks[i] === seed && sides.indexOf(seed) >= 0;
-    /* PICKED is a confirmation tag, never a tap tag. A selection only
-       earns it when the same seed is in the last confirmed save:
-       server bracketPicks for an @name, or a device receipt for a
-       guest. Anything merely tapped, restored from local storage, or
-       waiting on an autosave reads SELECTED. */
-    const confirmed = selected && !!(confirmedPicks && confirmedPicks[i] === seed);
-    let cls = "sidebtn" + (right ? " right" : "") + (confirmed ? " on" : (selected ? " draft" : ""));
+    /* Tag states, exact (Shane, Dec 12):
+       untouched open matchup: TAP TO PICK, neutral, both sides.
+       tapped, not saved: SELECTED, gold, that side only.
+       saved: PICKED · SAVED, green. It stays green on the saved
+       side even while a different draft selection sits gold beside
+       it, until SAVE MY PICKS confirms the change.
+       locked with a saved pick: PICKED · LOCKED green, other side
+       no tag. Locked with nothing saved: NO PICK, neutral.
+       A projected downstream name is never picked until chosen
+       and saved. PICKED is a confirmation tag, never a tap tag. */
+    const confirmedSeed = confirmedPicks ? confirmedPicks[i] : 0;
+    const confirmed = !!confirmedSeed && confirmedSeed === seed && sides.indexOf(seed) >= 0;
+    const draft = selected && !confirmed && !locked;
+    let cls = "sidebtn" + (right ? " right" : "") + (confirmed ? " on" : (draft ? " draft" : ""));
     if(winner !== null && confirmed) cls += seed === winner ? " win" : " out";
-    const tag = confirmed
-      ? '<span class="pickmark">✓ PICKED · ' + (locked || mode === "shared" ? 'LOCKED' : 'SAVED') + '</span>'
-      : (selected ? '<span class="pickmark draftmark">SELECTED</span>'
-          : (mode === "edit" ? '<span class="pickmark" style="color:var(--mut)">' + (locked ? 'NO PICK' : 'TAP TO PICK') + '</span>' : ''));
+    let tag = '';
+    if(confirmed) tag = '<span class="pickmark">✓ PICKED · ' + (locked || mode === "shared" ? 'LOCKED' : 'SAVED') + '</span>';
+    else if(draft) tag = '<span class="pickmark draftmark">SELECTED</span>';
+    else if(mode === "edit" && locked && !confirmedSeed) tag = '<span class="pickmark" style="color:var(--mut)">NO PICK</span>';
+    else if(mode === "edit" && !locked) tag = '<span class="pickmark" style="color:var(--mut)">TAP TO PICK</span>';
     const inner = thumbHTML(seed) + '<span class="sname"><span class="sseed">#' + seed + '</span> ' + esc(entry(seed).name) + '</span>' + tag;
     if(mode === "edit" && !locked) return '<button class="' + cls + '" data-full="' + i + '" data-seed="' + seed + '" aria-pressed="' + selected + '">' + inner + '</button>';
     if(mode === "edit" && locked) return '<button class="' + cls + '" disabled aria-pressed="' + selected + '">' + inner + '</button>';
     return '<div class="' + cls + '">' + inner + '</div>';
   };
-  return '<div class="fullmatch">' + btn(sides[0], false) +
-    '<div class="fullmid">' + esc(mid) + '</div>' + btn(sides[1], true) + '</div>';
+  return '<div class="fullmatch">' + (sides[0] ? btn(sides[0], false) : tbd(false)) +
+    '<div class="fullmid">' + esc(mid) + '</div>' + (sides[1] ? btn(sides[1], true) : tbd(true)) + '</div>';
 }
 function bracketCardHTML(picks, today, mode, confirmedPicks){
   let h = "";
@@ -637,16 +655,14 @@ function fullCardHTML(today){
   /* Tracking merge: locked matchup picks always come from the saved
      server copy, unlocked local edits are never overwritten. A fresh
      device adopts the whole saved bracket. */
-  if(server){
-    let merged = fullPicks.slice();
-    let changed = false;
-    for(let i = 0; i < 15; i++){
-      if(matchupLocked(i, today) && merged[i] !== server[i]){ merged[i] = server[i]; changed = true; }
-    }
-    if(!fullEdited && fullCount(fullPicks) === 0 && encodePicks(server) !== encodePicks(fullPicks)){
-      merged = server.slice(); changed = true;
-    }
-    if(changed){ fullPicks = cascadePicks(merged); storeFullPicks(); }
+  if(server && !fullSavePending){
+    /* No edits this session: the saved server bracket is the truth,
+       stale local drafts from an earlier session are cleared to it.
+       Edits in progress keep their draft, but locked matchups always
+       show the saved pick, never an unsaved selection. */
+    let merged = !fullEdited ? server.slice() : fullPicks.slice();
+    if(fullEdited) for(let i = 0; i < 15; i++) if(matchupLocked(i, today)) merged[i] = server[i];
+    if(encodePicks(merged) !== encodePicks(fullPicks)){ fullPicks = cascadePicks(merged); storeFullPicks(); }
   }
   const picks = fullPicks;
   const name = effectiveName();
@@ -664,6 +680,15 @@ function fullCardHTML(today){
     confirmedFullPicks = lp && (!lkName || lkName === name.toLowerCase() || (!name && isGuestName(lkName)))
       ? cascadePicks(lp.slice()) : emptyPicks();
   }
+  if(!fullSavePending){
+    let cleared = false;
+    for(let i = 0; i < 15; i++){
+      if(matchupLocked(i, today) && picks[i] !== (confirmedFullPicks || emptyPicks())[i]){
+        picks[i] = (confirmedFullPicks || emptyPicks())[i]; cleared = true;
+      }
+    }
+    if(cleared){ cascadePicks(picks); storeFullPicks(); }
+  }
   const confirmedCount = fullCount(confirmedFullPicks || emptyPicks());
   const selectedCount = fullCount(picks);
   const lockedCount = FACEOFFS.filter((f, i) => matchupLocked(i, today)).length;
@@ -671,7 +696,7 @@ function fullCardHTML(today){
     const r = nm ? bracketPicksRows.find(x => String(x.name).toLowerCase() === nm) : null;
     return r && r.receipt ? {picks:r.picks, lockedAt:r.lockedAt, receipt:r.receipt, prevReceipt:r.prevReceipt} : null; })();
   let h = '<div class="card"><div class="rankline">🗂️ PICK THE WHOLE BRACKET</div>';
-  h += '<div class="meta">Call every matchup through the champion. <b style="color:var(--gold)">Each matchup locks on its own at 12:00 AM Pacific on its match day</b>, later matchups stay open to change until their match time. ' +
+  h += '<div class="meta">Call every matchup through the champion. <b style="color:var(--gold)">Each matchup stays open through its match day and locks at 12:00 AM Pacific when that day closes</b>, later matchups stay open to change until their own match day closes. ' +
     esc(nextLockLabel(today)) + ' Board points come from these whole-bracket picks only.</div>' +
     '<div class="progressline">' + confirmedCount + ' of 15 picked' + (selectedCount !== confirmedCount ? ' · ' + selectedCount + ' selected' : '') + (fullSavePending ? ' · saving...' : '') + ' · ' + lockedCount + ' matchup' + (lockedCount === 1 ? '' : 's') + ' locked · ' +
     fullPoints(picks, today) + ' bracket points so far</div>' +
@@ -754,10 +779,14 @@ function render(){
       const dailySealed = !!(mine && dlock && !dailyUnlocked);
       /* The matchup itself is the pick control: tap an image to pick.
          No second set of buttons repeating the same two names. */
-      const confirmedDailyPick = mine && dlock && !dailyUnlocked ? Number(String(mine.pick).replace(/^s/, "")) : null;
+      /* Daily tags mirror the bracket: untouched TAP TO PICK, tapped
+         SELECTED gold, locked PICKED · LOCKED green. After CHANGE MY
+         PICK the saved side stays PICKED · SAVED green until the new
+         pick locks, the new tap reads SELECTED gold beside it. */
+      const confirmedDailyPick = mine && dlock ? Number(String(mine.pick).replace(/^s/, "")) : null;
       h += '<div class="vs">' +
         sides.map(seed => '<button type="button" class="entrant' + (confirmedDailyPick === seed ? " on" : (draftPick === seed ? " draft" : "")) + '" data-pick="' + seed + '" aria-pressed="' + (draftPick === seed) + '"' + (dailySealed ? " disabled" : "") + '>' +
-          bigImgHTML(seed) + '<span class="pickchip">' + (confirmedDailyPick === seed ? (dlock ? "✓ PICKED · LOCKED" : "✓ PICKED · SAVED") : (draftPick === seed ? "SELECTED" : "TAP TO PICK")) + '</span>' +
+          bigImgHTML(seed) + '<span class="pickchip">' + (confirmedDailyPick === seed ? (dailySealed ? "✓ PICKED · LOCKED" : "✓ PICKED · SAVED") : (draftPick === seed ? "SELECTED" : "TAP TO PICK")) + '</span>' +
           '<span class="eblurb">' + esc(entry(seed).blurb) + '</span></button>').join('<div class="vsmid">VS</div>') + '</div>';
       const name = effectiveName();
       h += '<div class="centerbox" style="margin-top:12px">' +
