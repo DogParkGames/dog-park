@@ -239,7 +239,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S21 · December 11, 2026
+    Game build S22 · December 11, 2026
   </footer>
 </div>
 <script>
@@ -1543,12 +1543,8 @@ function myGraphsHTML(){
     const avgPts = Math.round(10 * all.reduce((s, x) => s + x.p.pts, 0) / all.length) / 10;
     h += '<div class="small" style="font-weight:800;letter-spacing:.05em;margin-top:6px">MY CALL vs THE RESULT</div><div class="small mut"><span style="color:var(--green)">❚</span> my call <span style="color:var(--gold)">❚</span> the result</div>';
     h += '<div class="small mut">Your whole archive: ' + all.length + ' graded pick' + (all.length === 1 ? "" : "s") + ' · ' + dhN + ' Direct Hit' + (dhN === 1 ? "" : "s") + ' · ' + avgPts + ' pts per pick on average. A minus result means your team lost by that many.</div>';
-    const recent = all.slice(0, 16);
-    const recentIds = {}; recent.forEach(x => { recentIds[x.id] = 1; });
-    const dhExtra = all.filter(x => x.p.dh && !recentIds[x.id]);
-    const shown = recent.concat(dhExtra);
-    if(dhExtra.length) h += '<div class="small mut">Bars show your last 16 graded picks plus every Direct Hit, so a Direct Hit never falls off the graph. The summary above covers the whole archive.</div>';
-    else if(all.length > 16) h += '<div class="small mut">Bars show your last 16 graded picks; the summary above covers the whole archive.</div>';
+    const shown = all.slice(0, 16);
+    if(all.length > 16) h += '<div class="small mut">Bars show your last 16 graded picks; the summary above covers the whole archive.</div>';
     const items = shown.map(x => {
       const res = x.p.sport === "UFC" ? x.p.actualMargin : (x.p.win ? x.p.actualMargin : -x.p.actualMargin);
       const lab = x.p.sport === "UFC" ? (x.p.awayName + " vs " + x.p.homeName) : (x.p.awayAbbr + " at " + x.p.homeAbbr);
