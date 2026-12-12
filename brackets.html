@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BRACKETS: Greatest Character in Star Wars, from Dog Park</title>
-<meta name="description" content="BRACKETS from Dog Park. Greatest Character in Star Wars: 16 cult classic characters seeded, one faceoff a day. Pick who wins today, winners advance weekly. Free to play.">
+<meta name="description" content="BRACKETS from Dog Park. Greatest Character in Star Wars: 16 characters seeded, one faceoff a day. Pick who wins today, winners advance weekly. Free to play.">
 <meta property="og:title" content="BRACKETS">
 <meta property="og:description" content="One faceoff a day. Pick who wins today. Winners advance weekly.">
 <meta property="og:type" content="website">
@@ -73,9 +73,9 @@ footer a{color:var(--gold)}
 </header>
 <div id="app"><div class="card centerbox">Loading the bracket...</div></div>
 <footer>
-  Free to play, bragging rights only. The cult classics bracket lives here; sports brackets live in their own sport tabs in season.<br>
+  Free to play, bragging rights only. Sports brackets live in their own sport tabs in season.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
-  BRACKETS build B2 · December 11, 2026
+  BRACKETS build B3 · December 11, 2026
 </footer>
 </div>
 <script>
@@ -89,7 +89,7 @@ footer a{color:var(--gold)}
      1 final, 15 days total. A round's results post when its
      last faceoff closes, and its winners advance together.
    - entries: 16, in seed order 1 to 16.
-   Cult classics line. Seeded by Shane, 2026-12-11.
+   Seeded by Shane, 2026-12-11.
    Entry images live in brackets-img/s1.jpg to s16.jpg.
    ============================================================ */
 const BRACKET = {
@@ -306,7 +306,7 @@ function render(){
       '<div style="margin-top:8px;font-family:Oswald,sans-serif;font-size:34px;color:var(--gold)">' +
       (champ ? '#' + champ + ' ' + esc(entry(champ).name) : "To be decided") + '</div>' +
       (champ && entry(champ).img ? '<img class="champimg" src="' + esc(entry(champ).img) + '" alt="' + esc(entry(champ).name) + '" loading="lazy">' : '') +
-      '<div class="small mut" style="margin-top:6px">' + esc(BRACKET.theme) + ' is in the books. The next cult classics bracket drops soon.</div></div>';
+      '<div class="small mut" style="margin-top:6px">' + esc(BRACKET.theme) + ' is in the books. The next bracket drops soon.</div></div>';
   } else {
     const f = FACEOFFS[dayIndex];
     const sides = faceoffSides(f, today);
