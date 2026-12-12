@@ -29,91 +29,11 @@ header.top{text-align:center; padding:26px 10px 8px}
 .logo .y{color:var(--green)}
 .tagline{color:var(--mut); font-weight:700; margin-top:6px; font-size:15px}
 .tagline b{color:var(--gold)}
-/* Slideable tab strip (Shane, 2026-12-11): swipe or drag like the calendar
-   day row, snap to boxes, edge fade and arrows hint at more boxes. */
-.sportwrap{position:relative; margin:18px 0 6px}
-nav.sports{display:flex; flex-wrap:nowrap; gap:8px; overflow-x:auto; overflow-y:hidden;
-  padding:12px 38px 14px; scroll-snap-type:x proximity; scrollbar-width:none;
-  -webkit-overflow-scrolling:touch; cursor:grab; touch-action:pan-x pan-y;
-  mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
-nav.sports::-webkit-scrollbar{display:none}
-nav.sports.dragging{cursor:grabbing; scroll-snap-type:none}
-nav.sports button{flex:none; scroll-snap-align:center; white-space:nowrap}
-.sportarrow{position:absolute; top:50%; transform:translateY(-50%); z-index:3; width:30px; height:52px;
-  border-radius:12px; border:1px solid rgba(242,193,78,.55); background:rgba(8,26,17,.88);
-  color:var(--gold); font-size:20px; font-weight:900; cursor:pointer; line-height:1}
-.sportarrow.left{left:0} .sportarrow.right{right:0}
-.sporthint{text-align:center; color:var(--mut); font-size:11px; font-weight:700; letter-spacing:1.5px; margin-top:-4px}
-/* Globe swirl selection boxes (Shane, 2026-12-11): no old style buttons.
-   The swirl layer itself rotates around the heading at the container center:
-   an oversized square pseudo element centered behind the stationary label,
-   transform-rotated and clipped by the box, with bright orbit beads that
-   visibly circle the heading. Selected box orbits bright and fast. */
-@keyframes globeorbit{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-@keyframes myparkglow{0%,100%{box-shadow:0 0 0 2px rgba(242,193,78,.6),0 0 16px rgba(242,193,78,.5)}50%{box-shadow:0 0 0 2px rgba(242,193,78,.95),0 0 30px rgba(242,193,78,.85)}}
-nav.sports button{position:relative; isolation:isolate; overflow:hidden; font-family:Oswald,sans-serif; font-size:16px; letter-spacing:1px;
-  padding:13px 18px; min-height:50px; border-radius:16px; border:1px solid rgba(255,255,255,.22);
-  background:#0c2417; color:#fff; cursor:pointer; text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.65);
-  transition:transform .18s ease, box-shadow .18s ease}
-nav.sports button::before{content:""; position:absolute; left:50%; top:50%; width:320%; aspect-ratio:1; z-index:-2; border-radius:50%;
-  transform:translate(-50%,-50%); transform-origin:50% 50%; will-change:transform;
-  background:
-    radial-gradient(circle at 58% 42%, rgba(255,255,255,.98) 0 4px, rgba(255,243,196,.85) 7px, transparent 15px),
-    radial-gradient(circle at 42% 58%, rgba(242,193,78,.95) 0 3px, rgba(242,193,78,.55) 6px, transparent 13px),
-    repeating-radial-gradient(circle at 50% 50%, transparent 0 13px, rgba(0,0,0,.20) 13px 15px, transparent 15px 28px),
-    conic-gradient(from 0deg at 50% 50%, #0e3d24, var(--green) 18%, #7a5a12 38%, var(--gold) 52%, #123524 68%, #2fbf71 84%, #0e3d24);
-  filter:saturate(.7) brightness(.82);
-  animation:globeorbit 9s linear infinite}
-nav.sports button::after{content:""; position:absolute; inset:0; z-index:-1; border-radius:16px;
-  background:
-    radial-gradient(ellipse 48% 40% at 50% 50%, transparent 60%, rgba(255,243,196,.50) 63%, transparent 67%),
-    radial-gradient(ellipse 72% 58% at 50% 50%, rgba(0,0,0,.52), rgba(0,0,0,.18) 62%, transparent 82%),
-    repeating-linear-gradient(90deg, transparent 0 17px, rgba(255,255,255,.10) 17px 18px, transparent 18px 36px),
-    repeating-linear-gradient(0deg, transparent 0 11px, rgba(255,255,255,.09) 11px 12px, transparent 12px 24px),
-    radial-gradient(circle at 28% 18%, rgba(255,255,255,.38), transparent 42%),
-    radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(0,0,0,.55) 100%)}
-nav.sports button:nth-child(2)::before{animation-delay:-2s}
-nav.sports button:nth-child(3)::before{animation-delay:-4s}
-nav.sports button:nth-child(4)::before{animation-delay:-6s}
-nav.sports button:nth-child(5)::before{animation-delay:-8s}
-nav.sports button:nth-child(6)::before{animation-delay:-10s}
-nav.sports button:nth-child(7)::before{animation-delay:-12s}
-nav.sports button:nth-child(8)::before{animation-delay:-3s}
-nav.sports button:nth-child(9)::before{animation-delay:-7s}
-nav.sports button:nth-child(10)::before{animation-delay:-5s}
-nav.sports button:nth-child(11)::before{animation-delay:-9s}
-nav.sports button:hover,nav.sports button:active{transform:scale(1.05)}
-nav.sports button:hover::before,nav.sports button:active::before{animation-duration:2.5s; filter:saturate(1.15) brightness(1.05)}
-nav.sports button.on{font-weight:700; transform:scale(1.07); box-shadow:0 0 0 2px rgba(47,191,113,.85),0 0 24px rgba(47,191,113,.75)}
-nav.sports button.on::before{animation-duration:3s; filter:saturate(1.3) brightness(1.18);
-  background:
-    radial-gradient(circle at 58% 42%, rgba(255,255,255,.98) 0 4px, rgba(255,243,196,.85) 7px, transparent 15px),
-    radial-gradient(circle at 42% 58%, rgba(242,193,78,.95) 0 3px, rgba(242,193,78,.55) 6px, transparent 13px),
-    repeating-radial-gradient(circle at 50% 50%, transparent 0 13px, rgba(0,0,0,.16) 13px 15px, transparent 15px 28px),
-    conic-gradient(from 0deg at 50% 50%, var(--green), #fff3c4, var(--gold), #0e3d24, #2fbf71, #ffe89a, var(--green))}
-nav.sports button.live.on{box-shadow:0 0 0 2px rgba(255,82,82,.9),0 0 24px rgba(255,82,82,.75)}
-nav.sports button.live.on::before{
-  background:
-    radial-gradient(circle at 58% 42%, rgba(255,255,255,.98) 0 4px, rgba(255,243,196,.85) 7px, transparent 15px),
-    radial-gradient(circle at 42% 58%, rgba(242,193,78,.95) 0 3px, rgba(242,193,78,.55) 6px, transparent 13px),
-    repeating-radial-gradient(circle at 50% 50%, transparent 0 13px, rgba(0,0,0,.16) 13px 15px, transparent 15px 28px),
-    conic-gradient(from 0deg at 50% 50%, var(--red), #ffd0d0, #7a1212, var(--gold), var(--red))}
-nav.sports button.mypark{font-weight:700; animation:myparkglow 2.6s ease-in-out infinite}
-nav.sports button.mypark::before{animation-duration:4s; filter:saturate(1.35) brightness(1.22);
-  background:
-    radial-gradient(circle at 58% 42%, rgba(255,255,255,.98) 0 4px, rgba(255,243,196,.85) 7px, transparent 15px),
-    radial-gradient(circle at 42% 58%, rgba(242,193,78,.95) 0 3px, rgba(242,193,78,.55) 6px, transparent 13px),
-    repeating-radial-gradient(circle at 50% 50%, transparent 0 13px, rgba(90,58,0,.22) 13px 15px, transparent 15px 28px),
-    conic-gradient(from 0deg at 50% 50%, #fff3c4, var(--gold), #7a5a12, var(--green), #ffe89a, var(--gold), #fff3c4)}
-nav.sports button.mypark.on{transform:scale(1.09)}
-nav.sports button.mypark.on::before{animation-duration:2.2s; filter:saturate(1.5) brightness(1.35)}
-nav.sports button .paw{margin-right:6px}
-@media (prefers-reduced-motion: reduce){
-  nav.sports button::before{animation:none}
-  nav.sports button.mypark{animation:none; box-shadow:0 0 0 2px rgba(242,193,78,.8),0 0 20px rgba(242,193,78,.6)}
-  nav.sports button{transition:none}
-}
+nav.sports{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:18px 0 6px}
+nav.sports button{font-family:Oswald,sans-serif; font-size:16px; letter-spacing:1px; padding:10px 16px; border-radius:999px;
+  border:2px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer}
+nav.sports button.on{background:var(--green); border-color:var(--green); color:#08130c; font-weight:700}
+nav.sports button.live.on{background:var(--red); border-color:var(--red); color:#fff}
 .daynav{display:flex; gap:6px; overflow-x:auto; padding:4px 2px 10px; margin:0 0 4px; scrollbar-width:thin}
 .daynav button{flex:none; font-family:Oswald,sans-serif; font-size:13px; letter-spacing:.5px; padding:7px 12px; border-radius:999px;
   border:2px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; white-space:nowrap}
@@ -294,12 +214,7 @@ input,textarea,select,button{max-width:100%}
     <div class="logo">DOG <span class="y">PARK</span></div>
     <div class="tagline">Pick the winner. Call the margin. <b>Measure up.</b></div>
   </header>
-  <div class="sportwrap">
-    <button class="sportarrow left" id="sportLeft" aria-label="Slide tabs left">&#8249;</button>
-    <nav class="sports" id="sportNav" aria-label="Park sections, slide sideways"></nav>
-    <button class="sportarrow right" id="sportRight" aria-label="Slide tabs right">&#8250;</button>
-  </div>
-  <div class="sporthint">SLIDE &#8596; FOR MORE</div>
+  <nav class="sports" id="sportNav"></nav>
   <div class="updated" id="updatedLine">Loading games...</div>
   <main id="view"></main>
   <div class="modal" id="welcomeModal" style="display:none">
@@ -324,7 +239,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S27 · December 11, 2026
+    Game build S28 · December 11, 2026
   </footer>
 </div>
 <script>
@@ -990,38 +905,6 @@ function wireTalkDeletes(root){
     } else { btn.textContent = "✕ DELETE"; if(res && res.why === "Verified members only." && save.member){ brainAuthFailed = true; alert("The Park Brain does not recognize this device’s sign-in. Use the RE-VERIFY THIS DEVICE card at the top of MY PARK to email yourself a fresh code, then deletes will work."); render(); } else alert((res && res.why) || "That did not delete."); }
   }));
 }
-let navCenteredView = null;
-function wireSportStrip(nav){
-  if(nav.dataset.wired) return;
-  nav.dataset.wired = "1";
-  let down = false, startX = 0, startScroll = 0, moved = false;
-  nav.addEventListener("pointerdown", e => {
-    if(e.pointerType === "touch") return;
-    down = true; moved = false; startX = e.clientX; startScroll = nav.scrollLeft;
-  });
-  nav.addEventListener("pointermove", e => {
-    if(!down) return;
-    const dx = e.clientX - startX;
-    if(Math.abs(dx) > 5){ moved = true; nav.classList.add("dragging"); }
-    if(moved) nav.scrollLeft = startScroll - dx;
-  });
-  const endDrag = () => { down = false; nav.classList.remove("dragging"); };
-  nav.addEventListener("pointerup", endDrag);
-  nav.addEventListener("pointercancel", endDrag);
-  nav.addEventListener("pointerleave", endDrag);
-  nav.addEventListener("click", e => {
-    if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; }
-  }, true);
-  nav.addEventListener("wheel", e => {
-    if(nav.scrollWidth <= nav.clientWidth) return;
-    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if(d){ nav.scrollLeft += d; e.preventDefault(); }
-  }, {passive:false});
-  const slide = dir => nav.scrollBy({left: dir * 280, behavior:"smooth"});
-  const bl = document.getElementById("sportLeft"), br = document.getElementById("sportRight");
-  if(bl) bl.addEventListener("click", () => slide(-1));
-  if(br) br.addEventListener("click", () => slide(1));
-}
 function renderNav(){
   const nav = document.getElementById("sportNav");
   let h = "";
@@ -1029,22 +912,11 @@ function renderNav(){
     h += '<button data-view="' + k + '" class="' + (view === k ? "on" : "") + '">' + SPORTS[k].label + '</button>';
   }
   h += '<button data-view="LIVE" class="live ' + (view === "LIVE" ? "on" : "") + '"><span class="dot"></span>LIVE</button>';
-  h += '<button data-view="YARD" class="mypark' + (view === "YARD" ? " on" : "") + '"><span class="paw">\ud83d\udc3e</span>MY PARK</button>';
+  h += '<button data-view="YARD" class="' + (view === "YARD" ? "on" : "") + '">MY PARK</button>';
   h += '<button data-yardstick="1">THE YARDSTICK</button>';
   h += '<button data-brackets="1">BRACKETS</button>';
   nav.innerHTML = h;
   nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { if(b.dataset.yardstick){ location.href = "yardstick.html"; return; } if(b.dataset.brackets){ location.href = "brackets.html"; return; } view = b.dataset.view; refresh(true); }));
-  wireSportStrip(nav);
-  if(navCenteredView !== view){
-    const first = navCenteredView === null;
-    navCenteredView = view;
-    const on = nav.querySelector("button.on");
-    if(on){
-      const target = on.offsetLeft - nav.clientWidth / 2 + on.clientWidth / 2;
-      if(first || !nav.scrollTo) nav.scrollLeft = target;
-      else nav.scrollTo({left: target, behavior:"smooth"});
-    }
-  }
 }
 function setUpdated(){
   const el = document.getElementById("updatedLine");
