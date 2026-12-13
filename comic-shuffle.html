@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICON CLASH - Comic Shuffle Demo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#2b3038;color:#f5f1e6;font-family:Arial,Helvetica,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:14px}
+h1{margin:6px 0 2px;font-size:34px;letter-spacing:1px;color:#ffd75e;text-align:center}
+.sub{text-align:center;color:#cfd6df;margin:0 0 12px}
+.card{background:#1e232b;border:2px solid #ffd75e;border-radius:14px;padding:14px;margin:12px 0}
+.sponsor{display:flex;gap:12px;align-items:center;border:2px dashed #ffd75e;border-radius:12px;padding:10px;background:#252b34}
+.sponsor .box{font-size:44px;background:#2b3038;border:2px solid #ffd75e;border-radius:10px;padding:8px 12px}
+.sponsor a{color:#ffd75e}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;font-weight:700;border-radius:10px;border:2px solid #ffd75e;background:#123d24;color:#fff;padding:12px 16px;cursor:pointer;min-height:48px}
+button:disabled{opacity:.35;cursor:default}
+button.gold{background:#8a6d00}
+button.pick{background:#252b34;font-size:20px}
+button.pick.sel{background:#123d24;outline:3px solid #7CFC9A}
+.meterwrap{background:#111;border:2px solid #888;border-radius:10px;height:28px;overflow:hidden}
+.meter{height:100%;width:0;background:linear-gradient(90deg,#2e9e57,#ffd75e);transition:width .3s}
+.meterlabel{text-align:center;font-weight:700;margin:6px 0}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{min-height:118px;border:3px dashed #8b95a3;border-radius:12px;padding:8px;text-align:center;background:#171c22}
+.slot.filled{border-style:solid;border-color:#7CFC9A}
+.slot .num{color:#ffd75e;font-weight:700}
+.slot .art{font-size:38px;line-height:1.2}
+.slot .cap{font-size:14px;color:#e8e2d2}
+.panels{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.panel{background:#f7ecd2;color:#1c1c1c;border:3px solid #111;border-radius:6px;padding:10px;text-align:center;cursor:pointer;box-shadow:4px 4px 0 #111}
+.panel .art{font-size:44px;line-height:1.25}
+.panel .cap{font-weight:700;font-size:15px}
+.panel .speech{font-style:italic;color:#7a1f1f;font-weight:700}
+.panel.used{opacity:.25;pointer-events:none}
+@media(max-width:560px){.slots{grid-template-columns:repeat(2,1fr)}h1{font-size:28px}.panel .art{font-size:36px}}
+.hpwrap{background:#111;border:2px solid #888;border-radius:8px;height:20px;overflow:hidden;min-width:140px}
+.hp{height:100%;background:#d64545;transition:width .3s}
+.hp.hero{background:#2e9e57}
+.fighters{display:flex;justify-content:space-around;text-align:center;font-size:20px;font-weight:700;gap:10px}
+.fighters .big{font-size:72px}
+.log{background:#111;border-radius:10px;padding:10px;min-height:64px;white-space:pre-line}
+.hidden{display:none}
+.shelf{font-size:18px;line-height:1.7}
+footer{text-align:center;color:#9aa4b1;padding:16px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>ICON CLASH</h1>
+<p class="sub">The comic is shuffled. Put the story in order. Reading charges your fight meter.</p>
+<div class="sponsor"><div class="box">🐾</div><div><b>SPONSOR</b> · Sponsor space available. Your logo and your message here in the arena. Contact <a href="mailto:strongmindgrow@gmail.com?subject=Icon%20Clash%20sponsor%20space">strongmindgrow@gmail.com</a></div></div>
+
+<div class="card"><h2>1. Pick your fighter</h2><div class="row" id="fighters"></div></div>
+
+<div class="card">
+<div class="meterlabel">FIGHT METER <span id="meterNum">0</span> / 100</div>
+<div class="meterwrap"><div class="meter" id="meterBar"></div></div>
+<p id="status">Pick a fighter, then tap panels in story order, 1 to 6.</p>
+</div>
+
+<div class="card">
+<h2>2. The shuffled issue</h2>
+<div class="slots" id="slots"></div>
+<p><b>Tap panels in story order:</b></p>
+<div class="panels" id="panels"></div>
+<div class="row" style="margin-top:12px">
+<button id="undoBtn">UNDO</button>
+<button id="lockBtn" class="gold" disabled>LOCK THE PAGE</button>
+</div>
+</div>
+
+<div class="card">
+<h2>Scene puzzles inside the panels</h2>
+<p><b>Odd one out</b> in the park crowd. Tap the odd icon. Right: +12 meter. Wrong: -10.</p>
+<div class="row" id="oddRow"></div>
+<p><b>Pattern finish</b> in the speech bubble: 🔥 💧 🔥 💧 🔥 ❓</p>
+<div class="row" id="patRow"></div>
+<h3>Branch panel</h3>
+<p>The villain runs. Which caption do you choose? Either way: +5 meter.</p>
+<div class="row">
+<button class="branch" data-b="rooftops">🌆 Chase over the rooftops</button>
+<button class="branch" data-b="alley">🏮 Cut through the lantern alley</button>
+</div>
+</div>
+
+<div class="card hidden" id="fightCard">
+<h2>3. Final panel: the fight</h2>
+<div class="fighters">
+<div><div class="big" id="heroArt">🐶</div><div id="heroName">Hero</div>
+<div class="hpwrap"><div class="hp hero" id="heroHp" style="width:100%"></div></div><div id="heroHpNum">100 HP</div></div>
+<div style="align-self:center;font-size:30px">VS</div>
+<div><div class="big">🦹</div><div>The Moon Thief</div>
+<div class="hpwrap"><div class="hp" id="vilHp" style="width:100%"></div></div><div id="vilHpNum">100 HP</div></div>
+</div>
+<div class="row" style="margin-top:12px">
+<button id="strikeBtn">STRIKE · 30 meter</button>
+<button id="guardBtn">GUARD · 10 meter</button>
+<button id="specialBtn" class="gold">SPECIAL · 100 meter</button>
+<button id="chargeBtn">CHARGE · panel puzzle</button>
+</div>
+<div id="chargeBox" class="hidden">
+<p><b>Charge combo:</b> tap <span id="comboShow"></span> in order. Each right tap +12 meter. Every 3rd right tap, the villain hits you.</p>
+<div class="row" id="comboRow"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Your shelf</h2>
+<div class="shelf" id="shelf"></div>
+<p id="wallet"></p>
+<div class="row"><button id="shareBtn">SHARE IMAGE</button><button id="againBtn">PLAY AGAIN</button></div>
+</div>
+
+<div class="card"><h2>Move log</h2><div class="log" id="log"></div></div>
+<footer>ICON CLASH comic shuffle demo IC2 · December 13, 2026 · Practice demo, no accounts, no sales</footer>
+</div>
+<script>
+"use strict";
+var FIGHTERS=[{e:"🐶",n:"Park Pup"},{e:"🦊",n:"Flame Fox"},{e:"🦄",n:"Neon Unicorn"},{e:"🐲",n:"Gold Dragon"}];
+var PANELS=[
+ {id:1,art:"🌅🏞️🚪",cap:"Dawn. The park gate creaks open.",speech:"A new day in the Park!"},
+ {id:2,art:"🗺️🐾🐾",cap:"A map blows in. Paw prints lead away.",speech:"Whose tracks are these?"},
+ {id:3,art:"🔑🌉🌊",cap:"Under the bridge, a brass key glints.",speech:"This unlocks something."},
+ {id:4,art:"🦹🌙💨",cap:"The Moon Thief steals the moon and runs!",speech:"Catch me if you can!"},
+ {id:5,art:"🏮🐈🦉",cap:"Allies light the way through the dark.",speech:"We stand with you!"},
+ {id:6,art:"🏟️⚔️🦹",cap:"The arena. The Moon Thief waits.",speech:"Final panel. Fight!"}
+];
+var EARN_POOL=[
+ {e:"🐢",n:"Turbo Turtle",r:"Common",cap:10000},
+ {e:"🦉",n:"Night Owl",r:"Common",cap:10000},
+ {e:"🐙",n:"Ink Octopus",r:"Rare",cap:100},
+ {e:"🦁",n:"Solar Lion",r:"Rare",cap:100},
+ {e:"🐺",n:"Moon Wolf",r:"Epic",cap:25},
+ {e:"🦅",n:"Storm Eagle",r:"Epic",cap:25}
+];
+var S={hero:null,meter:0,order:[],locked:false,oddDone:false,patDone:false,branch:null,
+ heroHp:100,vilHp:100,guard:false,fightOver:false,chargeCount:0,combo:[],comboIdx:0,lastResult:""};
+var store={shelf:[],shards:0,sparks:0,editions:{}};
+try{var saved=JSON.parse(localStorage.getItem("iconClashDemo")||"null");if(saved)store=saved;}catch(e){}
+function save(){try{localStorage.setItem("iconClashDemo",JSON.stringify(store));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function log(m){$("log").textContent+=($("log").textContent?"\n":"")+m;}
+function addMeter(d,why){S.meter=Math.max(0,Math.min(100,S.meter+d));log(why+" ("+(d>=0?"+":"")+d+" meter, now "+S.meter+")");render();}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+ if(a.every(function(p,i){return p.id===i+1;}))return shuffle(a);return a;}
+var shuffled=shuffle(PANELS);
+function render(){
+ $("meterNum").textContent=S.meter;$("meterBar").style.width=S.meter+"%";
+ var slots=$("slots");slots.innerHTML="";
+ for(var i=0;i<6;i++){var d=document.createElement("div");d.className="slot"+(S.order[i]?" filled":"");
+  if(S.order[i]){var p=PANELS[S.order[i]-1];d.innerHTML='<div class="num">SLOT '+(i+1)+'</div><div class="art">'+p.art+'</div><div class="cap">'+p.cap+'</div>';}
+  else d.innerHTML='<div class="num">SLOT '+(i+1)+'</div><div class="art">❓</div><div class="cap">waiting for a panel</div>';
+  slots.appendChild(d);}
+ var panels=$("panels");panels.innerHTML="";
+ shuffled.forEach(function(p){var d=document.createElement("div");d.className="panel"+(S.order.indexOf(p.id)>=0?" used":"");
+  d.innerHTML='<div class="art">'+p.art+'</div><div class="cap">'+p.cap+'</div><div class="speech">"'+p.speech+'"</div>';
+  d.onclick=function(){placePanel(p.id);};panels.appendChild(d);});
+ $("lockBtn").disabled=!(S.hero&&S.order.length===6&&!S.locked);
+ $("undoBtn").disabled=S.locked||S.order.length===0;
+ $("heroHp").style.width=Math.max(0,S.heroHp)+"%";$("vilHp").style.width=Math.max(0,S.vilHp)+"%";
+ $("heroHpNum").textContent=Math.max(0,S.heroHp)+" HP";$("vilHpNum").textContent=Math.max(0,S.vilHp)+" HP";
+ if(S.hero){$("heroArt").textContent=S.hero.e;$("heroName").textContent=S.hero.n;}
+ $("strikeBtn").disabled=S.fightOver||S.meter<30;
+ $("guardBtn").disabled=S.fightOver||S.meter<10;
+ $("specialBtn").disabled=S.fightOver||S.meter<100;
+ $("chargeBtn").disabled=S.fightOver;
+ $("shelf").innerHTML=store.shelf.length?store.shelf.map(function(x){return x.e+" <b>"+x.n+"</b> · "+x.r+" · edition #"+x.ed+" of "+x.cap;}).join("<br>"):"No icons yet. Win the fight to earn your first scarce icon.";
+ $("wallet").textContent="Shards: "+store.shards+" · Sparks: "+store.sparks+" · Forge a Rare at 300 shards (named before paying, later build).";
+}
+FIGHTERS.forEach(function(f){var b=document.createElement("button");b.className="pick";b.textContent=f.e+" "+f.n;
+ b.onclick=function(){S.hero=f;document.querySelectorAll(".pick").forEach(function(x){x.classList.remove("sel");});b.classList.add("sel");
+  $("status").textContent=f.n+" is your hero. Tap panels in story order, 1 to 6.";log("Hero picked: "+f.e+" "+f.n);render();};
+ $("fighters").appendChild(b);});
+function placePanel(id){if(S.locked||S.order.indexOf(id)>=0||S.order.length>=6)return;
+ if(!S.hero){$("status").textContent="Pick your fighter first.";return;}
+ S.order.push(id);log("Panel placed in slot "+S.order.length+": "+PANELS[id-1].cap);render();}
+$("undoBtn").onclick=function(){if(!S.locked&&S.order.length){S.order.pop();render();}};
+$("lockBtn").onclick=function(){if(S.locked||S.order.length!==6)return;S.locked=true;
+ var right=0;S.order.forEach(function(id,i){if(id===i+1)right++;});
+ log("Page locked. "+right+" of 6 panels in true slots.");
+ addMeter(right*10-(6-right)*8,"Story order scored");
+ if(right===6)addMeter(20,"Clean page bonus");
+ $("status").textContent="Page locked: "+right+" of 6 right. The final panel breaks into the fight!";
+ $("fightCard").classList.remove("hidden");render();
+ if($("fightCard").scrollIntoView)$("fightCard").scrollIntoView({behavior:"smooth"});};
+["🐶","🐶","🐶","🐱","🐶","🐶","🐶","🐶","🐶"].forEach(function(e){
+ var b=document.createElement("button");b.className="pick";b.textContent=e;
+ b.onclick=function(){if(S.oddDone)return;
+  if(e==="🐱"){S.oddDone=true;b.classList.add("sel");addMeter(12,"Odd one out solved");}
+  else addMeter(-10,"Odd one out wrong tap");};
+ $("oddRow").appendChild(b);});
+["🔥","💧","⭐"].forEach(function(e){var b=document.createElement("button");b.className="pick";b.textContent=e;
+ b.onclick=function(){if(S.patDone)return;
+  if(e==="💧"){S.patDone=true;b.classList.add("sel");addMeter(12,"Pattern finish solved");}
+  else addMeter(-10,"Pattern finish wrong tap");};
+ $("patRow").appendChild(b);});
+document.querySelectorAll(".branch").forEach(function(b){b.onclick=function(){
+ if(S.branch)return;S.branch=b.getAttribute("data-b");b.classList.add("sel");
+ addMeter(5,"Branch choice: "+S.branch);};});
+function enemyHit(){if(S.vilHp<=0||S.heroHp<=0)return;
+ var dmg=15+Math.floor(Math.random()*7);
+ if(S.guard){dmg=Math.ceil(dmg/2);S.guard=false;log("Guard halves the hit.");}
+ S.heroHp-=dmg;log("🦹 Moon Thief hits for "+dmg+". Hero HP "+Math.max(0,S.heroHp)+".");checkEnd();render();}
+function checkEnd(){if(S.fightOver)return;
+ if(S.vilHp<=0){S.fightOver=true;win();}
+ else if(S.heroHp<=0){S.fightOver=true;lose();}}
+function win(){S.lastResult="WIN";
+ var owned=store.shelf.map(function(x){return x.n;});
+ var pool=EARN_POOL.filter(function(x){return owned.indexOf(x.n)<0;});
+ var msg="🏆 WIN! The moon is back over the Park.";
+ if(pool.length){var icon=pool[Math.floor(Math.random()*pool.length)];
+  store.editions[icon.n]=(store.editions[icon.n]||0)+1;
+  var ed=store.editions[icon.n];
+  store.shelf.push({e:icon.e,n:icon.n,r:icon.r,cap:icon.cap,ed:ed});
+  msg+=" Earned icon: "+icon.e+" "+icon.n+" ("+icon.r+", edition #"+ed+" of "+icon.cap+").";}
+ else{store.sparks+=50;msg+=" Shelf complete, so +50 Sparks instead of a duplicate.";}
+ store.shards+=15;store.sparks+=30;save();
+ msg+=" +15 shards, +30 Sparks.";
+ log(msg);$("status").textContent=msg;render();}
+function lose(){S.lastResult="LOSS";store.shards+=5;store.sparks+=10;save();
+ var msg="💥 The Moon Thief wins this issue. Loss still earns +5 shards, +10 Sparks. Play again, read the story cleaner.";
+ log(msg);$("status").textContent=msg;render();}
+$("strikeBtn").onclick=function(){if(S.meter<30||S.fightOver)return;S.meter-=30;
+ var dmg=18+Math.floor(Math.random()*7);S.vilHp-=dmg;
+ log(S.hero.e+" Strike hits for "+dmg+". Villain HP "+Math.max(0,S.vilHp)+".");checkEnd();if(!S.fightOver)enemyHit();render();};
+$("guardBtn").onclick=function(){if(S.meter<10||S.fightOver)return;S.meter-=10;S.guard=true;
+ S.heroHp=Math.min(100,S.heroHp+8);log("🛡️ Guard. +8 HP, next enemy hit halved.");enemyHit();render();};
+$("specialBtn").onclick=function(){if(S.meter<100||S.fightOver)return;S.meter-=100;S.vilHp-=55;
+ log("🌟 SPECIAL hits for 55! Villain HP "+Math.max(0,S.vilHp)+".");checkEnd();if(!S.fightOver)enemyHit();render();};
+$("chargeBtn").onclick=function(){if(S.fightOver)return;
+ var icons=["🔥","💧","⭐","🌙","🐾"];S.combo=[];S.comboIdx=0;
+ for(var i=0;i<3;i++)S.combo.push(icons[Math.floor(Math.random()*icons.length)]);
+ $("comboShow").textContent=S.combo.join(" ");
+ var row=$("comboRow");row.innerHTML="";
+ icons.forEach(function(e){var b=document.createElement("button");b.className="pick";b.textContent=e;
+  b.onclick=function(){if(S.fightOver)return;
+   if(e===S.combo[S.comboIdx]){S.comboIdx++;S.chargeCount++;addMeter(12,"Charge tap right");
+    if(S.chargeCount%3===0){log("Charging draws a hit!");enemyHit();}
+    if(S.comboIdx>=3){addMeter(10,"Combo clear bonus");$("chargeBox").classList.add("hidden");log("Combo clear. Meter "+S.meter+".");}}
+   else{addMeter(-10,"Charge tap wrong, combo restarts");S.comboIdx=0;}
+   render();};
+  row.appendChild(b);});
+ $("chargeBox").classList.remove("hidden");log("Charge puzzle open: "+S.combo.join(" "));render();};
+$("againBtn").onclick=function(){location.reload();};
+$("shareBtn").onclick=function(){
+ var c=document.createElement("canvas");c.width=1080;c.height=1920;var x=c.getContext("2d");
+ x.fillStyle="#2b3038";x.fillRect(0,0,1080,1920);
+ x.strokeStyle="#ffd75e";x.lineWidth=18;x.strokeRect(36,36,1008,1848);
+ x.fillStyle="#ffd75e";x.textAlign="center";x.font="bold 92px Arial";x.fillText("ICON CLASH",540,190);
+ x.font="240px Arial";x.fillText(S.hero?S.hero.e:"🐾",540,520);
+ x.fillStyle="#f5f1e6";x.font="bold 64px Arial";
+ x.fillText(S.hero?S.hero.n:"Pick your fighter",540,640);
+ x.font="52px Arial";
+ x.fillText(S.lastResult?("Result: "+S.lastResult):"Comic shuffle demo",540,760);
+ x.fillText("Meter: "+S.meter+" / 100",540,860);
+ x.fillText("Icons on shelf: "+store.shelf.length,540,960);
+ x.fillText("Shards: "+store.shards+"  Sparks: "+store.sparks,540,1060);
+ x.fillStyle="#2e9e57";x.fillRect(36,1660,1008,224);
+ x.fillStyle="#fff";x.font="bold 54px Arial";x.fillText("Put the story in order.",540,1760);
+ x.font="44px Arial";x.fillText("Reading charges the meter.",540,1830);
+ c.toBlob(function(blob){var file=new File([blob],"icon-clash.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   navigator.share({files:[file],title:"ICON CLASH"}).catch(function(){});
+  }else{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="icon-clash.png";a.click();
+   $("status").textContent="Image saved. Post it from your photos.";}});};
+render();
+log("Issue shuffled. Six panels, one story. Read it right, charge the meter, win the icon.");
+</script>
+</body>
+</html>
