@@ -110,7 +110,7 @@ footer a{color:var(--gold)}
 <footer>
   Free to play, bragging rights only. Scores and schedules live from the ESPN feed.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em.<br>
-  The Yardstick build Y9 · December 12, 2026
+  The Yardstick build Y10 · December 12, 2026
 </footer>
 </div>
 <script>
@@ -496,6 +496,8 @@ function render(){
           ? '<button class="btn" id="changeBtn"' + (signedIn() ? "" : " disabled") + '>CHANGE MY CALL</button>'
           : '<button class="btn" id="callBtn" ' + ((draftCall() && signedIn()) ? "" : "disabled") + '>LOCK MY CALL</button>') +
         '<button class="btn ghost" id="shareBtn">SHARE MY CALL</button>' +
+        '<button class="btn ghost" id="postImgBtn">POST IMAGE</button>' +
+        '<button class="btn ghost" id="storyImgBtn">STORY / REEL / TIKTOK IMAGE</button>' +
         (msg ? '<div class="small" style="margin-top:8px;color:' + (msgErr ? 'var(--red)' : 'var(--gold)') + ';font-weight:800">' + esc(msg) + '</div>' : '') +
         (msgErr && draftCall() ? '<button class="btn" id="retryBtn">RETRY LOCK</button>' : '') +
         (storageBlocked ? '<div class="small mut" style="margin-top:8px">This browser blocks storage, so your call is kept on the server under your @name. Use the same @name to see it.</div>' : '') +
@@ -511,7 +513,9 @@ function render(){
       } else {
         h += '<div class="callread">Calls are locked for today. Tomorrow\'s Yardstick drops in the morning.</div>';
       }
-      h += '<div class="centerbox"><button class="btn ghost" id="shareBtn">SHARE THE GAME</button></div>';
+      h += '<div class="centerbox"><button class="btn ghost" id="shareBtn">SHARE THE GAME</button>' +
+        '<button class="btn ghost" id="postImgBtn">POST IMAGE</button>' +
+        '<button class="btn ghost" id="storyImgBtn">STORY / REEL / TIKTOK IMAGE</button></div>';
     }
     h += '</div>';
     // Today's calls
@@ -535,6 +539,70 @@ function render(){
   h += '</div>';
   app.innerHTML = h;
   wire();
+}
+
+
+/* Share image cards (S40/B25/Y10): square post + vertical
+   story/reel/TikTok photo. Web Share files opens the phone's
+   personal share options; fallback is a download to post
+   from photos. No Instagram/Facebook buttons in the game. */
+function dpShareImage(kind, title, lines, fileBase, text, onMsg){
+  const story = kind === "story";
+  const W = 1080, H = story ? 1920 : 1080;
+  const say = m => { if(onMsg) onMsg(m); };
+  say("Making your " + (story ? "story" : "post") + " image...");
+  const logo = new Image();
+  let done=false;
+  const go=()=>{ if(done) return; done=true; paint(logo.complete&&logo.naturalWidth?logo:null); };
+  logo.onload=go; logo.onerror=go; logo.src="dog-park-logo.webp";
+  setTimeout(go,1200);
+  function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+  function fit(x,px,weight,fam,txt,maxW){let s=px;x.font=weight+" "+s+"px "+fam;while(x.measureText(txt).width>maxW&&s>20){s-=4;x.font=weight+" "+s+"px "+fam;}return s;}
+  function paint(logoImg){
+    const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+    const x=cv.getContext("2d");
+    const GOLD="#f2c14e",GREEN="#2fbf71",INK="#f2f4f6",MUT="#9aa6b5";
+    const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#2b3038"); g.addColorStop(1,"#12151a");
+    x.fillStyle=g; x.fillRect(0,0,W,H);
+    const glow=x.createRadialGradient(W/2,story?520:300,40,W/2,story?520:300,760);
+    glow.addColorStop(0,"rgba(47,191,113,0.20)"); glow.addColorStop(1,"rgba(47,191,113,0)");
+    x.fillStyle=glow; x.fillRect(0,0,W,H);
+    x.strokeStyle=GOLD; x.lineWidth=8; rr(x,18,18,W-36,H-36,28); x.stroke();
+    x.strokeStyle="rgba(242,193,78,0.35)"; x.lineWidth=3; rr(x,36,36,W-72,H-72,20); x.stroke();
+    x.textAlign="center";
+    const logoSize=story?430:330, logoY=story?150:70;
+    if(logoImg) x.drawImage(logoImg,(W-logoSize)/2,logoY,logoSize,logoSize);
+    let y=logoY+logoSize+(story?110:84);
+    x.fillStyle=GOLD; fit(x,story?76:64,"700","Oswald, sans-serif",title,W-160);
+    x.fillText(title,W/2,y); y+=story?86:72;
+    x.strokeStyle=GREEN; x.lineWidth=6; x.beginPath(); x.moveTo(W/2-180,y-40); x.lineTo(W/2+180,y-40); x.stroke();
+    lines.forEach((ln,i)=>{
+      const big=i===0;
+      x.fillStyle=big?INK:MUT;
+      fit(x,big?(story?62:54):(story?46:40),big?"800":"700","Nunito, sans-serif",ln,W-150);
+      x.fillText(ln,W/2,y); y+=big?(story?92:78):(story?72:60);
+    });
+    const fy=H-(story?300:190);
+    x.fillStyle="#1d7a47"; rr(x,60,fy,W-120,story?150:120,22); x.fill();
+    x.fillStyle="#fff"; fit(x,story?44:38,"900","Nunito, sans-serif","Pick the winner. Call the margin.",W-180);
+    x.fillText("Pick the winner. Call the margin.",W/2,fy+(story?62:52));
+    x.fillStyle="#d9ffe9"; x.font="800 "+(story?34:30)+"px Nunito, sans-serif";
+    x.fillText("DOGPARKGAMES.GITHUB.IO/DOG-PARK",W/2,fy+(story?112:92));
+    cv.toBlob(async blob=>{
+      if(!blob){ say("The image did not render on this device."); return; }
+      const name=fileBase+(story?"-story":"-post")+".png";
+      const file=new File([blob],name,{type:"image/png"});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        try{ await navigator.share({files:[file],title:title,text:text}); say(""); return; }
+        catch(e){ if(e&&e.name==="AbortError"){ say("Share closed. Tap again when ready."); return; } }
+      }
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a"); a.href=url; a.download=name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      say("Image saved. Post it from your photos to Instagram, Facebook or TikTok.");
+    },"image/png");
+  }
 }
 
 function wire(){
@@ -636,6 +704,25 @@ function wire(){
     catch(e){ msg = text; }
     render();
   };
+  const yardImg = kind => {
+    const name = myName();
+    const mine = myCallToday();
+    const call = mine || draftCall();
+    const board = allTimeBoard(yardCalls);
+    const me = board.find(b => name && b.name.toLowerCase() === name.toLowerCase());
+    dpShareImage(kind, "THE YARDSTICK",
+      [ev.away.abbr + " at " + ev.home.abbr,
+       call ? (name ? "@" + name + " calls " : "My call: ") + (call.side === "home" ? ev.home.name : ev.away.name) + " by " + call.margin : "One game a day. Closest margin wins.",
+       me ? me.wins + " days won · " + me.dh + " Direct Hits" : "Exact margin is a Direct Hit.",
+       "Sign up with your @name to play."],
+      "dog-park-yardstick",
+      "The Yardstick: " + ev.away.name + " at " + ev.home.name + ". Make your call: https://dogparkgames.github.io/dog-park/yardstick.html",
+      m => { msg = m; msgErr = false; render(); });
+  };
+  const pib = document.getElementById("postImgBtn");
+  if(pib) pib.onclick = () => yardImg("post");
+  const sib = document.getElementById("storyImgBtn");
+  if(sib) sib.onclick = () => yardImg("story");
 }
 
 async function boot(){
