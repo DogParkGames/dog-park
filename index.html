@@ -262,7 +262,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S40 · December 12, 2026
+    Game build S41 · December 12, 2026
   </footer>
 </div>
 <script>
@@ -1717,7 +1717,7 @@ function parkBoardHTML(){
     h += '<tr><td>' + medal + '</td><td>' + esc(c.name) + (c.sup ? ' <span style="color:var(--gold)">🐾</span>' : '') + (c.name === card.name ? " (you)" : "") + (c.name === card.name && isParkAdmin() ? ' <span style="color:var(--gold)">👑 TOP DOG ADMIN</span>' : "") + (c.name !== card.name && c.name.charAt(0) === "@" ? ' <button class="btn ghost small" data-callout="' + esc(c.name.replace(/^@+/, "")) + '">📣 CALL OUT</button> <button class="btn ghost small" data-page="' + esc(c.name.replace(/^@+/, "")) + '">📄 PAGE</button>' : "") + '</td><td>' + rankEmoji(c.tot.points) + ' ' + rankTitle(c.tot.points) + '</td><td>' + c.tot.points + '</td><td>' + c.tot.picks + '</td><td>' + pct(c.tot.wins, c.tot.picks) + '%</td><td>' + c.tot.dh + '</td><td>' + dhPct(c.tot.dh, c.tot.picks) + '%</td></tr>'; });
   if(save.invitedBy) h += '<div class="card"><div class="joinline">🐾 You came in on <b>' + esc(save.invitedBy) + '</b>\'s invite, so their card is already on your Park Board below. Make your picks, then send your own invite link and grow your board.</div></div>';
   h += '</table></div><div class="small mut" style="margin-top:8px">Send your invite link: one tap puts your card on a friend\'s Park Board and brings them into the game. Season codes still work too. The weekly leaderboard lives on Facebook, cards posted every Monday.</div>' +
-    '<button class="btn" id="inviteBtn">INVITE A PLAYER</button> <button class="btn ghost" id="shareBtn">SHARE MY CARD</button> <button class="btn ghost" id="postImgBtn">POST IMAGE</button> <button class="btn ghost" id="storyImgBtn">STORY / REEL / TIKTOK IMAGE</button> <button class="btn ghost" id="cardImgBtn">DOG TAG CARD IMAGE</button> <button class="btn ghost" id="copyBtn">COPY MY SEASON CODE</button>' +
+    '<button class="btn" id="inviteBtn">INVITE A PLAYER</button> <button class="btn ghost" id="shareBtn">SHARE MY CARD</button> <button class="btn ghost" id="shareImgBtn">SHARE IMAGE</button> <button class="btn ghost" id="copyBtn">COPY MY SEASON CODE</button>' +
     '<div class="sharebox" id="shareBox"></div>' +
     '<div style="margin-top:14px"><input type="text" id="importBox" placeholder="Paste a friend\'s DP- season code"></div>' +
     '<button class="btn ghost small" id="importBtn">ADD TO THE BOARD</button> <span class="small" id="importMsg"></span></div>';
@@ -1741,21 +1741,20 @@ function wireShareButtons(){
     const box = document.getElementById("shareBox");
     shareOut("Dog Park invite", text, box);
   });
-  wireBtn("cardImgBtn", () => { drawCardImage(); });
-  const shareImg = kind => {
+  wireBtn("shareImgBtn", () => {
     const c = myCard();
     const box = document.getElementById("shareBox");
     box.style.display = "block";
-    dpShareImage(kind, "MY DOG PARK CARD",
-      [c.name, c.tot.points.toLocaleString("en-US") + " points · " + rankTitle(c.tot.points),
-       c.tot.picks + " picks · " + pct(c.tot.wins, c.tot.picks) + "% winners",
-       c.tot.dh + " Direct Hits · " + trophyCase().filter(x => x.got).length + " trophies"],
-      "dog-park-card",
-      "My Dog Park card. Pick the winner. Call the margin. " + inviteLink(),
+    const uname = save.member ? save.member.username.toLowerCase() : "";
+    const si = (standings || []).findIndex(m => String(m.username).toLowerCase() === uname);
+    const lines = [c.name, c.tot.points.toLocaleString("en-US") + " points · " + rankTitle(c.tot.points)];
+    if(si >= 0) lines.push("Standings: #" + (si + 1) + " of " + standings.length + " in the Park");
+    lines.push(c.tot.picks + " picks · " + pct(c.tot.wins, c.tot.picks) + "% winners",
+       c.tot.dh + " Direct Hits · " + trophyCase().filter(x => x.got).length + " trophies");
+    dpShareImage("DOG PARK STANDINGS", lines, "dog-park-dog-tag",
+      "My Dog Park Dog Tag. Pick the winner. Call the margin. " + inviteLink(),
       m => { box.textContent = m; });
-  };
-  wireBtn("postImgBtn", () => shareImg("post"));
-  wireBtn("storyImgBtn", () => shareImg("story"));
+  });
   wireBtn("importBtn", () => {
     const msg = document.getElementById("importMsg");
     const raw = document.getElementById("importBox").value.trim();
@@ -2581,15 +2580,14 @@ function drawCardImage(){
   }
 }
 
-/* Share image cards (S40/B25/Y10): square post + vertical
-   story/reel/TikTok photo. Web Share files opens the phone's
-   personal share options; fallback is a download to post
-   from photos. No Instagram/Facebook buttons in the game. */
-function dpShareImage(kind, title, lines, fileBase, text, onMsg){
-  const story = kind === "story";
-  const W = 1080, H = story ? 1920 : 1080;
+/* Share image (S41/B26/Y11): one best image, a vertical
+   1080x1920 Dog Tag Score Board card. Web Share with the
+   image file opens the phone's personal share options;
+   fallback is a download to post from photos. */
+function dpShareImage(title, lines, fileBase, text, onMsg){
+  const W = 1080, H = 1920;
   const say = m => { if(onMsg) onMsg(m); };
-  say("Making your " + (story ? "story" : "post") + " image...");
+  say("Making your share image...");
   const logo = new Image();
   let done=false;
   const go=()=>{ if(done) return; done=true; paint(logo.complete&&logo.naturalWidth?logo:null); };
@@ -2603,33 +2601,42 @@ function dpShareImage(kind, title, lines, fileBase, text, onMsg){
     const GOLD="#f2c14e",GREEN="#2fbf71",INK="#f2f4f6",MUT="#9aa6b5";
     const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#2b3038"); g.addColorStop(1,"#12151a");
     x.fillStyle=g; x.fillRect(0,0,W,H);
-    const glow=x.createRadialGradient(W/2,story?520:300,40,W/2,story?520:300,760);
+    const glow=x.createRadialGradient(W/2,520,40,W/2,520,760);
     glow.addColorStop(0,"rgba(47,191,113,0.20)"); glow.addColorStop(1,"rgba(47,191,113,0)");
     x.fillStyle=glow; x.fillRect(0,0,W,H);
     x.strokeStyle=GOLD; x.lineWidth=8; rr(x,18,18,W-36,H-36,28); x.stroke();
     x.strokeStyle="rgba(242,193,78,0.35)"; x.lineWidth=3; rr(x,36,36,W-72,H-72,20); x.stroke();
     x.textAlign="center";
-    const logoSize=story?430:330, logoY=story?150:70;
+    const logoSize=430, logoY=130;
     if(logoImg) x.drawImage(logoImg,(W-logoSize)/2,logoY,logoSize,logoSize);
-    let y=logoY+logoSize+(story?110:84);
-    x.fillStyle=GOLD; fit(x,story?76:64,"700","Oswald, sans-serif",title,W-160);
-    x.fillText(title,W/2,y); y+=story?86:72;
-    x.strokeStyle=GREEN; x.lineWidth=6; x.beginPath(); x.moveTo(W/2-180,y-40); x.lineTo(W/2+180,y-40); x.stroke();
-    lines.forEach((ln,i)=>{
-      const big=i===0;
-      x.fillStyle=big?INK:MUT;
-      fit(x,big?(story?62:54):(story?46:40),big?"800":"700","Nunito, sans-serif",ln,W-150);
-      x.fillText(ln,W/2,y); y+=big?(story?92:78):(story?72:60);
+    let y=logoY+logoSize+92;
+    x.fillStyle=GREEN; x.font="900 34px Nunito, sans-serif";
+    x.fillText("D O G   T A G   ·   S C O R E   B O A R D",W/2,y); y+=84;
+    x.fillStyle=GOLD; fit(x,76,"700","Oswald, sans-serif",title,W-160);
+    x.fillText(title,W/2,y); y+=58;
+    x.strokeStyle=GREEN; x.lineWidth=6; x.beginPath(); x.moveTo(W/2-180,y); x.lineTo(W/2+180,y); x.stroke(); y+=86;
+    const rows=lines.slice(1);
+    const panelH=150+rows.length*104;
+    x.fillStyle="rgba(18,21,26,0.72)"; rr(x,70,y-84,W-140,panelH,26); x.fill();
+    x.strokeStyle="rgba(242,193,78,0.55)"; x.lineWidth=4; rr(x,70,y-84,W-140,panelH,26); x.stroke();
+    x.fillStyle=INK; fit(x,68,"800","Nunito, sans-serif",lines[0]||"",W-220);
+    x.fillText(lines[0]||"",W/2,y); y+=66;
+    rows.forEach((ln,i)=>{
+      x.strokeStyle="rgba(154,166,181,0.28)"; x.lineWidth=2;
+      x.beginPath(); x.moveTo(120,y); x.lineTo(W-120,y); x.stroke(); y+=72;
+      x.fillStyle=i===0?GOLD:MUT;
+      fit(x,48,i===0?"800":"700","Nunito, sans-serif",ln,W-220);
+      x.fillText(ln,W/2,y); y+=32;
     });
-    const fy=H-(story?300:190);
-    x.fillStyle="#1d7a47"; rr(x,60,fy,W-120,story?150:120,22); x.fill();
-    x.fillStyle="#fff"; fit(x,story?44:38,"900","Nunito, sans-serif","Pick the winner. Call the margin.",W-180);
-    x.fillText("Pick the winner. Call the margin.",W/2,fy+(story?62:52));
-    x.fillStyle="#d9ffe9"; x.font="800 "+(story?34:30)+"px Nunito, sans-serif";
-    x.fillText("DOGPARKGAMES.GITHUB.IO/DOG-PARK",W/2,fy+(story?112:92));
+    const fy=H-300;
+    x.fillStyle="#1d7a47"; rr(x,60,fy,W-120,150,22); x.fill();
+    x.fillStyle="#fff"; fit(x,44,"900","Nunito, sans-serif","Pick the winner. Call the margin.",W-180);
+    x.fillText("Pick the winner. Call the margin.",W/2,fy+62);
+    x.fillStyle="#d9ffe9"; x.font="800 34px Nunito, sans-serif";
+    x.fillText("DOGPARKGAMES.GITHUB.IO/DOG-PARK",W/2,fy+112);
     cv.toBlob(async blob=>{
       if(!blob){ say("The image did not render on this device."); return; }
-      const name=fileBase+(story?"-story":"-post")+".png";
+      const name=fileBase+".png";
       const file=new File([blob],name,{type:"image/png"});
       if(navigator.canShare && navigator.canShare({files:[file]})){
         try{ await navigator.share({files:[file],title:title,text:text}); say(""); return; }
@@ -2639,7 +2646,7 @@ function dpShareImage(kind, title, lines, fileBase, text, onMsg){
       const a=document.createElement("a"); a.href=url; a.download=name;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),4000);
-      say("Image saved. Post it from your photos to Instagram, Facebook or TikTok.");
+      say("Image saved. Post it from your photos.");
     },"image/png");
   }
 }
