@@ -1,0 +1,199 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE CAFETERIA LEAGUE: PAPER FOOTBALL 82-0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;color:#17233b;background:#fdfbf7;background-image:linear-gradient(#dbeafe 1px,transparent 1px);background-size:100% 28px}
+body:before{content:"";position:fixed;left:54px;top:0;bottom:0;width:2px;background:#f3a6a6;z-index:0}
+header,main{position:relative;z-index:1;max-width:1180px;margin:auto;padding:18px 18px 18px 72px}
+h1{font-size:clamp(28px,5vw,54px);margin:4px 0;letter-spacing:.02em}h2{margin:8px 0}.sub{font-family:ui-monospace,monospace}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}button{font:inherit;font-weight:700;border:2px solid #17233b;background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer;box-shadow:2px 2px 0 #17233b}button.active,button.primary{background:#facc15}button:disabled{opacity:.45}
+.card{background:rgba(255,255,255,.92);border:2px solid #17233b;border-radius:14px;padding:16px;margin:14px 0;box-shadow:4px 4px 0 rgba(23,35,59,.18)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.slot{min-height:130px}.empty{opacity:.65}
+table{width:100%;border-collapse:collapse;font-family:ui-monospace,monospace;font-size:13px;background:#fff}th,td{border:1px solid #cbd5e1;padding:7px;text-align:right}th{background:#17233b;color:#fff;cursor:pointer;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+a.player{color:#1d4ed8;font-weight:700;cursor:pointer;text-decoration:underline}.pill{display:inline-block;background:#dbeafe;border:1px solid #93c5fd;border-radius:999px;padding:2px 8px;margin:2px;font-family:ui-monospace,monospace;font-size:12px}
+#wheel{font-size:22px;text-align:center;padding:24px;border:3px dashed #17233b;border-radius:50%;width:min(340px,85vw);height:min(340px,85vw);margin:16px auto;display:grid;place-items:center;background:#fff7cc;transition:transform .7s}
+canvas{width:100%;max-width:900px;height:auto;background:#b7793c;border:4px solid #5b3413;border-radius:12px;touch-action:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:5;padding:18px}.modal.open{display:grid;place-items:center}.sheet{background:#fdfbf7;max-width:860px;max-height:92vh;overflow:auto;border-radius:16px;padding:20px;border:3px solid #17233b}
+pre{white-space:pre-wrap;background:#fff;border:1px solid #cbd5e1;padding:12px;border-radius:10px}
+@media(max-width:640px){header,main{padding-left:64px}table{font-size:11px}th,td{padding:5px}}
+</style></head><body>
+<header><div class="sub">EST. LUNCH PERIOD · NO REFUNDS ON LUNCH MONEY</div><h1>🏈 THE CAFETERIA LEAGUE</h1><div class="sub"><b>PAPER FOOTBALL 82-0</b> · Draft legends. Flick triangles. Hang it over the edge.</div>
+<nav>
+<button data-tab="draft" class="active">Draft &amp; Sim (82-0 Mode)</button>
+<button data-tab="flick">Play Tabletop Flick</button>
+<button data-tab="standings">League Standings</button>
+<button data-tab="players">Player Database</button>
+</nav></header>
+<main>
+<section id="tab-draft">
+<div class="card"><h2>16-Week Cafeteria Dynasty</h2><p>Spin the Schoolyard Era &amp; Archetype Wheel. Draft 4 starters under the <b>$15 lunch-money cap</b>. Three or more from one era earns chemistry. You get <b id="respins">3</b> respins.</p>
+<div id="wheel">🎡<br>SPIN<br>ME</div>
+<div style="text-align:center"><button class="primary" id="spin">SPIN WHEEL</button> <button id="draftBtn" disabled>DRAFT THIS LEGEND</button> <button id="respin" disabled>RESPIN</button></div>
+<p id="candidate" style="text-align:center"></p><p>Cap used: <b id="cap">$0 / $15</b> · Chemistry: <b id="chem">none yet</b></p></div>
+<div class="grid" id="slots"></div>
+<div class="card"><button class="primary" id="sim" disabled>SIM SEASON</button> <button id="shareSeason" disabled>SHARE RESULT CARD</button> <button id="reset">RESET DYNASTY</button>
+<div id="seasonOut"></div></div>
+</section>
+
+<section id="tab-flick" hidden>
+<div class="card"><h2>Tabletop Flick</h2><p>Drag backward from the paper triangle, release to flick. Stop hanging over the far edge for <b>6 pts</b>, then kick the 1-pt finger-goalpost. Slide off any edge: turnover. Four flicks per drive to cross midfield or score.</p>
+<p><b id="flickStatus">Drive 1 · Flick 1 of 4 · Score 0</b></p>
+<canvas id="table" width="900" height="520"></canvas>
+<p><button id="newDrive">NEW DRIVE</button> <button id="shareBox">SHARE BOX SCORE / RECORD</button></p>
+<pre id="box">No flicks yet. The cafeteria is quiet.</pre></div>
+</section>
+
+<section id="tab-standings" hidden><div class="card"><h2>League Standings</h2><div id="standingsOut"><p>Sim a season first. The table is waiting.</p></div></div></section>
+
+<section id="tab-players" hidden><div class="card"><h2>Player Database</h2><p>32 schoolyard legends. Click a name for the full player page. Click any column to sort.</p><div style="overflow:auto"><table id="db"></table></div></div></section>
+</main>
+
+<div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const eras=["1998 Lined-Paper Era","2004 Trapper Keeper Era","2012 Composition Era","1987 Manila Folder Era"];
+const roles=["Lead Flicker","Edge Specialist","Thumb Kicker","Table Defender / Goalie"];
+const first=["Mikey","Dana","Rico","Tasha","Benny","Priya","Hank","Lola","Dex","Mara","Otis","June","Felix","Rosa","Kip","Nina","Sal","Ivy","Chuck","Alma","Rex","Tess","Marco","Wren","Duke","Sana","Leo","Midge","Hugo","Pearl","Vince","Opal"];
+const last=["Triangle","Overhang","Notebook","Cafeteria","Thumb","Binder","Recess","Margin","Spiral","Lunchbox","Detention","Graphite","Stapler","Hallpass","Milk Carton","Eraser","Principal","Backpack","Ruler","Glue Stick","Assembly","Trapper","Homeroom","Flicker","Study Hall","Pencil","Lockers","Field Trip","Substitute","Yearbook","Bell","Tray"];
+const papers=["20lb College Ruled","Heavy Cardstock","Wide Ruled Classic","Graph Paper Pro","Manila Folder Stock"];
+let seed=82; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+const ri=(a,b)=>Math.floor(rnd()*(b-a+1))+a;
+let players=first.map((f,i)=>{
+ const p={id:i,name:f+" "+last[i],nick:["The Edge","No Fear","Table Boss","Silky","Hangman","The Ruler","Quiet Storm","Lunch Money"][i%8],role:roles[i%4],era:eras[i%4],salary:2+(i%4),thumb:i%3?"Right":"Left",paper:papers[i%5],
+ power:ri(55,99),control:ri(55,99),nerve:ri(55,99),kick:ri(55,99)};
+ p.rating=Math.round((p.power+p.control+p.nerve+p.kick)/4);
+ p.career=[0,1,2].map(y=>{let g=ri(10,16),flk=g*ri(6,11),td=ri(4,28);return{season:2023+y,g,flk,td,toh:Math.round(td/flk*1000)/10,oob:ri(1,18),fg:ri(45,96),av:ri(2,18)}});
+ p.hof=Math.min(99,Math.max(1,p.rating-18+ri(0,20))); return p;
+});
+let saved=JSON.parse(localStorage.getItem("cafeteriaLeague")||"{}");
+let squad=saved.squad||[null,null,null,null], respins=saved.respins??3, candidate=null, season=saved.season||null;
+let flickStats=saved.flickStats||{flicks:0,td:0,oob:0,fgAtt:0,fgMade:0,points:0};
+function save(){localStorage.setItem("cafeteriaLeague",JSON.stringify({squad,respins,season,flickStats}))}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function playerLink(p){return `<a class="player" onclick="openPlayer(${p.id})">${esc(p.name)}</a>`}
+function capUsed(){return squad.filter(Boolean).reduce((a,id)=>a+players[id].salary,0)}
+function chemistry(){let c={};squad.filter(x=>x!==null).forEach(id=>c[players[id].era]=(c[players[id].era]||0)+1);let e=Object.entries(c).find(x=>x[1]>=3);return e?e[0]+" +chemistry":null}
+function renderDraft(){
+ $("#respins").textContent=respins; $("#cap").textContent=`$${capUsed()} / $15`; $("#chem").textContent=chemistry()||"none yet";
+ $("#slots").innerHTML=roles.map((r,i)=>{let p=squad[i]!==null?players[squad[i]]:null;return `<div class="card slot"><h3>${r}</h3>${p?`${playerLink(p)}<br><span class="pill">${p.era}</span><span class="pill">$${p.salary}</span><span class="pill">OVR ${p.rating}</span><br>Power ${p.power} · Control ${p.control}<br>Nerve ${p.nerve} · Kick ${p.kick}`:'<p class="empty">Empty chair. Spin the wheel.</p>'}</div>`}).join("");
+ $("#sim").disabled=squad.some(x=>x===null); $("#shareSeason").disabled=!season;
+ if(season) renderSeason();
+}
+$("#spin").onclick=()=>{
+ let pool=players.filter(p=>!squad.includes(p.id)); candidate=pool[Math.floor(Math.random()*pool.length)];
+ $("#wheel").style.transform=`rotate(${720+Math.random()*720}deg)`;
+ $("#wheel").innerHTML=`🎡<br>${esc(candidate.era)}<br>${esc(candidate.role)}`;
+ $("#candidate").innerHTML=`<b>${playerLink(candidate)}</b> “${candidate.nick}” · ${candidate.role} · $${candidate.salary} · OVR ${candidate.rating}`;
+ $("#draftBtn").disabled=false; $("#respin").disabled=respins<=0;
+};
+$("#respin").onclick=()=>{if(respins>0){respins--;save();$("#spin").click();renderDraft()}};
+$("#draftBtn").onclick=()=>{
+ if(!candidate)return; let idx=roles.indexOf(candidate.role); if(squad[idx]!==null) idx=squad.indexOf(null);
+ if(idx<0)return alert("Squad full.");
+ if(capUsed()+candidate.salary>15)return alert("Over the $15 lunch-money cap. Respin for a cheaper legend.");
+ squad[idx]=candidate.id; candidate=null; $("#draftBtn").disabled=true; $("#candidate").textContent="Drafted. The table applauds politely."; save(); renderDraft();
+};
+function teamRating(){let base=squad.reduce((a,id)=>a+players[id].rating,0)/4; return base+(chemistry()?4:0)}
+function simSeason(){
+ let teams=[{name:"Your Cafeteria Dynasty",rating:teamRating(),w:0,l:0,pf:0,pa:0,streak:"-"},
+ ...["Binder Bombers","Recess Royals","Hallpass Heroes","Tray Titans","Margin Marauders","Detention Dynasty","Spiral Squad"].map((n,i)=>({name:n,rating:68+i*2,w:0,l:0,pf:0,pa:0,streak:"-"}))];
+ let games=[];
+ for(let wk=1;wk<=16;wk++){let opp=teams[1+(wk%7)];let pf=Math.max(0,Math.round((teams[0].rating-62)/2+Math.random()*28));let pa=Math.max(0,Math.round((opp.rating-62)/2+Math.random()*28));if(pf===pa)pf+=3;
+  let win=pf>pa;teams[0].w+=win?1:0;teams[0].l+=win?0:1;teams[0].pf+=pf;teams[0].pa+=pa;teams[0].streak=win?"W":"L";
+  opp.w+=win?0:1;opp.l+=win?1:0;opp.pf+=pa;opp.pa+=pf;opp.streak=win?"L":"W";
+  games.push({wk,opp:opp.name,pf,pa,result:win?"W":"L"});}
+ teams.slice(1).forEach(t=>{while(t.w+t.l<16){let win=Math.random()<t.rating/140;t.w+=win?1:0;t.l+=win?0:1;t.pf+=ri(80,180);t.pa+=ri(80,180)}});
+ let playoffs=[];let alive=true;
+ ["Quarterfinal","Semifinal","Cafeteria Final"].forEach(r=>{if(!alive)return;let pf=ri(14,38),pa=ri(7,35);if(pf===pa)pf+=3;let win=pf>pa;playoffs.push({round:r,pf,pa,result:win?"W":"L"});alive=win});
+ season={teams,games,playoffs,champion:alive}; save(); renderDraft(); renderStandings();
+}
+$("#sim").onclick=simSeason;
+function standingsTable(teams){let sorted=[...teams].sort((a,b)=>b.w-a.w||(b.pf-b.pa)-(a.pf-a.pa));
+ return `<table><tr><th>Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Diff</th><th>Streak</th></tr>${sorted.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.w}</td><td>${t.l}</td><td>${t.pf}</td><td>${t.pa}</td><td>${t.pf-t.pa}</td><td>${t.streak}</td></tr>`).join("")}</table>`}
+function renderSeason(){
+ let t=season.teams[0];
+ $("#seasonOut").innerHTML=`<h3>${season.champion?"🏆 CAFETERIA CHAMPIONS":"Season complete"} · ${t.w}-${t.l}</h3>${standingsTable(season.teams)}
+ <h3>Box Scores</h3><table><tr><th>Week</th><th>Opponent</th><th>PF</th><th>PA</th><th>Result</th></tr>${season.games.map(g=>`<tr><td>${g.wk}</td><td>${esc(g.opp)}</td><td>${g.pf}</td><td>${g.pa}</td><td>${g.result}</td></tr>`).join("")}</table>
+ <h3>Playoffs</h3>${season.playoffs.map(p=>`<p>${p.round}: ${p.pf}-${p.pa} ${p.result}</p>`).join("")}`;
+}
+function renderStandings(){$("#standingsOut").innerHTML=season?standingsTable(season.teams):"<p>Sim a season first.</p>"}
+$("#shareSeason").onclick=async()=>{if(!season)return;let t=season.teams[0];let txt=`🏈 THE CAFETERIA LEAGUE\n${t.w}-${t.l} ${season.champion?"🏆 CHAMPIONS":""}\nSquad: ${squad.map(id=>players[id].name).join(", ")}\nPF ${t.pf} PA ${t.pa}`;await navigator.clipboard.writeText(txt);alert("Result card copied.")};
+$("#reset").onclick=()=>{squad=[null,null,null,null];respins=3;season=null;save();renderDraft();renderStandings();$("#seasonOut").innerHTML=""};
+
+// Player database
+let sortKey="rating",sortDir=-1;
+function careerTotals(p){let c=p.career.reduce((a,s)=>({g:a.g+s.g,flk:a.flk+s.flk,td:a.td+s.td,oob:a.oob+s.oob,av:a.av+s.av}),{g:0,flk:0,td:0,oob:0,av:0});c.toh=Math.round(c.td/c.flk*1000)/10;c.fg=Math.round(p.career.reduce((a,s)=>a+s.fg,0)/p.career.length);return c}
+function renderDB(){
+ let rows=players.map(p=>({...p,...careerTotals(p)}));
+ rows.sort((a,b)=>(typeof a[sortKey]==="string"?a[sortKey].localeCompare(b[sortKey]):a[sortKey]-b[sortKey])*sortDir);
+ let cols=[["name","Player"],["role","Role"],["era","Era"],["salary","$"],["rating","OVR"],["g","G"],["flk","FLK"],["td","TD"],["toh","TOH%"],["oob","OOB"],["fg","FG%"],["av","AV"],["hof","HOF%"]];
+ $("#db").innerHTML=`<tr>${cols.map(c=>`<th onclick="sortDB('${c[0]}')">${c[1]} ↕</th>`).join("")}</tr>`+
+ rows.map(p=>`<tr>${cols.map(c=>`<td>${c[0]==="name"?playerLink(p):esc(p[c[0]])}</td>`).join("")}</tr>`).join("");
+}
+window.sortDB=k=>{if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=-1}renderDB()};
+window.openPlayer=id=>{let p=players[id],c=careerTotals(p);
+ $("#playerPage").innerHTML=`<h2>${esc(p.name)} “${esc(p.nick)}”</h2><p><span class="pill">${p.role}</span><span class="pill">${p.era}</span><span class="pill">$${p.salary}</span></p>
+ <p>Dominant Thumb: <b>${p.thumb}</b> · Preferred Paper: <b>${p.paper}</b> · Hall of Fame Probability: <b>${p.hof}%</b></p>
+ <p>Power ${p.power} · Friction Control ${p.control} · Overhang Nerve ${p.nerve} · Kick Arc ${p.kick}</p>
+ <table><tr><th>Season</th><th>G</th><th>FLK</th><th>TD</th><th>TOH%</th><th>OOB</th><th>FG%</th><th>AV</th></tr>
+ ${p.career.map(s=>`<tr><td>${s.season}</td><td>${s.g}</td><td>${s.flk}</td><td>${s.td}</td><td>${s.toh}</td><td>${s.oob}</td><td>${s.fg}</td><td>${s.av}</td></tr>`).join("")}
+ <tr><td><b>Career</b></td><td>${c.g}</td><td>${c.flk}</td><td>${c.td}</td><td>${c.toh}</td><td>${c.oob}</td><td>${c.fg}</td><td>${c.av}</td></tr></table>`;
+ $("#modal").classList.add("open");
+};
+$("#closeModal").onclick=()=>$("#modal").classList.remove("open");
+$("#modal").onclick=e=>{if(e.target.id==="modal")e.target.classList.remove("open")};
+
+// Tabs
+$$("nav button").forEach(b=>b.onclick=()=>{$$("nav button").forEach(x=>x.classList.toggle("active",x===b));["draft","flick","standings","players"].forEach(t=>$("#tab-"+t).hidden=t!==b.dataset.tab);drawTable();});
+
+// Flick game
+const cv=$("#table"),ctx=cv.getContext("2d");
+let ball={x:450,y:430,vx:0,vy:0,spin:0},drag=null,drive=1,flick=1,score=0,kickMode=false,log=[];
+function drawTable(){
+ ctx.clearRect(0,0,900,520);ctx.fillStyle="#b7793c";ctx.fillRect(0,0,900,520);
+ ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=3;
+ for(let i=0;i<=10;i++){let y=40+i*44;ctx.beginPath();ctx.moveTo(60,y);ctx.lineTo(840,y);ctx.stroke();ctx.fillStyle="#fff";ctx.font="16px monospace";ctx.fillText(String(i*10),66,y-5)}
+ ctx.fillStyle="rgba(220,38,38,.45)";ctx.fillRect(60,0,780,40);ctx.fillStyle="#fff";ctx.font="bold 22px monospace";ctx.fillText(kickMode?"FINGER GOALPOST KICK":"TOUCHDOWN EDGE",330,28);
+ if(kickMode){ctx.fillStyle="#fbbf24";ctx.fillRect(405,0,18,110);ctx.fillRect(477,0,18,110)}
+ // paper triangle
+ ctx.save();ctx.translate(ball.x,ball.y);ctx.rotate(ball.spin);ctx.fillStyle="#fff";ctx.strokeStyle="#17233b";ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(20,18);ctx.lineTo(-20,18);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ if(drag){ctx.strokeStyle="#facc15";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ball.x,ball.y);ctx.lineTo(drag.x,drag.y);ctx.stroke()}
+ $("#flickStatus").textContent=`Drive ${drive} · ${kickMode?"Extra point kick":"Flick "+flick+" of 4"} · Score ${score}`;
+}
+function pos(e){let r=cv.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*900/r.width,y:(t.clientY-r.top)*520/r.height}}
+cv.addEventListener("pointerdown",e=>{drag=pos(e);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(drag){drag=pos(e);drawTable()}});
+cv.addEventListener("pointerup",e=>{
+ if(!drag)return;let p=pos(e);let dx=ball.x-p.x,dy=ball.y-p.y;let power=Math.min(28,Math.hypot(dx,dy)/7);
+ if(power<2){drag=null;drawTable();return}
+ let a=Math.atan2(dy,dx);ball.vx=Math.cos(a)*power;ball.vy=Math.sin(a)*power;ball.spin=(Math.random()-.5)*.2;drag=null;animate();
+});
+function animate(){
+ ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=.965;ball.vy*=.965; // tabletop friction
+ if(Math.hypot(ball.vx,ball.vy)>.25){drawTable();requestAnimationFrame(animate);return}
+ settle();
+}
+function settle(){
+ flickStats.flicks++;
+ let active=squad[0]!==null?players[squad[0]].name:"Your Lead Flicker";
+ if(kickMode){
+   flickStats.fgAtt++;let good=ball.x>423&&ball.x<477&&ball.y<90;
+   if(good){score+=1;flickStats.fgMade++;flickStats.points+=1;log.push(`✅ ${active} splits the fingers. +1`)}else log.push(`❌ Kick wide. No point.`);
+   kickMode=false;newDrive(false);
+ }else if(ball.y<=18&&ball.y>-8&&ball.x>60&&ball.x<840){
+   score+=6;flickStats.td++;flickStats.points+=6;log.push(`🏈 TOUCHDOWN OVERHANG by ${active}! +6. Kick coming.`);kickMode=true;ball={x:450,y:300,vx:0,vy:0,spin:0};
+ }else if(ball.x<40||ball.x>860||ball.y<-8||ball.y>500){
+   flickStats.oob++;log.push(`💨 Off the table. Turnover at opponent 20-inch line.`);newDrive(false);
+ }else{
+   log.push(`📐 Flick ${flick} stops at the ${Math.max(0,Math.round((480-ball.y)/4.4))}-inch line.`);
+   if(ball.y<260){log.push("Crossed midfield. Fresh set of flicks.");flick=1}else if(flick>=4){log.push("Drive stalls. Turnover on downs.");newDrive(false)}else flick++;
+ }
+ save();$("#box").textContent=log.slice(-10).join("\n")+`\nCareer flick line: FLK ${flickStats.flicks} TD ${flickStats.td} OOB ${flickStats.oob} FG ${flickStats.fgMade}/${flickStats.fgAtt} PTS ${flickStats.points}`;
+ drawTable();
+}
+function newDrive(reset=true){drive++;flick=1;kickMode=false;ball={x:450,y:430,vx:0,vy:0,spin:0};drawTable()}
+$("#newDrive").onclick=()=>newDrive();
+$("#shareBox").onclick=async()=>{await navigator.clipboard.writeText("🏈 CAFETERIA LEAGUE BOX SCORE\n"+$("#box").textContent);alert("Box score copied.")};
+
+renderDraft();renderDB();renderStandings();drawTable();
+</script></body></html>
