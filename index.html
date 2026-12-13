@@ -27,6 +27,9 @@ body{background:var(--bg); color:var(--ink); font-family:Nunito,system-ui,sans-s
 header.top{text-align:center; padding:26px 10px 8px}
 .logo{font-family:Oswald,sans-serif; font-size:clamp(38px,8vw,58px); font-weight:700; letter-spacing:2px; line-height:1}
 .logo .y{color:var(--green)}
+.logoimg{display:block; width:min(64vw,230px); aspect-ratio:1; margin:0 auto; overflow:hidden; border-radius:22px; border:2px solid rgba(242,193,78,.55); box-shadow:0 10px 30px rgba(0,0,0,.35); background:#fff}
+.logoimg img{display:block; width:114%; max-width:none; height:114%; object-fit:cover; margin:-7% 0 0 -7%}
+.modalbox .logoimg{width:min(52vw,170px); border-radius:18px}
 .tagline{color:var(--mut); font-weight:700; margin-top:6px; font-size:15px}
 .tagline b{color:var(--gold)}
 nav.sports{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:18px 0 6px}
@@ -212,6 +215,7 @@ input,textarea,select,button{max-width:100%}
  .wrap{max-width:1100px;padding:0 24px 70px}
  body{font-size:17px}
  .logo{font-size:54px}
+ .logoimg{width:280px}
  #view{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
  #view>*{grid-column:1/-1;min-width:0}
  #view>.game{grid-column:auto;margin:0}
@@ -230,7 +234,7 @@ input,textarea,select,button{max-width:100%}
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo">DOG <span class="y">PARK</span></div>
+    <div class="logoimg"><img src="dog-park-logo.webp" alt="Dog Park Sports Pick'em shield logo" width="1600" height="1600" fetchpriority="high"></div>
     <div class="tagline">Pick the winner. Call the margin. <b>Measure up.</b></div>
   </header>
   <nav class="sports" id="sportNav"></nav>
@@ -238,7 +242,7 @@ input,textarea,select,button{max-width:100%}
   <main id="view"></main>
   <div class="modal" id="welcomeModal" style="display:none">
     <div class="modalbox">
-      <div class="logo">DOG <span class="y">PARK</span></div>
+      <div class="logoimg"><img src="dog-park-logo.webp" alt="Dog Park Sports Pick'em shield logo" width="1600" height="1600" fetchpriority="high"></div>
       <div class="parksub">Pick the winner. Call the margin. <b>Measure up.</b></div>
       <ol class="rulelist">
         <li><b>Pick the winner and call the margin.</b> Your pick locks the moment the game starts. Use the day buttons above the games to pick up to two weeks ahead, and change any pick until its game starts.</li>
@@ -258,7 +262,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S37 · December 12, 2026
+    Game build S38 · December 12, 2026
   </footer>
 </div>
 <script>
@@ -2370,7 +2374,7 @@ function drawCardImage(){
   const force = () => { logoDone = true; hornsDone = true; fontsDone = true; tryGo(); };
   logo.onload = () => { logoDone = true; tryGo(); }; logo.onerror = () => { logoDone = true; tryGo(); };
   horns.onload = () => { hornsDone = true; tryGo(); }; horns.onerror = () => { hornsDone = true; tryGo(); };
-  logo.src = "dog-park-logo.png";
+  logo.src = "dog-park-logo.webp";
   horns.src = "cc-horns.png";
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontsDone = true; tryGo(); });
   setTimeout(force, 1500);
