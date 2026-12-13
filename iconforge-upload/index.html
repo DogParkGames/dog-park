@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ICONFORGE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#2b3038;color:#fff}
+.wrap{max-width:520px;margin:0 auto;padding:14px}
+@media(min-width:900px){.wrap{max-width:980px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
+h1{margin:4px 0;font-size:42px;letter-spacing:1px;color:#ffd23f;text-align:center}
+.sub{text-align:center;color:#d7dee8;margin:0 0 12px}
+.card{background:#1d2129;border:2px solid #ffd23f;border-radius:16px;padding:14px;margin:12px 0}
+.sponsor{display:flex;gap:12px;align-items:center;border:2px dashed #ffd23f;border-radius:14px;padding:10px;background:#242a34}
+.sponsor .img{font-size:52px;background:#2b3038;border:2px solid #ffd23f;border-radius:12px;padding:8px}
+button{background:#1f9d55;color:#fff;border:0;border-radius:12px;padding:14px 16px;font-weight:800;font-size:17px;cursor:pointer;width:100%;margin:6px 0}
+button:disabled{opacity:.45}button.gold{background:#b8860b}button.dark{background:#394150}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{font-size:46px;padding:18px 0;background:#fff;color:#111;border-radius:14px}
+.tile.hit{background:#7CFC9A}.tile.miss{background:#ff8a8a}
+.target{font-size:38px;text-align:center;letter-spacing:8px;background:#fff;color:#111;border-radius:12px;padding:8px}
+.meter{height:24px;background:#111;border-radius:99px;overflow:hidden;border:1px solid #888}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff7b00);width:0%}
+.hp i{background:linear-gradient(90deg,#1f9d55,#7CFC9A)}.ehp i{background:linear-gradient(90deg,#c0392b,#ff8a8a)}
+.fighters{display:flex;justify-content:space-between;align-items:center;text-align:center}
+.fighter{font-size:84px}.name{font-weight:800}.small{color:#cbd5e1;font-size:14px}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.icon{background:#fff;color:#111;border-radius:14px;padding:10px;text-align:center}
+.icon .e{font-size:48px}.rare{outline:4px solid #38bdf8}.epic{outline:4px solid #a855f7}.legendary{outline:4px solid #ffd23f}.common{outline:4px solid #94a3b8}
+.shop{display:grid;gap:10px}.price{font-size:24px;color:#b8860b;font-weight:900}
+#log{min-height:54px;background:#111;border-radius:12px;padding:10px}
+.pill{display:inline-block;background:#394150;border-radius:99px;padding:4px 10px;margin:2px}
+footer{text-align:center;color:#aab4c0;padding:16px}
+</style></head><body><div class="wrap">
+<h1>🔥 ICONFORGE</h1>
+<p class="sub">Solve the puzzle. Charge the meter. Fight the icon. Earn scarce icons.</p>
+<div class="sponsor"><div class="img">🏆</div><div><b>SPONSOR</b><br>Sponsor space available. Your logo and your message here.<br>Contact strongmindgrow@gmail.com</div></div>
+<div class="card"><b>YOUR WALLET</b><br>
+<span class="pill">✨ <span id="sparks">120</span> Sparks</span>
+<span class="pill">🔷 <span id="shards">40</span> Shards</span>
+<span class="pill">🏅 <span id="wins">0</span> Wins</span>
+<p class="small">Earn by play. No cash out. Forge shards into scarcer icons.</p></div>
+<div class="grid2"><div>
+<section class="card">
+<h2>1. PUZZLE: TAP THE COMBO IN ORDER</h2>
+<p class="small">Tap the three target icons in order on the board. Each correct tap charges your fight meter. Clear 3 combos to fill it.</p>
+<div class="target" id="target">🔥 ⚡ 💎</div>
+<p>Fight meter <b id="meterText">0%</b></p>
+<div class="meter"><i id="meterBar"></i></div>
+<p class="small">Combo <span id="comboNum">1</span> of 3. Mistakes cost 10 meter.</p>
+<div class="board" id="board"></div>
+<button class="dark" id="newPuzzle">NEW PUZZLE</button>
+</section>
+<section class="card">
+<h2>2. FIGHT</h2>
+<div class="fighters">
+<div><div class="fighter">🦊</div><div class="name">Your Fox</div><div class="small">Rare, edition 100</div></div>
+<div style="font-size:28px;font-weight:900">VS</div>
+<div><div class="fighter" id="cpuIcon">🐺</div><div class="name" id="cpuName">CPU Wolf</div><div class="small" id="cpuTier">Rare, edition 100</div></div>
+</div>
+<p>Your health <b id="phpText">100</b></p><div class="meter hp"><i id="phpBar" style="width:100%"></i></div>
+<p>Enemy health <b id="ehpText">100</b></p><div class="meter ehp"><i id="ehpBar" style="width:100%"></i></div>
+<div id="log">Fill the meter, then strike. Special unlocks at 100 meter.</div>
+<button id="strike" disabled>STRIKE</button>
+<button id="special" class="gold" disabled>SPECIAL: FORGE BLAST</button>
+<button id="guard" class="dark" disabled>GUARD</button>
+<button id="nextFight" class="dark" style="display:none">NEXT FIGHT</button>
+</section>
+</div><div>
+<section class="card"><h2>YOUR ICON SHELF</h2>
+<p class="small">Scarcity is printed on every icon. Common earned, Rare edition 100, Epic edition 25, Legendary edition 5.</p>
+<div class="shelf" id="shelf"></div>
+<button id="forge">FORGE RARE DRAGON: 150 SHARDS</button>
+<button id="upgrade" class="dark">UPGRADE FOX FRAME: 50 SPARKS</button>
+<p class="small" id="forgeMsg">Win fights to earn shards. Forge is exact: the icon is named before you pay shards.</p>
+</section>
+<section class="card"><h2>SHOP: EXACT ICONS, NO RANDOM PACKS</h2>
+<div class="shop">
+<div class="icon"><div class="e">🦊 🐢 🦉</div><b>Starter Icon Pack</b><br>Exact icons: Fox, Turtle, Owl. Common frames.<div class="price">$5</div><button class="gold shopBtn">SEE EXACT PACK</button></div>
+<div class="icon rare"><div class="e">🐉</div><b>Rare Dragon Icon</b><br>Exact icon: Dragon. Rare, edition 100. Cosmetic frame in ranked play.<div class="price">$10</div><button class="gold shopBtn">SEE EXACT ICON</button></div>
+<div class="icon epic"><div class="e">👑</div><b>Epic Crown Icon</b><br>Exact icon: Crown. Epic, edition 25.<div class="price">$25</div><button class="gold shopBtn">SEE EXACT ICON</button></div>
+</div><p class="small" id="shopMsg">Demo only. No payment taken here. Money buys the exact icon shown, never a random pull and never ranked fight power.</p></section>
+<section class="card"><h2>FAIR PLAY GATES</h2>
+<ul>
+<li>Practice open. Scored ranked play needs @name plus email code.</li>
+<li>One scored daily run. Replays are practice.</li>
+<li>Matchmaking by icon tier. Paid icons are cosmetic in ranked play.</li>
+<li>No paid random packs. No cash out. Earn icons by play.</li>
+</ul>
+<button id="share">SHARE IMAGE</button>
+<p class="small" id="shareMsg"></p></section>
+</div></div>
+<footer>ICONFORGE demo IF1</footer>
+</div>
+<script>
+var ICONS=[
+ {e:"🦊",n:"Fox",r:"Rare",ed:"edition 100",v:500},
+ {e:"🐢",n:"Turtle",r:"Common",ed:"earned",v:50},
+ {e:"🦉",n:"Owl",r:"Common",ed:"earned",v:50}
+];
+var POOL=["🔥","⚡","💎","🌙","⭐","🍀","🎯","🧲","🔮"];
+var ENEMIES=[{e:"🐺",n:"CPU Wolf",t:"Rare, edition 100",hp:100,dmg:15},
+ {e:"🐉",n:"CPU Dragon",t:"Epic, edition 25",hp:125,dmg:19},
+ {e:"🦁",n:"CPU Lion",t:"Rare, edition 100",hp:110,dmg:16}];
+var state={sparks:120,shards:40,wins:0,meter:0,combo:1,step:0,target:[],php:100,ehp:100,enemy:0,guarding:false,over:false,perfect:true,fightStarted:false,chargeTaps:0};
+var logText="";
+function $(id){return document.getElementById(id)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function renderWallet(){$("sparks").textContent=state.sparks;$("shards").textContent=state.shards;$("wins").textContent=state.wins}
+function renderShelf(){$("shelf").innerHTML=ICONS.map(function(x){
+ return '<div class="icon '+x.r.toLowerCase()+'"><div class="e">'+x.e+'</div><b>'+x.n+'</b><br>'+x.r+'<br>'+x.ed+'<br>Value '+x.v+' Sparks</div>'}).join("")}
+function renderMeter(){$("meterBar").style.width=state.meter+"%";$("meterText").textContent=state.meter+"%";
+ $("strike").disabled=!(state.meter>=30&&!state.over);
+ $("special").disabled=!(state.meter>=100&&!state.over);
+ $("guard").disabled=state.over||state.meter<10;}
+function renderHp(){$("phpText").textContent=Math.max(0,state.php);$("ehpText").textContent=Math.max(0,state.ehp);
+ $("phpBar").style.width=Math.max(0,state.php)+"%";$("ehpBar").style.width=Math.max(0,state.ehp)+"%";}
+function log(m){$("log").textContent=m}
+function newCombo(){
+ state.target=shuffle(POOL).slice(0,3);state.step=0;
+ $("target").textContent=state.target.join(" ");
+ $("comboNum").textContent=state.combo;
+ var rest=POOL.filter(function(x){return state.target.indexOf(x)<0});
+ var tiles=shuffle(state.target.concat(shuffle(rest).slice(0,6)));
+ $("board").innerHTML="";
+ tiles.forEach(function(e){var b=document.createElement("button");b.className="tile";b.textContent=e;
+  b.onclick=function(){tapTile(b,e)};$("board").appendChild(b)});
+}
+function tapTile(b,e){
+ if(state.over)return;
+ if(e===state.target[state.step]){
+   b.classList.add("hit");b.disabled=true;state.step++;
+   if(state.fightStarted){state.chargeTaps++;if(state.chargeTaps%3===0)setTimeout(enemyTurn,350);}
+   state.meter=Math.min(100,state.meter+12);
+   if(state.step===3){
+     state.meter=Math.min(100,state.meter+14);
+     if(state.combo<3){state.combo++;log("Combo cleared. Meter "+state.meter+"%. Next combo.");newCombo();}
+     else{log("Meter full. Special is ready. Strike now.");}
+   } else log("Correct. Meter "+state.meter+"%.");
+ }else{
+   b.classList.add("miss");state.perfect=false;state.meter=Math.max(0,state.meter-10);
+   log("Wrong icon. Meter drops to "+state.meter+"%.");
+ }
+ renderMeter();
+}
+function checkEnd(){
+ if(state.ehp<=0&&!state.over){
+   state.over=true;state.wins++;
+   var g=15+(state.perfect?5:0);state.shards+=g;state.sparks+=30;
+   if(!ICONS.some(function(x){return x.n==="Frog"}))ICONS.push({e:"🐸",n:"Frog",r:"Common",ed:"earned",v:50});
+   log("You win. Earned Frog icon, "+g+" shards, 30 Sparks.");
+   $("nextFight").style.display="block";renderWallet();renderShelf();
+ }else if(state.php<=0&&!state.over){
+   state.over=true;state.shards+=5;state.sparks+=10;
+   log("You lose. Earned 5 shards and 10 Sparks. Solve cleaner, charge bigger.");
+   $("nextFight").style.display="block";renderWallet();
+ }
+ renderMeter();
+}
+function enemyTurn(){
+ if(state.over||state.ehp<=0||state.php<=0)return;
+ var en=ENEMIES[state.enemy];var dmg=en.dmg+Math.floor(Math.random()*7);
+ if(state.guarding){dmg=Math.ceil(dmg/2);state.guarding=false}
+ state.php-=dmg;log(logText+" Enemy hits back for "+dmg+".");renderHp();checkEnd();
+}
+$("strike").onclick=function(){
+ if(state.meter<30||state.over)return;
+ var dmg=22+Math.floor(state.meter/4);state.meter=Math.max(0,state.meter-30);state.ehp-=dmg;
+ state.fightStarted=true;logText="Strike lands for "+dmg+".";log(logText);renderHp();renderMeter();checkEnd();
+ if(!state.over)setTimeout(enemyTurn,350);
+};
+$("special").onclick=function(){
+ if(state.meter<100||state.over)return;
+ state.fightStarted=true;state.meter=0;state.ehp-=55;logText="FORGE BLAST hits for 55.";log(logText);
+ renderHp();renderMeter();checkEnd();if(!state.over)setTimeout(enemyTurn,350);
+};
+$("guard").onclick=function(){
+ if(state.over||state.meter<10)return;
+ state.fightStarted=true;state.meter-=10;state.guarding=true;state.php=Math.min(100,state.php+8);
+ logText="Guard up. Heal 8, next hit halved.";log(logText);renderHp();renderMeter();setTimeout(enemyTurn,350);
+};
+$("newPuzzle").onclick=function(){state.combo=1;state.perfect=true;newCombo();log("New puzzle. Tap the combo in order.")};
+$("nextFight").onclick=function(){
+ state.enemy=(state.enemy+1)%ENEMIES.length;var en=ENEMIES[state.enemy];
+ state.php=100;state.ehp=en.hp;state.meter=0;state.combo=1;state.over=false;state.perfect=true;state.fightStarted=false;state.chargeTaps=0;
+ $("cpuIcon").textContent=en.e;$("cpuName").textContent=en.n;$("cpuTier").textContent=en.t;
+ $("nextFight").style.display="none";newCombo();renderHp();renderMeter();log("New fight vs "+en.n+". Charge the meter.");
+};
+$("forge").onclick=function(){
+ if(state.shards<150){$("forgeMsg").textContent="Need 150 shards. You have "+state.shards+". Win fights to earn more.";return}
+ state.shards-=150;
+ if(!ICONS.some(function(x){return x.n==="Dragon"}))ICONS.push({e:"🐉",n:"Dragon",r:"Rare",ed:"edition 100",v:500});
+ $("forgeMsg").textContent="Forged Rare Dragon, edition 100. Exact icon, no random pull.";
+ renderWallet();renderShelf();
+};
+$("upgrade").onclick=function(){
+ if(state.sparks<50){$("forgeMsg").textContent="Need 50 Sparks to upgrade the frame.";return}
+ state.sparks-=50;$("forgeMsg").textContent="Fox frame upgraded. Cosmetic only in ranked play.";renderWallet();
+};
+document.querySelectorAll(".shopBtn").forEach(function(b){b.onclick=function(){
+ $("shopMsg").textContent="Exact contents shown above. Demo only, no payment taken. No random pack, ever.";}});
+$("share").onclick=function(){
+ var c=document.createElement("canvas");c.width=1080;c.height=1920;var x=c.getContext("2d");
+ x.fillStyle="#2b3038";x.fillRect(0,0,1080,1920);x.strokeStyle="#ffd23f";x.lineWidth=24;x.strokeRect(40,40,1000,1840);
+ x.fillStyle="#ffd23f";x.font="900 96px Arial";x.textAlign="center";x.fillText("ICONFORGE",540,220);
+ x.font="220px Arial";x.fillText("🦊",540,520);
+ x.fillStyle="#ffffff";x.font="700 64px Arial";
+ x.fillText("Wins "+state.wins,540,760);x.fillText("Icons "+ICONS.length,540,880);
+ x.fillText("Shards "+state.shards,540,1000);x.fillText("Sparks "+state.sparks,540,1120);
+ x.font="700 52px Arial";x.fillText("Solve. Fight. Earn scarce icons.",540,1400);
+ c.toBlob(function(blob){
+   var file=new File([blob],"iconforge.png",{type:"image/png"});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){
+     navigator.share({files:[file],title:"ICONFORGE"}).catch(function(){});
+     $("shareMsg").textContent="Share sheet opened.";
+   }else{
+     var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="iconforge.png";a.click();
+     $("shareMsg").textContent="Image saved. Post it from your photos.";
+   }
+ },"image/png");
+};
+renderWallet();renderShelf();newCombo();renderMeter();renderHp();
+window.ICONFORGE={state:state,icons:ICONS};
+</script></body></html>
