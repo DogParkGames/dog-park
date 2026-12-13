@@ -44,6 +44,18 @@ nav.sports button.live.on{background:var(--red); border-color:var(--red); color:
 nav.sports button .dot{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--red); margin-right:6px; animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 .updated{text-align:center; color:var(--mut); font-size:12.5px; margin:8px 0 14px}
+.sponsor{max-width:860px; margin:0 auto 14px; padding:12px 16px; display:flex; align-items:center; gap:16px; text-align:left;
+  background:rgba(242,193,78,.07); border:1px dashed rgba(242,193,78,.55); border-radius:12px; color:var(--mut);
+  font-size:14px; font-weight:700; line-height:1.45}
+.sponsor img{width:84px; height:84px; flex:none; object-fit:cover; border-radius:10px; border:1px solid rgba(242,193,78,.65); background:#2b3038}
+.sponsor .stext{min-width:0}
+.sponsor .slabel{display:inline-block; margin:0 8px 4px 0; padding:2px 7px; border:1px solid rgba(242,193,78,.65); border-radius:999px;
+  color:var(--gold); font-family:Oswald,sans-serif; font-size:10.5px; letter-spacing:1.5px; vertical-align:1px}
+.sponsor strong{color:var(--ink); font-family:Oswald,sans-serif; font-size:17px; letter-spacing:.5px}
+.sponsor a{color:var(--gold); font-weight:900; text-decoration:none; overflow-wrap:anywhere}
+.sponsor a:hover,.sponsor a:focus{text-decoration:underline}
+@media (max-width:560px){ .sponsor{font-size:12.5px; padding:10px 12px; gap:12px} .sponsor img{width:60px; height:60px}
+  .sponsor strong{font-size:15px} .sponsor .slabel{margin-right:6px} }
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:16px; padding:16px; margin:0 0 14px}
 .game{padding:14px 16px}
 .teams{display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:center}
@@ -239,6 +251,14 @@ input,textarea,select,button{max-width:100%}
   </header>
   <nav class="sports" id="sportNav"></nav>
   <div class="updated" id="updatedLine">Loading games...</div>
+  <aside class="sponsor" aria-label="Sponsor">
+    <img src="dog-park-logo.webp" alt="Sponsor logo space" width="800" height="800" loading="lazy">
+    <div class="stext">
+      <span class="slabel">SPONSOR</span><strong>Sponsor space available.</strong><br>
+      Your logo and your message here in the Park. Contact
+      <a href="mailto:strongmindgrow@gmail.com?subject=Dog%20Park%20sponsor%20space">strongmindgrow@gmail.com</a>
+    </div>
+  </aside>
   <main id="view"></main>
   <div class="modal" id="welcomeModal" style="display:none">
     <div class="modalbox">
@@ -262,7 +282,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S41 · December 12, 2026
+    Game build S43 · December 12, 2026
   </footer>
 </div>
 <script>
