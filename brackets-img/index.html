@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRAP HOUSE</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Georgia, 'Times New Roman', serif; background:#17130f; color:#f3e9d2; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 18px 14px 40px; }
+  h1 { font-size: clamp(34px, 8vw, 58px); letter-spacing: 3px; margin: 8px 0 2px; color:#e8b64c; text-align:center; }
+  .tag { text-align:center; color:#cbbd97; margin: 0 0 16px; font-style: italic; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:14px; }
+  .stat { background:#241c13; border:1px solid #57431f; border-radius:10px; padding:8px 12px; font-size:15px; }
+  .stat b { color:#e8b64c; }
+  .modes { display:flex; gap:8px; justify-content:center; margin-bottom:14px; flex-wrap:wrap; }
+  button { font-family: inherit; cursor:pointer; border-radius:10px; border:1px solid #8a6a25;
+    background:#2e2313; color:#f3e9d2; padding:12px 16px; font-size:16px; }
+  button:hover { background:#3d2d16; }
+  button.on { background:#e8b64c; color:#241c13; font-weight:bold; }
+  button:disabled { opacity:.45; cursor:default; }
+  .room { background:#201910; border:2px solid #57431f; border-radius:16px; padding:20px; }
+  .room h2 { margin:0 0 4px; color:#e8b64c; font-size:26px; }
+  .byline { color:#a8946a; font-size:14px; margin-bottom:12px; }
+  .room p { font-size:18px; line-height:1.55; margin:0 0 16px; }
+  .doors { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px; }
+  .door { text-align:left; padding:16px; font-size:17px; line-height:1.4; }
+  .door small { display:block; color:#cbbd97; margin-top:6px; font-size:14px; }
+  .chat { background:#14100b; border:1px solid #57431f; border-radius:12px; padding:12px 16px; margin-top:14px; }
+  .chat h3 { margin:0 0 8px; color:#e8b64c; font-size:16px; letter-spacing:1px; }
+  .chat div { margin:4px 0; font-size:15px; color:#d9cba6; }
+  .chat b { color:#f3e9d2; }
+  .log { margin-top:14px; font-size:15px; color:#cbbd97; line-height:1.6; }
+  .log div { border-bottom:1px dotted #57431f; padding:4px 0; }
+  .actions { display:flex; gap:8px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+  .sponsor { margin-top:18px; border:1px dashed #8a6a25; border-radius:12px; padding:12px 16px;
+    display:flex; gap:14px; align-items:center; background:#1d1710; }
+  .sponsor .box { width:64px; height:64px; flex:0 0 64px; border:1px solid #8a6a25; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; font-size:30px; background:#2b3038; }
+  .sponsor p { margin:0; font-size:15px; color:#d9cba6; }
+  footer { text-align:center; color:#8a7a55; margin-top:22px; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TRAP HOUSE</h1>
+  <p class="tag">Builders earn when you enter and fail. Explorers earn when they reach the center.</p>
+
+  <div class="modes">
+    <button id="modeSolo" class="on">SOLO</button>
+    <button id="modeCrew3">CHAT CREW OF 3</button>
+    <button id="modeCrew5">CHAT CREW OF 5</button>
+  </div>
+
+  <div class="bar">
+    <span class="stat">Room <b id="stDepth">0 of 8</b></span>
+    <span class="stat">Health <b id="stHealth">100</b></span>
+    <span class="stat">Keys <b id="stKeys">0</b></span>
+    <span class="stat">Moves left <b id="stMoves">16</b></span>
+    <span class="stat">Multiplier <b id="stMult">1.00x</b></span>
+    <span class="stat">Entry <b id="stEntry">20 Ink</b></span>
+    <span class="stat">Builder earns if you fail <b id="stBuilder">14 Ink</b></span>
+  </div>
+
+  <div class="room">
+    <h2 id="roomName">The Front Porch</h2>
+    <div class="byline" id="roomByline">A community house by @Builder. Every room is a post. Every link is a door.</div>
+    <p id="roomText">Three doors. One goes deeper. One is a trap. One loops you back. Read the clues, pick a door, reach the center in 8 rooms.</p>
+    <div class="doors" id="doors"></div>
+  </div>
+
+  <div class="chat" id="chatBox" style="display:none">
+    <h3>CREW CHAT</h3>
+    <div id="chatLines"></div>
+  </div>
+
+  <div class="actions">
+    <button id="exitBtn">EXIT AND KEEP PART OF MY ENTRY</button>
+    <button id="newBtn">NEW HOUSE</button>
+  </div>
+
+  <div class="log" id="log"></div>
+
+  <div class="sponsor">
+    <div class="box">&#127968;</div>
+    <p><b>SPONSOR.</b> Sponsor space available. Your logo and your message in this house.
+    A sponsor room never blocks the only path to the center.</p>
+  </div>
+
+  <footer>TRAP HOUSE demo TH1. Ink is earned in play, never bought, never cashed out.</footer>
+</div>
+
+<script>
+var ROOMS = [
+  ["The Front Porch", "Rain on the steps. A welcome mat reads: guests pay in Ink, builders collect when guests get lost."],
+  ["The Hall of Mirrors", "Every mirror shows a door. Only one reflection has wet footprints under it."],
+  ["The Kitchen Post", "A recipe card on the fridge: two parts clue, one part trap, never trust a silent room."],
+  ["The Comment Cellar", "Old comments cover the walls. The newest one says the center is closer than it looks."],
+  ["The Sidebar Stair", "A narrow stair beside a sponsor stall. Something gold glints two rooms down."],
+  ["The Archive Attic", "Dusty posts stacked to the ceiling. One stack leans toward a door, like it was moved often."],
+  ["The Draft Room", "Unfinished rooms, unfinished sentences. A key shape is drawn in the margin."],
+  ["The Locked Landing", "The last landing before the center. The house is quiet, which in this house means something."],
+  ["THE CENTER", "The middle of the house. The builder's bond is on the table. You made it."]
+];
+var DOOR_NAMES = ["Oak Door", "Iron Door", "Painted Door", "Curtain Door", "Cellar Door", "Mirror Door"];
+var CLUES_GOOD = ["Wet footprints lead this way.", "The draft smells like fresh air.", "Scratches here look like a key was tried often.", "A comment thread points this way."];
+var CLUES_BAD = ["Too quiet. No dust disturbed.", "A sweet smell, like bait.", "The handle is polished. Many hands, no survivors.", "Fresh paint over old warnings."];
+var CLUES_LOOP = ["You have seen this wallpaper before.", "The rug pattern repeats.", "A sign says: this way back.", "Echoes come back too fast."];
+
+var MODES = {
+  solo:  { crew:1, multStep:0.20, bond:6,  maxMoves:16, voteHelp:0 },
+  crew3: { crew:3, multStep:0.30, bond:10, maxMoves:15, voteHelp:1 },
+  crew5: { crew:5, multStep:0.35, bond:14, maxMoves:14, voteHelp:2 }
+};
+var modeKey = "solo";
+var S = null;
+
+function shuffle(a) {
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+function newHouse() {
+  var m = MODES[modeKey];
+  S = { depth:0, health:100, keys:0, moves:0, loops:0, over:false, doors:[] };
+  document.getElementById("log").innerHTML = "";
+  log("You enter for " + (20 * m.crew) + " Ink" + (m.crew > 1 ? " total, 20 each." : ".") +
+      " Reach the center and the crew takes the entry back plus " + m.bond + " Ink from the builder bond.");
+  makeDoors();
+  render();
+}
+
+function makeDoors() {
+  var kinds = shuffle(["deep", "trap", "loop"]);
+  var names = shuffle(DOOR_NAMES.slice()).slice(0, 3);
+  S.doors = kinds.map(function (kind, i) {
+    var clue;
+    // Clues are honest most of the time. Crew votes add one more honest read.
+    var honest = Math.random() < 0.72;
+    if (kind === "deep") clue = honest ? pick(CLUES_GOOD) : pick(CLUES_LOOP);
+    else if (kind === "trap") clue = honest ? pick(CLUES_BAD) : pick(CLUES_GOOD);
+    else clue = honest ? pick(CLUES_LOOP) : pick(CLUES_BAD);
+    return { kind: kind, name: names[i], clue: clue };
+  });
+}
+
+function multiplier() { return 1 + MODES[modeKey].multStep * S.depth; }
+
+function render() {
+  var m = MODES[modeKey];
+  document.getElementById("stDepth").textContent = S.depth + " of 8";
+  document.getElementById("stHealth").textContent = Math.max(0, S.health);
+  document.getElementById("stKeys").textContent = S.keys;
+  document.getElementById("stMoves").textContent = Math.max(0, m.maxMoves - S.moves);
+  document.getElementById("stMult").textContent = multiplier().toFixed(2) + "x";
+  document.getElementById("stEntry").textContent = (20 * m.crew) + " Ink";
+  document.getElementById("stBuilder").textContent = Math.round(20 * m.crew * 0.7) + " Ink";
+  document.getElementById("roomName").textContent = ROOMS[S.depth][0];
+  document.getElementById("roomText").textContent = ROOMS[S.depth][1];
+  document.getElementById("exitBtn").disabled = S.over || S.depth < 3;
+
+  var box = document.getElementById("doors");
+  box.innerHTML = "";
+  if (!S.over) {
+    S.doors.forEach(function (d, i) {
+      var b = document.createElement("button");
+      b.className = "door";
+      b.innerHTML = d.name + "<small>" + d.clue + "</small>";
+      b.onclick = function () { choose(i); };
+      box.appendChild(b);
+    });
+  }
+  renderChat();
+}
+
+function renderChat() {
+  var m = MODES[modeKey];
+  var box = document.getElementById("chatBox");
+  if (m.crew === 1 || S.over) { box.style.display = "none"; return; }
+  box.style.display = "block";
+  var names = ["@Moss", "@Pip", "@June", "@Rook"];
+  var lines = [];
+  for (var i = 0; i < m.crew - 1; i++) {
+    // Crew mates read clues. voteHelp of them read the deep door right.
+    var deepIdx = S.doors.findIndex(function (d) { return d.kind === "deep"; });
+    var guess = i < m.voteHelp ? deepIdx : Math.floor(Math.random() * 3);
+    lines.push("<div><b>" + names[i] + ":</b> I vote " + S.doors[guess].name + ".</div>");
+  }
+  lines.push("<div>Crew multiplier grows faster. The Ink pot splits, the score does not.</div>");
+  document.getElementById("chatLines").innerHTML = lines.join("");
+}
+
+function log(msg) {
+  var el = document.getElementById("log");
+  var d = document.createElement("div");
+  d.textContent = msg;
+  el.insertBefore(d, el.firstChild);
+}
+
+function finish(outcome) {
+  S.over = true;
+  var m = MODES[modeKey];
+  var entry = 20 * m.crew;
+  var score = Math.round((S.depth * 10 + (outcome === "complete" ? 50 : 0)) * multiplier());
+  if (outcome === "complete") {
+    log("CENTER REACHED. Crew takes " + (entry + m.bond) + " Ink. Builder loses " + m.bond +
+        " from the bond. Score " + score + " at " + multiplier().toFixed(2) + "x.");
+  } else if (outcome === "exit") {
+    var keep = Math.round(entry * (S.depth / 8) * 0.8);
+    var builder = Math.round((entry - keep) * 0.7);
+    log("You exit at room " + S.depth + ". Crew keeps " + keep + " Ink, builder earns " + builder +
+        ", the rest goes to the season pool. Score " + score + ".");
+  } else {
+    var salvage = Math.round(entry * 0.1);
+    var builderEarn = Math.round(entry * 0.7);
+    log((outcome === "dead" ? "The house got you." : "The house closed with you inside.") +
+        " Builder earns " + builderEarn + " Ink, crew salvages " + salvage +
+        ", the rest goes to the season pool. Score " + score + ".");
+  }
+  render();
+}
+
+function choose(i) {
+  if (S.over) return;
+  var m = MODES[modeKey];
+  var d = S.doors[i];
+  S.moves++;
+  if (d.kind === "deep") {
+    S.depth++;
+    if (S.depth === 2 || S.depth === 5) { S.keys++; log(d.name + ": deeper. You found a key."); }
+    else log(d.name + ": deeper. Room " + S.depth + " of 8. Multiplier " + multiplier().toFixed(2) + "x.");
+    if (S.depth >= 8) { finish("complete"); return; }
+  } else if (d.kind === "trap") {
+    if (S.keys > 0) {
+      S.keys--;
+      log(d.name + ": trap. Your key eats it. No damage.");
+    } else {
+      S.health -= 18;
+      log(d.name + ": trap. Health " + Math.max(0, S.health) + ".");
+    }
+    if (S.health <= 0) { finish("dead"); return; }
+  } else {
+    S.loops++;
+    log(d.name + ": loop. Same room, one move burned." +
+        (S.loops >= 2 ? " The second loop reveals a clue: trust the footprints." : ""));
+  }
+  if (S.moves >= m.maxMoves) { finish("timeout"); return; }
+  makeDoors();
+  render();
+}
+
+document.getElementById("exitBtn").onclick = function () { if (!S.over && S.depth >= 3) finish("exit"); };
+document.getElementById("newBtn").onclick = newHouse;
+function setMode(k, id) {
+  modeKey = k;
+  ["modeSolo", "modeCrew3", "modeCrew5"].forEach(function (x) {
+    document.getElementById(x).classList.toggle("on", x === id);
+  });
+  newHouse();
+}
+document.getElementById("modeSolo").onclick = function () { setMode("solo", "modeSolo"); };
+document.getElementById("modeCrew3").onclick = function () { setMode("crew3", "modeCrew3"); };
+document.getElementById("modeCrew5").onclick = function () { setMode("crew5", "modeCrew5"); };
+
+newHouse();
+</script>
+</body>
+</html>
