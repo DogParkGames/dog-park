@@ -165,6 +165,14 @@ td{overflow-wrap:anywhere}
  .wrap{max-width:1200px}
  .champname{font-size:42px}
 }
+.sponsor{max-width:860px;margin:14px auto 0;padding:12px 16px;display:flex;align-items:center;gap:16px;text-align:left;background:rgba(242,193,78,.07);border:1px dashed rgba(242,193,78,.55);border-radius:12px;color:var(--mut);font-size:14px;font-weight:700;line-height:1.45}
+.sponsor img{width:84px;height:84px;flex:none;object-fit:cover;border-radius:10px;border:1px solid rgba(242,193,78,.65);background:#2b3038}
+.sponsor .stext{min-width:0}
+.sponsor .slabel{display:inline-block;margin:0 8px 4px 0;padding:2px 7px;border:1px solid rgba(242,193,78,.65);border-radius:999px;color:var(--gold);font-family:Oswald,sans-serif;font-size:10.5px;letter-spacing:1.5px;vertical-align:1px}
+.sponsor strong{color:var(--ink);font-family:Oswald,sans-serif;font-size:17px;letter-spacing:.5px}
+.sponsor a{color:var(--gold);font-weight:900;text-decoration:none;overflow-wrap:anywhere}
+.sponsor a:hover,.sponsor a:focus{text-decoration:underline}
+@media (max-width:560px){.sponsor{font-size:12.5px;padding:10px 12px;gap:12px}.sponsor img{width:60px;height:60px}.sponsor strong{font-size:15px}.sponsor .slabel{margin-right:6px}}
 </style>
 </head>
 <body>
@@ -174,11 +182,19 @@ td{overflow-wrap:anywhere}
   <div class="logo"><span class="y">BRACKETS</span></div>
   <div class="tagline">One faceoff a day. <b>Pick who wins today.</b> Winners advance weekly.<br>Sign up with your @name before playing. Look around all you like, picks need a verified @name.</div>
 </header>
+<aside class="sponsor" aria-label="Sponsor">
+  <img src="dog-park-logo.webp" alt="Sponsor logo space" width="800" height="800" loading="lazy">
+  <div class="stext">
+    <span class="slabel">SPONSOR</span><strong>Sponsor space available.</strong><br>
+    Your logo and your message here in the Park. Contact
+    <a href="mailto:strongmindgrow@gmail.com?subject=Dog%20Park%20sponsor%20space">strongmindgrow@gmail.com</a>
+  </div>
+</aside>
 <div id="app"><div class="card centerbox">Loading the bracket...</div></div>
 <footer>
   Free to play, bragging rights only. Sports brackets live in their own sport tabs in season.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em. One game a day? <a href="yardstick.html">The Yardstick</a>.<br>
-  BRACKETS build B26 · December 12, 2026
+  BRACKETS build B27 · December 12, 2026
 </footer>
 </div>
 <script>
