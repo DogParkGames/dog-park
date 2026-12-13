@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE LINKED PARK</title>
+<style>
+:root{--bg:#2b3038;--panel:#22262e;--panel2:#1b1f26;--gold:#f2b705;--green:#3fae5a;--ink:#f5f1e6;--mut:#b9b3a4;--line:#454c59}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 40px}
+header{text-align:center;padding:10px 0 4px}
+header img{width:min(52vw,190px);border:3px solid var(--gold);border-radius:18px;background:var(--bg)}
+h1{margin:10px 0 2px;font-size:clamp(30px,7vw,52px);letter-spacing:2px;color:var(--gold)}
+.tag{color:var(--mut);margin:0 0 14px;font-size:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+h2{margin:0 0 10px;color:var(--gold);letter-spacing:1px;font-size:20px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:820px){.grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(4,1fr)!important}}
+.node{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:14px}
+.node.stamped{border-color:var(--green)}
+.node h3{margin:0 0 4px;font-size:19px}
+.node p{margin:0 0 12px;color:var(--mut);line-height:1.45}
+.kind{font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:bold}
+.stampmark{float:right;color:var(--green);font-weight:bold;display:none}
+.node.stamped .stampmark{display:inline}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button,a.btn{appearance:none;border:2px solid var(--gold);background:transparent;color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:bold;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary,a.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+button:active,a.btn:active{transform:scale(.98)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--gold)}
+.stat span{color:var(--mut);font-size:13px;letter-spacing:1px}
+.bar{height:14px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);width:0%}
+.dogtag{border:3px solid var(--gold);border-radius:22px;padding:18px;text-align:center;background:linear-gradient(180deg,#262b34,#1b1f26)}
+.dogtag .name{font-size:28px;font-weight:bold;color:var(--gold);letter-spacing:1px}
+.paws{font-size:24px;letter-spacing:6px;min-height:32px;margin:8px 0}
+.hist{margin:0;padding-left:20px;color:var(--mut);line-height:1.6}
+.note{color:var(--mut);line-height:1.5}
+input{background:var(--panel2);border:2px solid var(--line);border-radius:999px;color:var(--ink);padding:10px 16px;font-size:16px;width:min(100%,320px)}
+footer{text-align:center;color:var(--mut);margin-top:22px;font-size:13px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--green);color:#fff;font-weight:bold;padding:12px 20px;border-radius:999px;display:none;z-index:9;max-width:92vw;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<img id="logo" src="dog-park-logo.webp" alt="Dog Park logo" onerror="this.onerror=null;this.src='../fan-yard-game/dog-park-logo.webp'">
+<h1>THE LINKED PARK</h1>
+<p class="tag">Every link is a move. Every choice stamps your Dog Tag.</p>
+</header>
+
+<section class="card">
+<h2>YOUR DOG TAG</h2>
+<div class="dogtag">
+<div class="name" id="tagName">@DogPark</div>
+<div id="tagLevel">Pup · 0 XP</div>
+<div class="paws" id="tagPaws"></div>
+<div id="tagLine">No stamps yet. Pick a trail below.</div>
+</div>
+<p class="note">Your @name for the tag:</p>
+<input id="nameIn" maxlength="24" placeholder="@name" aria-label="Your name">
+<div class="btns" style="margin-top:12px">
+<button class="primary" id="shareBtn" type="button">SHARE IMAGE</button>
+<button id="resetBtn" type="button">RESET MY TRAIL</button>
+</div>
+<p class="note" id="shareNote"></p>
+</section>
+
+<section class="card">
+<h2>LIVE STATS</h2>
+<div class="stats">
+<div class="stat"><b id="stStamps">0</b><span>STAMPS</span></div>
+<div class="stat"><b id="stChoices">0</b><span>CHOICES</span></div>
+<div class="stat"><b id="stReturns">0</b><span>RETURNS</span></div>
+<div class="stat"><b id="stStreak">0</b><span>DAY STREAK</span></div>
+<div class="stat"><b id="stXP">0</b><span>XP</span></div>
+<div class="stat"><b id="stLevel">Pup</b><span>DEVELOPMENT</span></div>
+<div class="stat"><b id="stSession">0:00</b><span>THIS VISIT</span></div>
+<div class="stat"><b id="stClock">--:--</b><span>PARK TIME PT</span></div>
+</div>
+<p class="note" id="nextLevel"></p>
+<div class="bar"><i id="xpBar"></i></div>
+<p class="note" id="lastMove">Last move: none yet.</p>
+</section>
+
+<section class="card">
+<h2>THE TRAIL</h2>
+<p class="note">Game to blog, blog to game. Tap a choice, it stamps your tag, then the link opens. Come back here and your return stamps too.</p>
+<div class="grid" id="nodes"></div>
+</section>
+
+<section class="card">
+<h2>YOUR PATH</h2>
+<ol class="hist" id="history"></ol>
+<p class="note" id="histEmpty">Your path shows here, newest first.</p>
+</section>
+
+<footer>THE LINKED PARK build LP1 · December 12, 2026</footer>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+var NODES=[
+{id:"dogpark-game",kind:"GAME",title:"Dog Park, the Game",desc:"Sports picks. Winner and margin. Your first trailhead.",xp:20,choices:[{label:"PLAY DOG PARK",url:"https://dogparkgames.github.io/dog-park/"},{label:"READ THE BLOG INSTEAD",url:"https://dogparkgames.blogspot.com/"}]},
+{id:"dogpark-blog",kind:"BLOG",title:"Dog Park Blog",desc:"Standings, rules and the weekly story. Read, then come back and play.",xp:20,choices:[{label:"READ THE BLOG",url:"https://dogparkgames.blogspot.com/"},{label:"GO PLAY INSTEAD",url:"https://dogparkgames.github.io/dog-park/"}]},
+{id:"brackets",kind:"GAME",title:"Brackets",desc:"Greatest Character in Star Wars. Save each matchup on its own.",xp:15,choices:[{label:"PICK THE BRACKET",url:"https://dogparkgames.github.io/dog-park/brackets.html"},{label:"READ ABOUT IT",url:"https://dogparkgames.blogspot.com/"}]},
+{id:"yardstick",kind:"GAME",title:"The Yardstick",desc:"One game a day. Call the winner and the margin.",xp:15,choices:[{label:"MAKE THE CALL",url:"https://dogparkgames.github.io/dog-park/yardstick.html"},{label:"BACK TO DOG PARK",url:"https://dogparkgames.github.io/dog-park/"}]},
+{id:"callit-game",kind:"GAME",title:"CALL IT, the Game",desc:"Mixed media calls. Stake your Word, seal your take.",xp:20,choices:[{label:"PLAY CALL IT",url:"https://dogparkgames.github.io/creature-construct/call-it.html"},{label:"READ THE BLOG INSTEAD",url:"https://callitsealed.blogspot.com/"}]},
+{id:"callit-blog",kind:"BLOG",title:"CALL IT Blog",desc:"The rules and the story behind the calls.",xp:20,choices:[{label:"READ THE BLOG",url:"https://callitsealed.blogspot.com/"},{label:"GO PLAY INSTEAD",url:"https://dogparkgames.github.io/creature-construct/call-it.html"}]},
+{id:"standings",kind:"SCORE BOARD",title:"Standings and Score Boards",desc:"See where you stand, then stamp the board on your tag.",xp:10,choices:[{label:"SEE THE PARK",url:"https://dogparkgames.github.io/dog-park/"},{label:"READ STANDINGS POSTS",url:"https://dogparkgames.blogspot.com/search/label/Community"}]}
+];
+var LEVELS=[[0,"Pup"],[50,"Trail Pup"],[120,"Park Dog"],[220,"Trail Dog"],[360,"Top Dog"],[550,"Park Ranger"]];
+var KEY="linkedParkV1", started=Date.now();
+function fresh(){return{name:"@DogPark",stamps:{},choices:0,returns:0,xp:0,days:{},history:[],lastMove:"",pending:""}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.stamps)return s}catch(e){}return fresh()}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function todayPT(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles"}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}}
+function levelOf(xp){var cur=LEVELS[0],next=null;for(var i=0;i<LEVELS.length;i++){if(xp>=LEVELS[i][0])cur=LEVELS[i];else{next=LEVELS[i];break}}return{cur:cur,next:next}}
+function streak(){var d=new Date(),n=0;for(var i=0;i<365;i++){var t=new Date(d.getTime()-i*86400000);var k;try{k=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles"}).format(t)}catch(e){k=t.toISOString().slice(0,10)}if(S.days[k])n++;else if(i===0)continue;else break}return n}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},2600)}
+function logMove(text){S.history.unshift(new Date().toLocaleString("en-US",{timeZone:"America/Los_Angeles"})+" PT: "+text);S.history=S.history.slice(0,30);S.lastMove=text}
+function stamp(node,why){
+ var first=!S.stamps[node.id];
+ S.stamps[node.id]=(S.stamps[node.id]||0)+1;
+ var gain=first?node.xp:5;
+ S.xp+=gain;
+ logMove((first?"Stamped ":"Revisited ")+node.title+" ("+why+", +"+gain+" XP)");
+ toast((first?"Stamped: ":"Again: ")+node.title+" +"+gain+" XP");
+}
+function choose(node,choice){
+ S.choices++;S.days[todayPT()]=1;S.pending=node.id;
+ stamp(node,choice.label);
+ save();render();
+ window.open(choice.url,"_blank","noopener");
+}
+function render(){
+ var stampCount=Object.keys(S.stamps).length, lv=levelOf(S.xp);
+ document.getElementById("tagName").textContent=S.name||"@DogPark";
+ document.getElementById("tagLevel").textContent=lv.cur[1]+" · "+S.xp+" XP";
+ document.getElementById("tagPaws").textContent=NODES.map(function(n){return S.stamps[n.id]?"🐾":"○"}).join(" ");
+ document.getElementById("tagLine").textContent=stampCount+" of "+NODES.length+" trail stamps · "+S.choices+" choices · "+S.returns+" returns";
+ document.getElementById("stStamps").textContent=stampCount;
+ document.getElementById("stChoices").textContent=S.choices;
+ document.getElementById("stReturns").textContent=S.returns;
+ document.getElementById("stStreak").textContent=streak();
+ document.getElementById("stXP").textContent=S.xp;
+ document.getElementById("stLevel").textContent=lv.cur[1];
+ document.getElementById("nextLevel").textContent=lv.next?("Next: "+lv.next[1]+" at "+lv.next[0]+" XP, "+(lv.next[0]-S.xp)+" to go."):"Top development reached. Park Ranger.";
+ var lo=lv.cur[0],hi=lv.next?lv.next[0]:lv.cur[0]+1;
+ document.getElementById("xpBar").style.width=Math.min(100,Math.round((S.xp-lo)/(hi-lo)*100))+"%";
+ document.getElementById("lastMove").textContent="Last move: "+(S.lastMove||"none yet.");
+ var box=document.getElementById("nodes");box.innerHTML="";
+ NODES.forEach(function(node){
+  var d=document.createElement("div");d.className="node"+(S.stamps[node.id]?" stamped":"");
+  d.innerHTML='<span class="stampmark">✓ STAMPED</span><div class="kind">'+node.kind+' · +'+node.xp+' XP FIRST STAMP</div><h3></h3><p></p><div class="btns"></div>';
+  d.querySelector("h3").textContent=node.title;
+  d.querySelector("p").textContent=node.desc+(S.stamps[node.id]?" Visited "+S.stamps[node.id]+" time"+(S.stamps[node.id]>1?"s":"")+".":"");
+  var btns=d.querySelector(".btns");
+  node.choices.forEach(function(choice,i){
+   var b=document.createElement("button");b.type="button";b.textContent=choice.label;if(i===0)b.className="primary";
+   b.addEventListener("click",function(){choose(node,choice)});
+   btns.appendChild(b);
+  });
+  box.appendChild(d);
+ });
+ var h=document.getElementById("history");h.innerHTML="";
+ S.history.forEach(function(x){var li=document.createElement("li");li.textContent=x;h.appendChild(li)});
+ document.getElementById("histEmpty").style.display=S.history.length?"none":"block";
+ var ni=document.getElementById("nameIn");if(document.activeElement!==ni)ni.value=S.name||"";
+}
+function tick(){
+ var s=Math.floor((Date.now()-started)/1000);
+ document.getElementById("stSession").textContent=Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);
+ try{document.getElementById("stClock").textContent=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit"}).format(new Date())}catch(e){}
+}
+document.getElementById("nameIn").addEventListener("change",function(e){
+ var v=e.target.value.trim();if(v&&v[0]!=="@")v="@"+v;S.name=v||"@DogPark";save();render();
+});
+document.getElementById("resetBtn").addEventListener("click",function(){
+ if(!confirm("Reset your Linked Park trail, stamps and stats on this device?"))return;
+ S=fresh();save();render();toast("Trail reset.");
+});
+function shareImage(){
+ var c=document.createElement("canvas");c.width=1080;c.height=1920;
+ var x=c.getContext("2d"),lv=levelOf(S.xp),stampCount=Object.keys(S.stamps).length;
+ x.fillStyle="#2b3038";x.fillRect(0,0,1080,1920);
+ x.strokeStyle="#f2b705";x.lineWidth=18;x.strokeRect(36,36,1008,1848);
+ x.textAlign="center";x.fillStyle="#f2b705";
+ x.font="bold 74px Arial";x.fillText("THE LINKED PARK",540,220);
+ x.font="bold 40px Arial";x.fillStyle="#f5f1e6";x.fillText("DOG TAG · SCORE BOARD",540,300);
+ x.font="bold 92px Arial";x.fillStyle="#f2b705";x.fillText(S.name||"@DogPark",540,480);
+ x.font="bold 54px Arial";x.fillStyle="#f5f1e6";x.fillText(lv.cur[1]+" · "+S.xp+" XP",540,580);
+ x.font="72px Arial";x.fillText(NODES.map(function(n){return S.stamps[n.id]?"🐾":"○"}).join(" "),540,730);
+ var rows=[["Trail stamps",stampCount+" of "+NODES.length],["Choices made",S.choices],["Returns",S.returns],["Day streak",streak()]];
+ x.font="bold 52px Arial";
+ rows.forEach(function(r,i){var y=900+i*150;x.textAlign="left";x.fillStyle="#b9b3a4";x.fillText(r[0],150,y);x.textAlign="right";x.fillStyle="#f5f1e6";x.fillText(String(r[1]),930,y)});
+ x.fillStyle="#3fae5a";x.fillRect(36,1700,1008,184);
+ x.textAlign="center";x.fillStyle="#ffffff";x.font="bold 46px Arial";
+ x.fillText("Every link is a move.",540,1790);
+ var note=document.getElementById("shareNote");
+ function done(msg){note.textContent=msg}
+ if(c.toBlob){c.toBlob(function(blob){
+  if(!blob){done("Image could not be made on this device.");return}
+  var file=null;try{file=new File([blob],"linked-park-dog-tag.png",{type:"image/png"})}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+   navigator.share({files:[file],title:"THE LINKED PARK"}).then(function(){done("Shared.")}).catch(function(){done("Tap SHARE IMAGE again when ready.")});
+  }else{
+   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="linked-park-dog-tag.png";a.click();
+   done("Image saved. Post it from your photos.");
+  }
+ },"image/png")}else done("Image sharing is not available on this device.");
+}
+document.getElementById("shareBtn").addEventListener("click",shareImage);
+/* Return stamp: ?stamp=node-id, or a pending choice from last visit */
+(function(){
+ S.days[todayPT()]=1;
+ var q=new URLSearchParams(location.search),back=q.get("stamp")||S.pending;
+ if(back){
+  var node=null;NODES.forEach(function(n){if(n.id===back)node=n});
+  if(node&&S.pending===back){S.returns++;S.xp+=10;logMove("Returned from "+node.title+" (+10 XP)");toast("Return stamped: "+node.title+" +10 XP")}
+  S.pending="";
+ }
+ save();render();tick();setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
