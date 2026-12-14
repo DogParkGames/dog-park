@@ -237,9 +237,9 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 <p class="sub match-note">Multiplayer ready: pass and play works on this phone now. The match code carries mode, teams, score, and turn for a future online room, no account needed yet.</p>
 <div class="table-grid"><div><canvas id="table" width="1200" height="1680"></canvas></div>
 <div>
-<div class="btnrow"><button id="newDrive" class="primary">RESET DRIVE</button><button id="shareBox">SHARE BOX SCORE</button><button class="danger reset-stats" id="resetStatsTable">↺ RESET MY GAME STATISTICS</button></div>
+<div class="btnrow"><button id="fieldGoalBtn" class="gold" hidden>🎯 KICK FIELD GOAL, 3 PTS</button><button id="newDrive" class="primary">RESET DRIVE</button><button id="shareBox">SHARE BOX SCORE</button><button class="danger reset-stats" id="resetStatsTable">↺ RESET MY GAME STATISTICS</button></div>
 <details class="how" open><summary>How to play</summary>
-<p><b>Direction:</b> you attack <b>UP</b> to the top red edge. The computer attacks <b>DOWN</b> to the bottom red edge. In Pass and Play, Player 2 attacks down and pulls up to flick. <b>Pull DOWN</b> on your turn like a slingshot, release to flick. The dots only show launch direction, not where it stops. Every flick the <b>table tilt</b> drifts the triangle sideways (watch the arrows), and hard pulls wobble. Hang the triangle over the red edge, not off it, for <b>6 pts</b>, then split the finger goalposts for 1. Off the table is a turnover. <b>Four flicks per drive, no fresh set.</b> Keyboard: arrows aim, Space flicks.</p></details>
+<p><b>Direction:</b> you attack <b>UP</b> to the top red edge. The computer attacks <b>DOWN</b> to the bottom red edge. In Pass and Play, Player 2 attacks down and pulls up to flick. <b>Pull DOWN</b> on your turn like a slingshot, release to flick. The dots only show launch direction, not where it stops. Every flick the <b>table tilt</b> drifts the triangle sideways (watch the arrows), and hard pulls wobble. Hang the triangle over the red edge, not off it, for a <b>touchdown, 6 pts</b>, then split the finger goalposts for the extra point, 1 pt. In range, choose <b>Kick Field Goal for 3 pts</b> or go for the touchdown. Out of bounds is a turnover. Penalty flag: pull angle over 35 degrees or power over 94 percent loses the flick and moves the ball back. <b>Four flicks per drive, no fresh set.</b> Keyboard: arrows aim, Space flicks.</p></details>
 <h3 style="margin:14px 0 4px">Lineup swaps</h3><p class="sub" id="swapNote">Each chair has one starter and one bench player. Tap Start to put the bench player in.</p><div id="swapResult"></div><div class="lineup" id="lineupOut"></div><h3 style="margin:14px 0 4px">Your draft squad</h3>
 <div class="mini-squad" id="miniSquad"></div>
 <h3 style="margin:16px 0 6px">Drive log</h3>
@@ -288,7 +288,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 </section>
 
 <section id="tab-rules" hidden>
-<div class="panel"><h2>📏 Cafeteria League Rules, locked CL20</h2>
+<div class="panel"><h2>📏 Cafeteria League Rules, locked CL21</h2>
 <p class="sub">The table is the game. Draft and season are built around table play. Cards are regular trading card size, front face, stats on the back, tap to flip.</p>
 <div class="rules-grid">
 <div class="rule"><h3>Turn ownership, strict</h3><ul><li>YOUR TURN means only you can move the football. The computer is waiting and cannot flick, reset, or move the ball.</li><li>CPU TURN means your table input is locked while the computer flicks its own drive.</li><li>A scheduled computer flick is cancelled by Start Match, team change, or mode change. It can never fire late on your turn.</li><li>Reset Drive is locked during the computer turn and while the ball is moving.</li><li>Pass and Play possession: Player 1 attacks up, Player 2 attacks down. Possession switches only when a drive ends by score, kick result, off table, or turnover on downs. A touchdown keeps possession for the extra point kick, then possession switches after the kick.</li></ul></div>
@@ -310,7 +310,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 
 <a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><img class="sponsor-img" src="dog-park-logo.webp" alt="Sponsor logo space"><span class="sponsor-copy"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow<wbr>@gmail.com</span></span></a>
 </div>
-<footer>THE CAFETERIA LEAGUE build CL20 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
+<footer>THE CAFETERIA LEAGUE build CL21 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
 <div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -410,19 +410,19 @@ let oppTeamIdx=(saved.oppTeamIdx>=0&&saved.oppTeamIdx<8&&saved.oppTeamIdx!==myTe
 let flickStats=saved.flickStats||oldSaved.flickStats||{flicks:0,td:0,oob:0,fgAtt:0,fgMade:0,points:0};
 let careerLedger=(saved.careerLedger&&typeof saved.careerLedger==="object")?saved.careerLedger:{version:1,players:{},seasonCareer:{},matches:[],seasons:[]};
 let currentMatchPlayers={you:{},opp:{}};
-function blankTableLine(){return{flicks:0,td:0,oob:0,short:0,kickAtt:0,kickMade:0,points:0,drives:0,wins:0,losses:0}}
-function blankSeasonLine(){return{seasons:0,games:0,drives:0,tdDrives:0,fgDrives:0,turnovers:0,stalls:0,stops:0,points:0,wins:0,losses:0}}
-function ledgerPlayer(id){if(!careerLedger.players[id])careerLedger.players[id]={solo:blankTableLine(),pass:blankTableLine(),practice:blankTableLine()};return careerLedger.players[id]}
+function blankTableLine(){return{flicks:0,td:0,oob:0,oobSide:0,oobEnd:0,penalties:0,short:0,kickAtt:0,kickMade:0,xpAtt:0,xpMade:0,fgAtt:0,fgMade:0,points:0,drives:0,wins:0,losses:0}}
+function blankSeasonLine(){return{seasons:0,games:0,drives:0,tdDrives:0,fgDrives:0,turnovers:0,oob:0,penalties:0,stalls:0,stops:0,points:0,wins:0,losses:0}}
+function ledgerPlayer(id){if(!careerLedger.players[id])careerLedger.players[id]={solo:blankTableLine(),pass:blankTableLine(),practice:blankTableLine()};["solo","pass","practice"].forEach(m=>careerLedger.players[id][m]={...blankTableLine(),...careerLedger.players[id][m]});return careerLedger.players[id]}
 function tableCareer(id){let x=ledgerPlayer(id),out=blankTableLine();["solo","pass","practice"].forEach(m=>Object.keys(out).forEach(k=>out[k]+=x[m][k]||0));return out}
-function seasonCareer(id){if(!careerLedger.seasonCareer[id])careerLedger.seasonCareer[id]=blankSeasonLine();return careerLedger.seasonCareer[id]}
+function seasonCareer(id){careerLedger.seasonCareer[id]={...blankSeasonLine(),...(careerLedger.seasonCareer[id]||{})};return careerLedger.seasonCareer[id]}
 function recordTableOutcome(owner,player,outcome,pts,ended){
  let mode=match.mode==="pass"?"pass":match.mode==="practice"?"practice":"solo";
  let line=ledgerPlayer(player.id)[mode];
- if(outcome.startsWith("kick")){line.kickAtt++;if(outcome==="kick-good")line.kickMade++}
- else{line.flicks++;if(outcome==="touchdown")line.td++;if(outcome==="off-table")line.oob++;if(outcome==="stop"||outcome==="stall")line.short++}
+ if(outcome.startsWith("kick")||outcome.startsWith("field-goal")){line.kickAtt++;let made=outcome.endsWith("good");if(made)line.kickMade++;if(outcome.startsWith("field-goal")){line.fgAtt++;if(made)line.fgMade++}else{line.xpAtt++;if(made)line.xpMade++}}
+ else{line.flicks++;if(outcome==="touchdown")line.td++;if(outcome.startsWith("off-table")){line.oob++;if(outcome==="off-table-side")line.oobSide++;else line.oobEnd++}if(outcome==="penalty")line.penalties++;if(outcome==="stop"||outcome==="stall")line.short++}
  line.points+=pts;if(ended)line.drives++;
  let side=owner==="you"?"you":"opp";currentMatchPlayers[side][player.id]=true;
- if(owner==="you"&&mode!=="practice"){if(!outcome.startsWith("kick"))flickStats.flicks++;if(outcome==="touchdown")flickStats.td++;if(outcome==="off-table")flickStats.oob++;if(outcome.startsWith("kick")){flickStats.fgAtt++;if(outcome==="kick-good")flickStats.fgMade++}flickStats.points+=pts}
+ if(owner==="you"&&mode!=="practice"){if(!outcome.startsWith("kick"))flickStats.flicks++;if(outcome==="touchdown")flickStats.td++;if(outcome.startsWith("off-table"))flickStats.oob++;if(outcome.startsWith("field-goal")){flickStats.fgAtt++;if(outcome==="field-goal-good")flickStats.fgMade++}flickStats.points+=pts}
 }
 function finishMatchLedger(){
  if(match.mode==="practice"||match.ledgerDone)return;match.ledgerDone=true;
@@ -483,7 +483,7 @@ function formText(p){return (p.form>0?"+":"")+p.form.toFixed(1)+" form, grade "+
 function energyText(p){let e=Math.round(p.energy);return e+"% energy"+(e<20?", critical, live stats minus 8":e<35?", low, live stats minus 4":e<50?", tired, live stats minus 2":", no energy penalty")}
 function tiltText(){if(typeof tilt==="undefined")return"Calm";let a=Math.abs(tilt);if(a<.33)return"Calm, little sideways drift";return (tilt<0?"Drifts left":"Drifts right")+(a>.72?", strong":" , mild")}
 function matchNeedText(){if(match.mode==="practice")return"Practice drive. Score is table points, no match clock.";if(match.over)return match.you===match.opp?"Final tie. Start a rematch.":(match.you>match.opp?TEAMS[myTeamIdx].name+" win by "+(match.you-match.opp)+".":TEAMS[oppTeamIdx].name+" win by "+(match.opp-match.you)+".");let leftYou=Math.max(0,match.maxDrives-match.youDrives),leftOpp=Math.max(0,match.maxDrives-match.oppDrives);let diff=match.you-match.opp;let score=match.mode==="pass"?(diff>0?"Player 1 leads by "+diff:diff<0?"Player 2 leads by "+Math.abs(diff):"Tied"):(diff>0?"You lead by "+diff:diff<0?"You trail by "+Math.abs(diff):"Tied");return score+". Drives left, "+(match.mode==="pass"?"Player 1 ":"you ")+leftYou+", "+(match.mode==="pass"?"Player 2":"opponent")+" "+leftOpp+"."}
-function nextDecisionText(){if(match.over)return"Start a rematch or challenge another team.";if(isCpuTurn())return"Watch the computer drive. Swaps reopen on your next drive.";if(kickMode)return"Split the finger goalposts for 1 point. Short or wide scores nothing.";if(flick>=4)return"Last flick. Hang it over the edge or the drive ends.";let p=activePlayerNow();let bench=activeTeam().bench.find(x=>x.role===p.role);if(flick===1&&p.energy<35&&bench&&bench.energy>p.energy+10)return"Swap recommended before flicking. "+bench.name+" is fresher at "+Math.round(bench.energy)+"%.";return"Four flicks total. Off the table ends the drive. Dots show launch direction only."}
+function nextDecisionText(){if(match.over)return"Start a rematch or challenge another team.";if(isCpuTurn())return"Watch the computer drive. Swaps reopen on your next drive.";if(kickMode)return kickType==="fg"?"Split the finger goalposts for a 3 point field goal. Short or wide scores nothing.":"Split the finger goalposts for 1 extra point. Short or wide scores nothing.";if(canFieldGoal())return"In field goal range, "+fieldGoalDistance()+" inches out. Kick for 3 or go for the touchdown.";if(flick>=4)return"Last flick. Hang it over the edge or the drive ends.";let p=activePlayerNow();let bench=activeTeam().bench.find(x=>x.role===p.role);if(flick===1&&p.energy<35&&bench&&bench.energy>p.energy+10)return"Swap recommended before flicking. "+bench.name+" is fresher at "+Math.round(bench.energy)+"%.";return"Four flicks total. Off the table ends the drive. Dots show launch direction only."}
 
 function shotTeams(owner){let oppSide=owner==="cpu"||owner==="opp"||(!owner&&((match.mode==="pass"&&match.turn==="opp")||isCpuTurn()));return{team:oppSide?TEAMS[oppTeamIdx]:TEAMS[myTeamIdx],defTeam:oppSide?TEAMS[myTeamIdx]:TEAMS[oppTeamIdx]}}
 function shotModifiers(owner){let {team,defTeam}=shotTeams(owner);refreshTeam(team);refreshTeam(defTeam);let active=team.starters.find(p=>p.role===activeChair())||team.starters[0];let edge=team.starters.find(p=>p.role==="Edge Specialist")||active;let defender=defTeam.starters.find(p=>p.role==="Table Defender")||defTeam.starters[0];let steady=effStat(active,kickMode?"kick":"control"),nerve=effStat(active,"nerve"),edgeNerve=effStat(edge,"nerve"),powerStat=effStat(active,"power"),defPower=effStat(defender,"power");let pressure=clampLive(1+(defPower-75)*.003,.94,1.08);let wobble=clampLive((1.62-.0095*steady)*pressure,.55,1.35);let drift=clampLive((1.55-.0075*nerve)*(1.18-.0024*edgeNerve),.65,1.4);let power=clampLive(.965+.00065*powerStat,.98,1.035);return{active,edge,defender,steady,nerve,edgeNerve,powerStat,defPower,pressure,wobble,drift,power,kick:kickMode}}
@@ -491,7 +491,7 @@ function pctEffect(mult){let pct=Math.round((1-mult)*100);return pct>0?pct+"% le
 function shotEffectText(owner){let m=shotModifiers(owner);return pctEffect(m.wobble)+" wobble"}
 function shotLogText(m){return "🎚️ Rating effect: "+(m.kick?"Kick ":"Control ")+m.steady+" made wobble "+pctEffect(m.wobble)+", Nerve "+m.nerve+" plus Edge "+m.edgeNerve+" made drift "+pctEffect(m.drift)+", Power "+m.powerStat+" launch "+(m.power>=1?"+":"")+Math.round((m.power-1)*1000)/10+"%, defender pressure "+Math.round((m.pressure-1)*100)+"%."}
 function renderMatchCenter(){let el=$("#matchCenter");if(!el||typeof match==="undefined")return;let p=activePlayerNow(),prim=primaryStat[p.role],team=activeTeam();let last=log&&log.length?log[log.length-1]:"No play yet.";
- el.innerHTML=`<div class="info-card"><span>Drive state</span><b>${kickMode?"Extra point kick":"Flick "+flick+" of 4"}</b><small>${esc(turnName())}</small></div>
+ el.innerHTML=`<div class="info-card"><span>Drive state</span><b>${kickMode?(kickType==="fg"?"Field goal kick, 3 pts":"Extra point kick, 1 pt"):"Flick "+flick+" of 4"}</b><small>${esc(turnName())}</small></div>
  <div class="info-card"><span>Active chair</span><b>${esc(p.name)}</b><small>${esc(p.role)} · ${esc(team.name)}</small></div>
  <div class="info-card"><span>${esc(statNames[prim])} in play</span><b>${effStat(p,prim)} live</b><small>Base ${p[prim]} · ${esc(formText(p))}</small></div>
  <div class="info-card"><span>Energy</span><b>${Math.round(p.energy)}%</b><small>${esc(energyText(p))}</small></div>
@@ -576,7 +576,7 @@ function playerCard(p,btn){
  ${energyHTML(p,"ENERGY")}
  ${bars(p)}
  <div class="back-grid"><div>Career TD<b>${c.td}</b></div><div>Career flicks<b>${c.flk}</b></div><div>Hang rate<b>${c.toh}%</b></div><div>Kick rate<b>${c.fg}%</b></div><div>Off table<b>${c.oob}</b></div><div>Hall of Fame<b>${p.hof}%</b></div><div>Thumb<b>${p.thumb}</b></div><div>Paper<b>${esc(p.paper)}</b></div></div>
- <div class="old-seasons"><b>LIVE CAREER LEDGER</b><br>${(()=>{let t=tableCareer(p.id),sc=seasonCareer(p.id);return `Table: ${t.flicks} FLK · ${t.td} TD · ${t.oob} OOB · ${t.kickMade}/${t.kickAtt} kicks · ${t.points} PTS<br>Season career: ${sc.games} G · ${sc.drives} drives · ${sc.tdDrives} TD drives · ${sc.points} PTS`})()}<br><b>OLD SEASON STATS</b><br>${seasons}</div>
+ <div class="old-seasons"><b>LIVE CAREER LEDGER</b><br>${(()=>{let t=tableCareer(p.id),sc=seasonCareer(p.id);return `Table: ${t.flicks} FLK · ${t.td} TD · ${t.fgMade}/${t.fgAtt} FG · ${t.xpMade}/${t.xpAtt} XP · ${t.oob} OOB · ${t.penalties} penalties · ${t.points} PTS<br>Season career: ${sc.games} G · ${sc.drives} drives · ${sc.tdDrives} TD · ${sc.fgDrives} FG · ${sc.oob} OOB · ${sc.penalties} penalties · ${sc.points} PTS`})()}<br><b>OLD SEASON STATS</b><br>${seasons}</div>
  <p style="margin:8px 0 0;font-weight:900">${esc(TEAMS[p.teamIdx].name)} · ${p.starter?"Starter":"Bench"} · Form ${p.form>0?"+":""}${p.form.toFixed(1)}<br>✦ ${esc(p.trait)} · ${esc(p.era)}</p><div class="flip-hint">TAP CARD, BACK TO FRONT</div></div>
  </div></div>${btn||""}</div>`;
 }
@@ -659,6 +659,9 @@ function nextScheduledGame(){ensureSeasonSchedule();if(!season)return null;retur
 function driveCall(atk,def,isMe,homeEdge){
  let stars=isMe?squad.filter(x=>x!==null).map(id=>players[id]):null;
  let edge=(atk.rating-def.rating)/100+(homeEdge?.01:0);
+ let flagRoll=Math.random();
+ if(flagRoll<.06)return{pts:0,kind:"penalty",cls:"bad",txt:`🚩 <b>PENALTY.</b> ${esc(atk.name)} illegal flick angle. Drive backed up, no points.`};
+ if(flagRoll<.11)return{pts:0,kind:"oob",cls:"bad",txt:`💨 <b>OUT OF BOUNDS.</b> ${esc(atk.name)} off the table. Turnover.`};
  let roll=Math.random()+edge;
  if(roll>.86){let who=stars?stars[Math.floor(Math.random()*stars.length)]:TEAMS[atk.teamIdx].starters[0];
   return{pts:7,kind:"td",cls:"big",txt:`🏈 <b>TOUCHDOWN.</b> ${esc(who.name)} hangs it over the edge for ${esc(atk.name)}. +7`}}
@@ -680,7 +683,7 @@ function recordSeasonDrive(atk,def,result){
  let role=result.kind==="td"?"Edge Specialist":result.kind==="fg"?"Thumb Kicker":"Lead Flicker";
  let p=seasonRolePlayer(atk,role),line=seasonLine(p.id);
  line.drives++;line.points+=result.pts;
- if(result.kind==="td")line.tdDrives++;else if(result.kind==="fg")line.fgDrives++;else if(result.kind==="turnover")line.turnovers++;else line.stalls++;
+ if(result.kind==="td")line.tdDrives++;else if(result.kind==="fg")line.fgDrives++;else if(result.kind==="oob"){line.turnovers++;line.oob++}else if(result.kind==="penalty")line.penalties++;else if(result.kind==="turnover")line.turnovers++;else line.stalls++;
  if(result.pts===0){let d=seasonRolePlayer(def,"Table Defender");seasonLine(d.id).stops++}
 }
 function recordSeasonGame(home,away,homeWin){
@@ -788,7 +791,7 @@ function renderSeason(last,opp){ensureSeasonSchedule();renderOpponents();renderS
  if(!season){$("#seasonPlayerLeaders").innerHTML='<p class="sub">Season player stats start Week 1 and archive into career totals after the final.</p>';$("#standingsOut").innerHTML='<p class="sub">No season yet. Standings start when Week 1 sims.</p>';let preview=buildSchedule();$("#scheduleOut").innerHTML="<p class=\"sub\">Your justified 16 game schedule. Sim Week 1 to lock the season.</p>"+preview.filter(g=>g.home===myTeamIdx||g.away===myTeamIdx).map(g=>`<div class="schedule-game me"><div><b>Week ${g.wk} · ${esc(g.type)}</b><small>${esc(TEAMS[g.home].name)} vs ${esc(TEAMS[g.away].name)} at ${esc(TEAMS[g.home].home)}</small></div><div class="schedule-score">${g.home===myTeamIdx?"HOME":"AWAY"}</div></div>`).join("");$("#feed").innerHTML='<div class="play">The cafeteria lights buzz. Sim a week to hear the call.</div>';return}
  $("#standingsOut").innerHTML=standingsTable(season.teams);
  let leaderRows=Object.entries(season.playerStats||{}).map(([id,line])=>({p:players[id],line})).filter(x=>x.p&&x.line.games).sort((a,b)=>b.line.points-a.line.points||b.line.tdDrives-a.line.tdDrives).slice(0,8);
- $("#seasonPlayerLeaders").innerHTML=leaderRows.length?`<table><tr><th>Player</th><th>G</th><th>Drives</th><th>TD drives</th><th>FG drives</th><th>Stops</th><th>PTS</th></tr>${leaderRows.map(x=>`<tr><td>${esc(x.p.name)}</td><td>${x.line.games}</td><td>${x.line.drives}</td><td>${x.line.tdDrives}</td><td>${x.line.fgDrives}</td><td>${x.line.stops}</td><td>${x.line.points}</td></tr>`).join("")}</table>`:'<p class="sub">Sim Week 1. Season drives credit Edge Specialist for TD drives, Thumb Kicker for FG drives, Lead Flicker for turnovers and stalls, Table Defender for stops.</p>';
+ $("#seasonPlayerLeaders").innerHTML=leaderRows.length?`<table><tr><th>Player</th><th>G</th><th>Drives</th><th>Touchdowns</th><th>Field goals</th><th>OOB</th><th>Penalties</th><th>Stops</th><th>PTS</th></tr>${leaderRows.map(x=>`<tr><td>${esc(x.p.name)}</td><td>${x.line.games}</td><td>${x.line.drives}</td><td>${x.line.tdDrives}</td><td>${x.line.fgDrives}</td><td>${x.line.oob||0}</td><td>${x.line.penalties||0}</td><td>${x.line.stops}</td><td>${x.line.points}</td></tr>`).join("")}</table>`:'<p class="sub">Sim Week 1. Season drives credit Edge Specialist for TD drives, Thumb Kicker for FG drives, Lead Flicker for turnovers and stalls, Table Defender for stops.</p>';
  let weekHtml="";
  for(let wk=1;wk<=16;wk++){
   let games=season.schedule.filter(g=>g.wk===wk),type=games[0].type,open=wk===Math.min(16,season.week+1)||wk===season.week;
@@ -872,7 +875,7 @@ function renderBalanceAudit(){
  let tr=TEAMS.map(t=>t.rating);
  el.innerHTML=`<table class="audit"><tr><th>Chair</th><th>Players</th><th>OVR</th><th>Legends</th><th>Bench</th><th>Primary avg</th><th>Draft $ avg</th></tr>${rows}</table><p style="color:var(--mut);line-height:1.5">Team rating range: <b>${Math.min(...tr)} to ${Math.max(...tr)}</b>. Starter rating range: <b>${Math.min(...TEAMS.map(t=>t.starterRating))} to ${Math.max(...TEAMS.map(t=>t.starterRating))}</b>.</p>`;
 }
-function matchCode(){return "CL20-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
+function matchCode(){return "CL21-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
 function renderTeams(){renderLeagueSnapshot();
  $("#teamGrid").innerHTML=TEAMS.map((t,i)=>`<div class="team-card ${i===myTeamIdx?"me":""}">
  <div class="team-head"><span class="team-crest" style="background:${t.color}">${t.short}</span><div><b style="font-size:19px">${esc(t.name)}</b><div class="sub">${esc(t.style)} · Rating <b>${t.rating}</b> · Starters ${t.starterRating}</div></div></div>
@@ -908,7 +911,7 @@ function startMatch(){
  $("#box").textContent=log.join("\n");newDrive();renderMatch();
 }
 $("#scoreToggle").onclick=()=>{let d=$("#scoreDetails"),open=d.hidden;d.hidden=!open;$("#scoreToggle").setAttribute("aria-expanded",String(open));$("#scoreToggle").textContent=open?"HIDE ▴":"DETAILS ▾"};
-$("#startMatch").onclick=startMatch;
+$("#startMatch").onclick=startMatch;$("#fieldGoalBtn").onclick=()=>takeFieldGoal();
 $("#matchMode").onchange=startMatch;$("#matchLen").onchange=startMatch;
 $("#myTeamSel").onchange=e=>pickMyTeam(+e.target.value);
 $("#oppTeamSel").onchange=e=>{let i=+e.target.value;if(i===myTeamIdx){e.target.value=oppTeamIdx;alert("Opponent cannot be your own team.");return}oppTeamIdx=i;save();renderTeams();startMatch()};
@@ -918,7 +921,7 @@ $("#pRole").innerHTML='<option value="">All roles</option>'+roles.map(r=>`<optio
 function renderCareerLedger(){
  let rows=players.map(p=>({p,t:tableCareer(p.id),sc:seasonCareer(p.id)})).filter(x=>x.t.flicks||x.t.kickAtt||x.sc.games).sort((a,b)=>(b.t.points+b.sc.points)-(a.t.points+a.sc.points)).slice(0,8);
  let el=$("#careerLedger");if(!el)return;
- el.innerHTML=`<div class="info-card" style="margin:12px 0"><span>Career ledger, separated by source</span><b>Table flicks are not season drives</b><small>Solo, Pass and Play, and Practice credit the active chair player. Season drives credit by chair and archive after the Cafeteria Final. Your hero line counts only your Solo and Player 1 table flicks, never CPU, Player 2, or Practice.</small>${rows.length?`<table><tr><th>Player</th><th>Table FLK</th><th>TD</th><th>OOB</th><th>Kicks</th><th>Table PTS</th><th>Season G</th><th>Season drives</th><th>Season PTS</th></tr>${rows.map(x=>`<tr><td>${esc(x.p.name)}</td><td>${x.t.flicks}</td><td>${x.t.td}</td><td>${x.t.oob}</td><td>${x.t.kickMade}/${x.t.kickAtt}</td><td>${x.t.points}</td><td>${x.sc.games}</td><td>${x.sc.drives}</td><td>${x.sc.points}</td></tr>`).join("")}</table>`:'<p class="sub">No live career stats yet. Flick at the table or sim a season week.</p>'}</div>`;
+ el.innerHTML=`<div class="info-card" style="margin:12px 0"><span>Career ledger, separated by source</span><b>Table flicks are not season drives</b><small>Solo, Pass and Play, and Practice credit the active chair player. Season drives credit by chair and archive after the Cafeteria Final. Your hero line counts only your Solo and Player 1 table flicks, never CPU, Player 2, or Practice.</small>${rows.length?`<table><tr><th>Player</th><th>Table FLK</th><th>TD</th><th>FG</th><th>XP</th><th>OOB</th><th>Pen</th><th>Table PTS</th><th>Season G</th><th>Season drives</th><th>Season PTS</th></tr>${rows.map(x=>`<tr><td>${esc(x.p.name)}</td><td>${x.t.flicks}</td><td>${x.t.td}</td><td>${x.t.fgMade}/${x.t.fgAtt}</td><td>${x.t.xpMade}/${x.t.xpAtt}</td><td>${x.t.oob}</td><td>${x.t.penalties}</td><td>${x.t.points}</td><td>${x.sc.games}</td><td>${x.sc.drives}</td><td>${x.sc.points}</td></tr>`).join("")}</table>`:'<p class="sub">No live career stats yet. Flick at the table or sim a season week.</p>'}</div>`;
 }
 function renderPlayers(){renderCareerLedger();renderLeaders();
  let q=($("#pSearch").value||"").toLowerCase(),role=$("#pRole").value,key=$("#pSort").value;
@@ -931,7 +934,7 @@ function careerTotals(p){let c=p.career.reduce((a,s)=>({g:a.g+s.g,flk:a.flk+s.fl
 window.openPlayer=id=>{let p=players[id],c=careerTotals(p);
  $("#playerPage").innerHTML=`<div style="max-width:340px;margin:auto">${playerCard(p)}</div>
  <p class="sub" style="text-align:center">Dominant thumb <b>${p.thumb}</b> · Paper <b>${esc(p.paper)}</b> · Hall of Fame probability <b>${p.hof}%</b></p>
- ${scoutReport(p)}${(()=>{let x=ledgerPlayer(p.id),sc=seasonCareer(p.id);return `<table><tr><th>Live ledger</th><th>FLK</th><th>TD</th><th>OOB</th><th>Kicks</th><th>PTS</th><th>Drives</th><th>W-L</th></tr>${["solo","pass","practice"].map(m=>`<tr><td>${m==="solo"?"Solo table":m==="pass"?"Pass and Play":"Practice"}</td><td>${x[m].flicks}</td><td>${x[m].td}</td><td>${x[m].oob}</td><td>${x[m].kickMade}/${x[m].kickAtt}</td><td>${x[m].points}</td><td>${x[m].drives}</td><td>${x[m].wins}-${x[m].losses}</td></tr>`).join("")}<tr><td>Season career</td><td>${sc.drives} drives</td><td>${sc.tdDrives}</td><td>${sc.turnovers}</td><td>${sc.fgDrives} FG drives</td><td>${sc.points}</td><td>${sc.games} games</td><td>${sc.wins}-${sc.losses}</td></tr></table>`})()}<table><tr><th>Old season</th><th>G</th><th>FLK</th><th>TD</th><th>TOH%</th><th>OOB</th><th>FG%</th><th>AV</th></tr>
+ ${scoutReport(p)}${(()=>{let x=ledgerPlayer(p.id),sc=seasonCareer(p.id);return `<table><tr><th>Live ledger</th><th>FLK</th><th>TD</th><th>FG</th><th>XP</th><th>OOB</th><th>Pen</th><th>PTS</th><th>Drives</th><th>W-L</th></tr>${["solo","pass","practice"].map(m=>`<tr><td>${m==="solo"?"Solo table":m==="pass"?"Pass and Play":"Practice"}</td><td>${x[m].flicks}</td><td>${x[m].td}</td><td>${x[m].fgMade}/${x[m].fgAtt}</td><td>${x[m].xpMade}/${x[m].xpAtt}</td><td>${x[m].oob}</td><td>${x[m].penalties}</td><td>${x[m].points}</td><td>${x[m].drives}</td><td>${x[m].wins}-${x[m].losses}</td></tr>`).join("")}<tr><td>Season career</td><td>${sc.drives} drives</td><td>${sc.tdDrives}</td><td>${sc.fgDrives}</td><td>season XP in TD</td><td>${sc.oob}</td><td>${sc.penalties}</td><td>${sc.points}</td><td>${sc.games} games</td><td>${sc.wins}-${sc.losses}</td></tr></table>`})()}<table><tr><th>Old season</th><th>G</th><th>FLK</th><th>TD</th><th>TOH%</th><th>OOB</th><th>FG%</th><th>AV</th></tr>
  ${p.career.map(s=>`<tr><td>${s.season}</td><td>${s.g}</td><td>${s.flk}</td><td>${s.td}</td><td>${s.toh}</td><td>${s.oob}</td><td>${s.fg}</td><td>${s.av}</td></tr>`).join("")}
  <tr><td><b>Career</b></td><td>${c.g}</td><td>${c.flk}</td><td>${c.td}</td><td>${c.toh}</td><td>${c.oob}</td><td>${c.fg}</td><td>${c.av}</td></tr></table>`;
  $("#modal").classList.add("open");
@@ -948,7 +951,7 @@ $$("[data-goto]").forEach(b=>b.onclick=()=>showTab(b.dataset.goto));
 // Flick game CL5: portrait table, no exact prediction, tilt + wobble, narrow hang zone
 const cv=$("#table"),ctx=cv.getContext("2d");
 const DPR=Math.min(2,window.devicePixelRatio||1);cv.width=600*DPR;cv.height=840*DPR;
-let ball={x:300,y:720,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]},drag=null,drive=1,flick=1,score=0,kickMode=false,log=[],moving=false,keyAim={angle:0,power:.55},rings=[],lastFrame=0,accum=0,tilt=0;
+let ball={x:300,y:720,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]},drag=null,drive=1,flick=1,score=0,kickMode=false,kickType="xp",pendingPenalty=null,log=[],moving=false,keyAim={angle:0,power:.55},rings=[],lastFrame=0,accum=0,tilt=0;
 function newTilt(){tilt=Math.random()*2-1}
 function tiltLabel(){if(Math.abs(tilt)<.33)return"Tilt: calm";let a=tilt<0?"←":"→";return"Tilt: "+a.repeat(Math.abs(tilt)>.72?2:1)}
 function aimVector(p){let dir=attackDir(),dx=ball.x-p.x,along=(p.y-ball.y)*(-dir);if(along<16)return null;let pull=Math.min(260,Math.hypot(dx,along));if(pull<30)return null;let angle=Math.max(-.85,Math.min(.85,Math.atan2(dx,along)));let pw=pull/260;let speed=3+Math.pow(pw,1.25)*30;return{vx:Math.sin(angle)*speed,vy:dir*Math.cos(angle)*speed,pull,pw,angle,dir}}
@@ -1020,11 +1023,20 @@ function drawTable(){
  ctx.strokeStyle="rgba(239,68,68,.65)";ctx.beginPath();ctx.moveTo(-15,13);ctx.lineTo(15,13);ctx.stroke();
  ctx.save();ctx.translate(0,ballFacing()? -2:11);ctx.rotate(-ballFacing());ctx.fillStyle="#c0392b";ctx.font="900 12px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText("82",0,0);ctx.restore();ctx.restore();
  let v=ctx.createRadialGradient(300,427,300,300,427,620);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.34)");ctx.fillStyle=v;ctx.fillRect(0,0,600,840);
- $("#flickStatus").textContent=`${turnName()} · Drive ${drive} · ${kickMode?"Extra point kick":"Flick "+flick+" of 4"} · ${TEAMS[myTeamIdx].short} ${match.you} · ${TEAMS[oppTeamIdx].short} ${match.opp} · ${tiltLabel()}`;
+ let fgBtn=$("#fieldGoalBtn");if(fgBtn){fgBtn.hidden=!canFieldGoal();fgBtn.textContent="🎯 KICK FIELD GOAL, 3 PTS · "+fieldGoalDistance()+" IN"} $("#flickStatus").textContent=`${turnName()} · Drive ${drive} · ${kickMode?(kickType==="fg"?"Field goal kick, 3 pts":"Extra point kick, 1 pt"):"Flick "+flick+" of 4"} · ${TEAMS[myTeamIdx].short} ${match.you} · ${TEAMS[oppTeamIdx].short} ${match.opp} · ${tiltLabel()}`;
 }
 function pos(e){let r=cv.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*600/r.width,y:(t.clientY-r.top)*840/r.height}}
 cv.addEventListener("pointerdown",e=>{if(moving||match.over||isCpuTurn())return;e.preventDefault();drag=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}drawTable()});
 cv.addEventListener("pointermove",e=>{if(drag){e.preventDefault();drag=pos(e);drawTable()}});
+function fieldGoalDistance(){let dir=attackDir();return Math.max(0,Math.round((dir<0?ball.y-54:786-ball.y)/7.46))}
+function canFieldGoal(){return !moving&&!kickMode&&!match.over&&flick>1&&fieldGoalDistance()<=42&&ball.x>110&&ball.x<490}
+window.takeFieldGoal=()=>{
+ if(!canFieldGoal()){alert("Field goal is available in range after a flick. Get within 42 inches of the edge first.");return}
+ kickMode=true;kickType="fg";
+ let dir=attackDir();ball={x:300,y:dir<0?Math.min(560,Math.max(300,ball.y+120)):Math.max(280,Math.min(540,ball.y-120)),z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};
+ log.push("🎯 "+turnName()+" chooses the field goal. Thumb Kicker for 3 points.");
+ $("#box").textContent=log.slice(-12).join("\n");renderMatch();drawTable();
+};
 function releaseFlick(p,owner){
  owner=owner||currentOwner();
  if(owner!==currentOwner())return false;
@@ -1032,7 +1044,7 @@ function releaseFlick(p,owner){
  if(owner!=="cpu"&&isCpuTurn())return false;
  if(moving||match.over)return false;
  let a=aimVector(p);drag=null;if(!a){drawTable();return false}
- ball=launchState(a,true,owner);moving=true;movingOwner=owner;renderMatch();lastFrame=0;accum=0;requestAnimationFrame(animate);return true}
+ pendingPenalty=(Math.abs(a.angle)>.62?"illegal flick angle over 35 degrees":a.pw>.94?"excessive power over 94 percent":null);ball=launchState(a,true,owner);moving=true;movingOwner=owner;renderMatch();lastFrame=0;accum=0;requestAnimationFrame(animate);return true}
 cv.addEventListener("pointerup",e=>{if(drag)releaseFlick(pos(e))});
 cv.addEventListener("pointercancel",()=>{drag=null;drawTable()});
 document.addEventListener("keydown",e=>{if($("#tab-flick").hidden||moving||match.over||isCpuTurn())return;
@@ -1057,14 +1069,21 @@ function settle(){
  let active=activePlayer.name;
  let dir=isCpu||isP2?1:-1;
  let ended=false,pts=0,outcome="stop";
- if(kickMode){
-   let good=ball.x>280&&ball.x<320&&(dir<0?ball.y<120:ball.y>720);
-   if(good){outcome="kick-good";pts=1;log.push(`✅ ${active} splits the fingers for ${team.name}. +1`)}else{outcome="kick-miss";log.push(`❌ ${team.name} kick ${(dir<0?ball.y>=150:ball.y<=690)?"short":"wide"}. No point.`)}
-   kickMode=false;ended=true;newDrive(false);
+ if(pendingPenalty){
+   outcome="penalty";log.push(`🚩 PENALTY on ${team.name}: ${pendingPenalty}. Loss of flick, ball moved back.`);
+   pendingPenalty=null;
+   if(kickMode){kickMode=false;ended=true;newDrive(false)}
+   else if(flick>=4){ended=true;newDrive(false)}
+   else{flick++;ball.x=Math.max(90,Math.min(510,ball.x));ball.y=dir<0?Math.min(760,ball.y+70):Math.max(80,ball.y-70);ball.vx=0;ball.vy=0;newTilt()}
+ }else if(kickMode){
+   let isFg=kickType==="fg",good=ball.x>(isFg?286:280)&&ball.x<(isFg?314:320)&&(dir<0?ball.y<120:ball.y>720);
+   if(good){outcome=isFg?"field-goal-good":"kick-good";pts=isFg?3:1;log.push(isFg?`🎯 FIELD GOAL. ${active} splits the fingers for ${team.name}. +3`:`✅ ${active} splits the fingers for ${team.name}. Extra point +1`)}
+   else{outcome=isFg?"field-goal-miss":"kick-miss";log.push(`❌ ${team.name} ${isFg?"field goal":"extra point"} ${(dir<0?ball.y>=150:ball.y<=690)?"short":"wide"}. No points.`)}
+   kickMode=false;kickType="xp";ended=true;newDrive(false);
  }else if(((dir<0&&ball.y>=22&&ball.y<=54)||(dir>0&&ball.y>=786&&ball.y<=818))&&ball.x>76&&ball.x<524){
-   outcome="touchdown";pts=6;log.push(`🏈 TOUCHDOWN OVERHANG by ${active} for ${team.name}! +6. Kick coming.`);kickMode=true;ball={x:300,y:dir<0?540:300,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};newTilt();
+   outcome="touchdown";pts=6;log.push(`🏈 TOUCHDOWN OVERHANG by ${active} for ${team.name}! +6. Extra point kick coming.`);kickMode=true;kickType="xp";ball={x:300,y:dir<0?540:300,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};newTilt();
  }else if(ball.x<40||ball.x>560||(dir<0?(ball.y<10||ball.y>812):(ball.y>830||ball.y<28))){
-   outcome="off-table";log.push(`💨 ${team.name} off the table. Turnover.`);ended=true;newDrive(false);
+   outcome=(ball.x<40||ball.x>560)?"off-table-side":"off-table-end";log.push(`💨 OUT OF BOUNDS ${outcome==="off-table-side"?"sideline":"end line"}. ${team.name} turnover.`);ended=true;newDrive(false);
  }else{
    log.push(`📐 ${team.name} flick ${flick} stops ${Math.max(0,Math.round((dir<0?ball.y-54:786-ball.y)/7.46))} inches from the ${dir<0?"top":"bottom"} edge.`);
    if(flick>=4){outcome="stall";log.push(team.name+" drive stalls. Turnover on downs.");ended=true;newDrive(false)}else{flick++;newTilt()}
@@ -1072,9 +1091,9 @@ function settle(){
  recordTableOutcome(owner,activePlayer,outcome,pts,ended);
  drainEnergy(activePlayer,kickMode||outcome.startsWith("kick")?5:7);
  if(outcome==="touchdown")applyForm(activePlayer,1.2);
- else if(outcome==="kick-good")applyForm(activePlayer,.8);
- else if(outcome==="kick-miss")applyForm(activePlayer,-.6);
- else if(outcome==="off-table")applyForm(activePlayer,-.9);
+ else if(outcome==="field-goal-good")applyForm(activePlayer,1);else if(outcome==="kick-good")applyForm(activePlayer,.8);else if(outcome==="penalty")applyForm(activePlayer,-.7);
+ else if(outcome==="kick-miss"||outcome==="field-goal-miss")applyForm(activePlayer,-.6);
+ else if(outcome.startsWith("off-table"))applyForm(activePlayer,-.9);
  else if(outcome==="stall")applyForm(activePlayer,-.4);
  else {let close=dir<0?ball.y<190:ball.y>650;applyForm(activePlayer,close?.3:.05)}
  if(lastShotMods)log.push(shotLogText(lastShotMods));
@@ -1083,7 +1102,7 @@ function settle(){
    if(owner==="you"){match.you+=pts;score=match.you}else{match.opp+=pts}
  }else{score+=pts;match.you=score}
  save();renderHero();
- $("#box").textContent=log.slice(-12).join("\n")+`\nCareer flick line: FLK ${flickStats.flicks} TD ${flickStats.td} OOB ${flickStats.oob} FG ${flickStats.fgMade}/${flickStats.fgAtt} PTS ${flickStats.points}`;
+ $("#box").textContent=log.slice(-12).join("\n")+`\nCareer line: FLK ${flickStats.flicks} · TD ${flickStats.td} · FG ${flickStats.fgMade}/${flickStats.fgAtt} · OOB ${flickStats.oob} · PTS ${flickStats.points}`;
  renderDraft();renderPlayers();renderTeams();renderMatch();drawTable();
  if(match.mode==="practice")return;
  if(!ended){if(isCpu&&isCpuTurn())scheduleCpu(850);return}
@@ -1099,12 +1118,12 @@ function settle(){
    $("#box").textContent=log.slice(-12).join("\n");
    if(isCpuTurn())scheduleCpu(950);
  }
- if(ended&&!match.over){flick=1;kickMode=false;ball={x:300,y:attackDir()<0?720:120,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};newTilt()}
+ if(ended&&!match.over){flick=1;kickMode=false;kickType="xp";pendingPenalty=null;ball={x:300,y:attackDir()<0?720:120,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};newTilt()}
  renderMatch();drawTable();
 }
 function cpuFlick(){
  if(match.mode!=="solo"||match.turn!=="cpu"||match.over||moving)return;
- let team=TEAMS[oppTeamIdx];refreshTeam(team);let activeP=team.starters.find(p=>p.role===(kickMode?"Thumb Kicker":"Lead Flicker"))||team.starters[0],skill=team.rating;
+ if(canFieldGoal()&&flick>=4){takeFieldGoal();scheduleCpu(700);return} let team=TEAMS[oppTeamIdx];refreshTeam(team);let activeP=team.starters.find(p=>p.role===(kickMode?"Thumb Kicker":"Lead Flicker"))||team.starters[0],skill=team.rating;
  if(team.style.includes("Control"))skill+=3;
  if(team.style.includes("Nerve")&&match.oppDrives>=match.maxDrives-1)skill+=4;
  let err=(100-skill)/100;
@@ -1157,5 +1176,5 @@ newTilt();
 
 
 renderTeams();renderDraft();renderPlayers();renderSeason();renderBalanceAudit();startMatch();drawTable();
-window.CafeteriaLeague={build:"CL20",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,resetGameStatistics:resetGameStatistics,renderMatchCenter:renderMatchCenter,teamProfile:teamProfile,draftFit:draftFit,scoutReport:scoutReport,shotModifiers:shotModifiers,launchState:launchState,releaseFlick:releaseFlick,settle:settle,currentOwner:currentOwner,buildSchedule:buildSchedule,careerLedger:()=>careerLedger,tableCareer:tableCareer,seasonCareer:seasonCareer,swapVerdict:swapVerdict,swapLockReason:swapLockReason,simWeek:simWeek,newSeason:newSeason,stats:()=>({squad:[...squad],rerolls,season,flickStats:{...flickStats},lineupSwaps:lineupSwaps.map(x=>[...x])}),attackDir:attackDir,ballFacing:ballFacing,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer,facing:ballFacing()})} ;
+window.CafeteriaLeague={build:"CL21",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,resetGameStatistics:resetGameStatistics,renderMatchCenter:renderMatchCenter,teamProfile:teamProfile,draftFit:draftFit,scoutReport:scoutReport,shotModifiers:shotModifiers,launchState:launchState,releaseFlick:releaseFlick,settle:settle,currentOwner:currentOwner,buildSchedule:buildSchedule,careerLedger:()=>careerLedger,tableCareer:tableCareer,seasonCareer:seasonCareer,swapVerdict:swapVerdict,swapLockReason:swapLockReason,canFieldGoal:canFieldGoal,takeFieldGoal:takeFieldGoal,fieldGoalDistance:fieldGoalDistance,simWeek:simWeek,newSeason:newSeason,stats:()=>({squad:[...squad],rerolls,season,flickStats:{...flickStats},lineupSwaps:lineupSwaps.map(x=>[...x])}),attackDir:attackDir,ballFacing:ballFacing,state:()=>({ball,flick,kickMode,kickType,pendingPenalty,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer,facing:ballFacing()})} ;
 </script></body></html>
