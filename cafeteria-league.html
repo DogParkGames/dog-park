@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>THE CAFETERIA LEAGUE: PAPER FOOTBALL 82-0</title>
+<title>THE CAFETERIA LEAGUE: PAPER FOOTBALL</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#0c1118;--panel:#141c28;--panel2:#1a2434;--line:#2a3648;--ink:#f2f5f9;--mut:#9fb0c3;--gold:#ffc531;--gold2:#ffe08a;--green:#22c55e;--green2:#14532d;--red:#ef4444;--blue:#38bdf8;--radius:18px}
@@ -66,16 +66,16 @@ details.how{color:var(--mut);line-height:1.55}details.how summary{font-weight:80
 .tcard-in{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.3,1.2);transform-style:preserve-3d}
 .tcard.flipped .tcard-in{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden;border:2px solid var(--line);display:flex;flex-direction:column;background:linear-gradient(180deg,var(--panel2),#101722);box-shadow:0 16px 34px rgba(0,0,0,.45)}
-.face.front .art{flex:0 0 46%;width:100%;height:46%}
-.face .body{flex:1;padding:12px 14px 10px;display:flex;flex-direction:column}
+.face.front .art{flex:0 0 34%;width:100%;height:34%}
+.face .body{flex:1;padding:11px 13px 9px;display:flex;flex-direction:column}.tcard .name{font-size:20px;font-weight:900;line-height:1.05}.rating-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 7px}.rating-strip div{background:#0a0e14;border:1px solid var(--line);border-radius:11px;padding:6px 3px;text-align:center}.rating-strip b{display:block;font-size:19px;line-height:1;color:var(--gold2)}.rating-strip span{display:block;margin-top:3px;font-size:9px;font-weight:900;letter-spacing:.08em;color:var(--mut)}.energy{margin:4px 0 2px}.energy-top{display:flex;justify-content:space-between;font-size:12px;font-weight:900;letter-spacing:.06em}.energy-track{height:13px;background:#0a0e14;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:3px}.energy-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#4ade80)}.energy.low .energy-fill{background:linear-gradient(90deg,#b45309,#f59e0b)}.energy.critical .energy-fill{background:linear-gradient(90deg,#991b1b,#ef4444)}.energy.low .energy-top,.energy.critical .energy-top{color:#fbbf24}.trend-up{color:#4ade80}.trend-down{color:#f87171}
 .flip-hint{margin-top:auto;padding-top:8px;text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.16em}
-.face.back{transform:rotateY(180deg);color:#17233b;padding:16px;background:repeating-linear-gradient(180deg,#fff8e6 0 27px,#dbeafe 27px 28px);border-color:#b45309}
+.face.back{transform:rotateY(180deg);color:#17233b;padding:15px;background:repeating-linear-gradient(180deg,#fff8e6 0 27px,#dbeafe 27px 28px);border-color:#b45309}
 .face.back h3{margin:0;font-size:21px;line-height:1.1}
 .face.back .back-sub{color:#92400e;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:4px 0 10px}
 .face.back .bar{color:#475569}.face.back .bar em{color:#17233b}.face.back .bar i{background:#e2e8f0}
-.back-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px;font-size:12px}
+.face.back .bar{grid-template-columns:76px 1fr 38px;font-size:13px}.face.back .bar i{height:11px}.back-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;font-size:12px;font-weight:700}
 .back-grid div{background:rgba(255,255,255,.72);border:1px solid #f59e0b;border-radius:10px;padding:7px 9px}
-.back-grid b{display:block;font-size:16px}
+.back-grid b{display:block;font-size:19px;line-height:1.15}.old-seasons{margin-top:9px;background:rgba(255,255,255,.78);border:1px solid #f59e0b;border-radius:10px;padding:7px 9px;font-size:12px;font-weight:800;line-height:1.55}
 .face.back .flip-hint{color:#92400e}
 .tier-legend .face{border-color:var(--gold)} .tier-star .face{border-color:#38bdf8} .tier-pro .face{border-color:#4ade80}
 .mini-squad{grid-template-columns:1fr 1fr}.mini-squad .tcard{max-width:180px}.mini-squad .pcard-name{font-size:15px}
@@ -101,7 +101,7 @@ details.how{color:var(--mut);line-height:1.55}details.how summary{font-weight:80
 .direction-bar span.cpu{background:#082f49;color:#e0f2fe;border-color:#38bdf8}
 .lineup{display:grid;gap:8px;margin:10px 0}
 .lineup-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.lineup-row b{display:block}.lineup-row span{color:var(--mut);font-size:12px}.lineup-row button{padding:9px 12px;font-size:12px}
+.lineup-row b{display:block}.lineup-row span{color:var(--mut);font-size:12px}.lineup-row .energy{max-width:360px}.swap-alert{color:#fbbf24!important;font-weight:900}.lineup-row button{padding:9px 12px;font-size:12px}
 .roster-row{display:flex;gap:6px}.roster-row>button:first-child{flex:1}.roster-row .swapbtn{flex:0 0 auto;background:rgba(255,197,49,.16);border-color:var(--gold);color:var(--gold2)}
 .audit{width:100%;font-size:13px}.audit td,.audit th{text-align:center}.audit td:first-child,.audit th:first-child{text-align:left}
 .team-chip{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:900;color:#08110b;margin-top:7px}
@@ -143,15 +143,16 @@ tr.me td{background:rgba(255,197,49,.12);font-weight:800}
 .sponsor b{color:var(--gold);letter-spacing:.1em}.sponsor span{color:var(--mut)}
 footer{text-align:center;color:var(--mut);font-family:ui-monospace,monospace;padding:10px 16px 30px}
 footer a{color:var(--gold2);font-weight:800}
+.face.back{gap:0}.face.back h3{font-size:19px}.face.back .back-sub{font-size:11px;margin:3px 0 7px;line-height:1.35}.face.back .energy{margin:2px 0 7px}.face.back .bars{gap:5px}.face.back .back-grid{grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px;font-size:11px}.face.back .back-grid div{padding:5px 6px}.face.back .back-grid b{font-size:17px}.face.back .old-seasons{margin-top:7px;padding:6px 8px;font-size:11px;line-height:1.45}.face.back p{font-size:12px;line-height:1.35}.tcard .trait,.tcard .team-chip{font-size:11px;padding:3px 8px;margin-top:5px}.tcard .meta{margin:5px 0 2px}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.hero-stats{grid-template-rows:none;grid-template-columns:repeat(3,1fr)}.table-grid,.season-grid{grid-template-columns:1fr}.slots{grid-template-columns:1fr 1fr}.choices{grid-template-columns:1fr}}
 @media(max-width:640px){.wrap{padding:0 10px 30px}.topbar-in{padding:8px 10px;gap:8px}.brand b{font-size:14px}nav button{padding:8px 10px;font-size:12px}
 .hero-copy{padding:20px}.hero-stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{padding:12px}.stat b{font-size:21px}.stat span{font-size:10px}
 .panel{padding:14px;border-radius:18px}canvas{width:min(100%,calc((100dvh - 235px)*.714));border-width:3px}
-.slots{grid-template-columns:1fr 1fr;gap:10px}.pgrid{grid-template-columns:1fr 1fr;gap:10px}.pcard .name,.tcard .name{font-size:15px}.tcard .meta{font-size:11px}.tcard .nick{font-size:11px}.ovr-badge{top:8px;left:8px;padding:4px 7px}.ovr-badge b{font-size:19px}.salary-badge{top:8px;right:8px;padding:4px 8px;font-size:12px}.face.back{padding:11px}.face.back h3{font-size:16px}.back-grid{gap:5px;font-size:10px}.back-grid b{font-size:13px}.bar{grid-template-columns:50px 1fr 22px;font-size:10px}.mini-squad{gap:8px}
+.slots{grid-template-columns:1fr;gap:12px}.pgrid{grid-template-columns:1fr;gap:14px}.mini-squad{grid-template-columns:1fr;gap:12px}.mini-squad .tcard{max-width:340px}.pcard .name,.tcard .name{font-size:20px}.tcard .meta{font-size:13px}.tcard .nick{font-size:13px}.ovr-badge{top:8px;left:8px;padding:5px 8px}.ovr-badge b{font-size:24px}.salary-badge{top:8px;right:8px;padding:6px 10px;font-size:14px}.face.back{padding:14px}.face.back h3{font-size:20px}.back-grid{gap:7px;font-size:12px}.back-grid b{font-size:19px}.face.back .bar{grid-template-columns:76px 1fr 40px;font-size:13px}.rating-strip b{font-size:19px}
 table{font-size:12px}th,td{padding:6px}.sticky-score{top:58px;padding:6px}.scorebug .n{font-size:46px!important;line-height:1}.scorebug .nm{font-size:11px}.turn-banner{font-size:17px;padding:10px}.direction-bar{font-size:11px}.direction-bar span{padding:7px 3px}}
 </style></head><body>
 <div class="topbar"><div class="topbar-in">
-<div class="mark">🏈</div><div class="brand"><b>THE CAFETERIA LEAGUE</b><span>PAPER FOOTBALL 82-0</span></div>
+<div class="mark">🏈</div><div class="brand"><b>THE CAFETERIA LEAGUE</b><span>PAPER FOOTBALL</span></div>
 <nav>
 <button data-tab="flick" class="active">🏈 The Table</button>
 <button data-tab="teams">🛡️ Teams</button>
@@ -229,7 +230,7 @@ table{font-size:12px}th,td{padding:6px}.sticky-score{top:58px;padding:6px}.score
 
 <section id="tab-players" hidden>
 <div class="panel"><h2>🃏 Player Cards</h2>
-<p class="sub">64 established players, 32 legends and 32 bench players, on regular trading cards. Front is the collectible face. Tap a card to flip it for Power, Control, Nerve, Kick, and career stats on the back.</p>
+<p class="sub">64 established players, 32 legends and 32 bench players, on regular trading cards. Ratings, grade, value, and energy are big on the front. Tap a card to flip it for the old career stats on the back.</p>
 <div class="tools"><input id="pSearch" placeholder="Search name, nickname, trait…">
 <select id="pRole"><option value="">All roles</option></select>
 <select id="pSort"><option value="rating">Sort: OVR</option><option value="power">Power</option><option value="control">Control</option><option value="nerve">Nerve</option><option value="kick">Kick</option><option value="salary">Salary</option><option value="hof">HOF %</option></select></div>
@@ -237,7 +238,7 @@ table{font-size:12px}th,td{padding:6px}.sticky-score{top:58px;padding:6px}.score
 </section>
 
 <section id="tab-rules" hidden>
-<div class="panel"><h2>📏 Cafeteria League Rules, locked CL9</h2>
+<div class="panel"><h2>📏 Cafeteria League Rules, locked CL10</h2>
 <p class="sub">The table is the game. Draft and season are built around table play. Cards are regular trading card size, front face, stats on the back, tap to flip.</p>
 <div class="rules-grid">
 <div class="rule"><h3>Turn ownership, strict</h3><ul><li>YOUR TURN means only you can move the football. The computer is waiting and cannot flick, reset, or move the ball.</li><li>CPU TURN means your table input is locked while the computer flicks its own drive.</li><li>A scheduled computer flick is cancelled by Start Match, team change, or mode change. It can never fire late on your turn.</li><li>Reset Drive is locked during the computer turn and while the ball is moving.</li></ul></div>
@@ -248,7 +249,7 @@ table{font-size:12px}th,td{padding:6px}.sticky-score{top:58px;padding:6px}.score
 <div class="rule"><h3>Positions, what each chair does</h3><ul><li>Lead Flicker: takes normal table flicks. Control is the primary stat, plus 8 specialization.</li><li>Edge Specialist: hang and edge play in season drives. Nerve is primary, plus 8.</li><li>Thumb Kicker: takes extra point kicks. Kick is primary, plus 8.</li><li>Table Defender: forces stalls and off table chances in season drives. Power is primary, plus 8.</li><li>Specialization moves 8 points from the weakest other stat into the primary stat. OVR stays honest, chairs play different.</li></ul></div>
 <div class="rule"><h3>Position balance audit, live numbers</h3><div id="balanceAudit"></div><p style="color:var(--mut);line-height:1.5">16 players per chair, 8 legends and 8 bench. Team ratings stay tight by snake assignment, so swaps, style, and table play decide matches.</p></div>
 <div class="rule"><h3>Swapping players</h3><ul><li>Every team has 4 starters and 4 bench, one bench player for each chair.</li><li>Swap starter and bench in the same chair before a drive or between drives.</li><li>No swaps mid drive, during a kick, while the ball moves, or on the computer turn.</li><li>The swapped in Lead Flicker or Thumb Kicker takes the next flick or kick for that team.</li></ul></div>
-<div class="rule"><h3>Cards</h3><ul><li>Regular 2.5 by 3.5 trading card ratio everywhere.</li><li>Front: portrait, name, number, role, era, OVR, salary, trait.</li><li>Back: Power, Control, Nerve, Kick, career line, thumb, paper, Hall of Fame chance.</li><li>Tap any card to flip front to back.</li></ul></div>
+<div class="rule"><h3>Cards, grades, value, energy</h3><ul><li>Regular 2.5 by 3.5 trading card ratio everywhere. On a phone, cards show one per row so every number stays legible.</li><li>Front ratings: live OVR, primary position rating, form grade, live value, salary, and a big energy bar.</li><li>Back old stats: Power, Control, Nerve, Kick, career touchdowns, flicks, hang rate, kick rate, off table count, season lines, thumb, paper, Hall of Fame chance.</li><li>Form grade runs D to A plus. Touchdowns, made kicks, wins, and close stops raise form. Misses, off table turnovers, stalls, and losses lower it.</li><li>Live stats and value move with form, like real life. Hot players gain rating and value. Cold players lose both. Draft salary stays fixed so the cap never breaks mid draft.</li><li>Energy drains on flicks, kicks, and drives. Bench players recover between drives. Under 35 energy is low, under 20 is critical, and tired players lose live rating.</li><li>When a starter is low and the bench player is fresher, the lineup says SWAP RECOMMENDED. Swap between drives.</li><li>Tap any card to flip front to back.</li></ul></div>
 <div class="rule"><h3>Teams and match play</h3><ul><li>8 established teams, 8 players each, 64 carded players.</li><li>Solo: you flick a full drive up, then the computer flicks its full drive down on the same table physics.</li><li>Pass and Play: two players alternate drives on one phone.</li><li>Match code is ready for a future online room.</li><li>Most points after equal drives wins. Tie goes to one extra drive each.</li></ul></div>
 <div class="rule"><h3>Season and opponents</h3><ul><li>16 weeks against the other 7 established teams in Season.</li><li>Each game is 4 quarters of drives from squad ratings.</li><li>Playoffs: Quarterfinal, Semifinal, Cafeteria Final.</li><li>Opponent rating and style are locked in the opponents list.</li></ul></div>
 <div class="rule"><h3>Stats</h3><ul><li>Power is flick distance. Control is accuracy.</li><li>Nerve is pressure play. Kick is finger goalpost accuracy.</li><li>OVR is the average of the four ratings.</li><li>Salary rises with OVR, so the cap forces choices.</li></ul></div>
@@ -257,7 +258,7 @@ table{font-size:12px}th,td{padding:6px}.sticky-score{top:58px;padding:6px}.score
 
 <a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow@gmail.com</span></a>
 </div>
-<footer>THE CAFETERIA LEAGUE build CL9 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
+<footer>THE CAFETERIA LEAGUE build CL10 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
 <div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -357,12 +358,36 @@ let flickStats=saved.flickStats||oldSaved.flickStats||{flicks:0,td:0,oob:0,fgAtt
 let selSlot=squad.indexOf(null); if(selSlot<0)selSlot=0;
 let lineupSwaps=Array.isArray(saved.lineupSwaps)?saved.lineupSwaps:[];
 lineupSwaps.forEach(x=>{if(Array.isArray(x))toggleStarter(x[0],x[1],false)});
+let liveState=(saved.liveState&&typeof saved.liveState==="object")?saved.liveState:{};
+players.forEach(p=>{let st=liveState[p.id]||{};p.energy=Math.max(0,Math.min(100,typeof st.energy==="number"?st.energy:100));p.form=Math.max(-6,Math.min(6,typeof st.form==="number"?st.form:0));p.baseRating=p.rating});
 let dealt=[];
-function save(){try{localStorage.setItem("cafeteriaLeague6",JSON.stringify({squad,rerolls,season,flickStats,myTeamIdx,oppTeamIdx,lineupSwaps}))}catch(e){}}
+function save(){players.forEach(p=>liveState[p.id]={energy:Math.round(p.energy),form:Math.round(p.form*10)/10});try{localStorage.setItem("cafeteriaLeague6",JSON.stringify({squad,rerolls,season,flickStats,myTeamIdx,oppTeamIdx,lineupSwaps,liveState}))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function capUsed(){return squad.filter(x=>x!==null).reduce((a,id)=>a+players[id].salary,0)}
 function chemistry(){let c={};squad.filter(x=>x!==null).forEach(id=>c[players[id].era]=(c[players[id].era]||0)+1);let e=Object.entries(c).find(x=>x[1]>=3);return e?e[0]:null}
-function teamRating(){let ids=squad.filter(x=>x!==null);if(!ids.length)return null;let base=ids.reduce((a,id)=>a+players[id].rating,0)/ids.length;return Math.round(base+(chemistry()?4:0))}
+function teamRating(){let ids=squad.filter(x=>x!==null);if(!ids.length)return null;let base=ids.reduce((a,id)=>a+effRating(players[id]),0)/ids.length;return Math.round(base+(chemistry()?4:0))}
+/* CL10 live form, grade, value, energy */
+function clampLive(v,a,b){return Math.max(a,Math.min(b,v))}
+function energyPenalty(p){return p.energy<20?-8:p.energy<35?-4:p.energy<50?-2:0}
+function effStat(p,k){return clampLive(Math.round(p[k]+p.form+energyPenalty(p)),40,99)}
+function effRating(p){return Math.round(["power","control","nerve","kick"].reduce((a,k)=>a+effStat(p,k),0)/4)}
+function gradeFor(p){let f=p.form;return f>=4.5?"A+":f>=3.2?"A":f>=2?"B+":f>=.8?"B":f>=-.7?"C":f>=-2?"C-":f>=-3.5?"D+":"D"}
+function valueFor(p){return Math.max(.5,Math.round((p.salary+p.form*.22+(effRating(p)-p.baseRating)*.08+(p.energy-70)*.004)*10)/10)}
+function trendFor(p){return p.form>=.8?'<span class="trend-up">▲</span>':p.form<=-.8?'<span class="trend-down">▼</span>':'<span>●</span>'}
+function energyHTML(p,label){let e=Math.round(p.energy),cls=e<20?"critical":e<35?"low":"";return `<div class="energy ${cls}" aria-label="${esc(p.name)} energy ${e} percent"><div class="energy-top"><span>${label||"ENERGY"}${e<35?" · SWAP SOON":""}</span><span>${e}%</span></div><div class="energy-track"><div class="energy-fill" style="width:${e}%"></div></div></div>`}
+function applyForm(p,delta){if(!p)return;p.form=clampLive(Math.round((p.form+delta)*10)/10,-6,6)}
+function drainEnergy(p,amount){if(!p)return;p.energy=clampLive(p.energy-amount,0,100)}
+function recoverEnergy(p,amount){if(!p)return;p.energy=clampLive(p.energy+amount,0,100)}
+function refreshLiveUI(){renderDraft();renderPlayers();renderTeams();renderMatch();renderSeason()}
+function afterDriveFatigue(team,pts,ownerTeam){
+ team.starters.forEach(p=>drainEnergy(p,3));
+ team.bench.forEach(p=>recoverEnergy(p,20));
+ TEAMS.forEach(t=>{if(t!==team)t.bench.forEach(p=>recoverEnergy(p,8))});
+ team.starters.forEach(p=>applyForm(p,pts>=7?.25:pts>0?.12:-.12));
+ let low=team.starters.filter(p=>p.energy<35);
+ if(low.length)log.push("🔋 Low energy: "+low.map(p=>p.name+" "+Math.round(p.energy)+"%").join(", ")+". Swap recommended between drives.");
+ save();
+}
 /* illustrated portrait, unique per legend */
 function portrait(p){
  const team=TEAMS[p.teamIdx]||TEAMS[7];const [c1,c2]=[team.color,team.color2],uid="g"+p.id;
@@ -392,20 +417,25 @@ function portrait(p){
  <text x="18" y="228" font-family="monospace" font-size="12" font-weight="700" fill="rgba(255,255,255,.85)">${esc(team.short)} · ${esc(p.role.toUpperCase())}</text>
  </svg>`;
 }
-function bars(p){return `<div class="bars">${[["POWER",p.power],["CONTROL",p.control],["NERVE",p.nerve],["KICK",p.kick]].map(x=>`<div class="bar"><span>${x[0]}</span><i><b style="width:${x[1]}%"></b></i><em>${x[1]}</em></div>`).join("")}</div>`}
+function bars(p){return `<div class="bars">${[["POWER","power"],["CONTROL","control"],["NERVE","nerve"],["KICK","kick"]].map(x=>{let v=effStat(p,x[1]);return `<div class="bar"><span>${x[0]}</span><i><b style="width:${v}%"></b></i><em>${v}${v!==p[x[1]]?" ("+p[x[1]]+")":""}</em></div>`}).join("")}</div>`}
 window.flipCard=el=>{el.classList.toggle("flipped");el.setAttribute("aria-pressed",el.classList.contains("flipped"))};
 function playerCard(p,btn){
- let c=careerTotals(p);
- return `<div class="card-wrap"><div class="tcard tier-${p.tier}" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(p.name)} card, tap to flip" onclick="flipCard(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipCard(this)}"><div class="tcard-in">
+ let c=careerTotals(p),prim=primaryStat[p.role],ovr=effRating(p),val=valueFor(p),grade=gradeFor(p);
+ let seasons=p.career.map(x=>`${x.season}: ${x.g} G · ${x.flk} FLK · ${x.td} TD · ${x.fg}% FG`).join("<br>");
+ return `<div class="card-wrap"><div class="tcard tier-${p.tier}" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(p.name)} card, OVR ${ovr}, grade ${grade}, energy ${Math.round(p.energy)} percent, tap to flip" onclick="flipCard(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipCard(this)}"><div class="tcard-in">
  <div class="face front">${portrait(p)}
- <div class="ovr-badge"><b>${p.rating}</b><span>OVR</span></div><div class="salary-badge">$${p.salary}</div>
- <div class="body"><div class="name">${esc(p.name)}</div><div class="nick">“${esc(p.nick)}” · #${p.num}</div>
- <div class="meta">${esc(p.role)}<br>${esc(p.era)}</div>
- <span class="team-chip" style="background:${TEAMS[p.teamIdx].color}">${esc(TEAMS[p.teamIdx].name)} · ${p.starter?"Starter":"Bench"}</span><span class="trait">✦ ${esc(p.trait)}</span><div class="flip-hint">TAP CARD, STATS ON BACK</div></div></div>
- <div class="face back"><h3>${esc(p.name)}</h3><div class="back-sub">#${p.num} · ${esc(p.role)} · OVR ${p.rating} · $${p.salary}</div>
+ <div class="ovr-badge"><b>${ovr}</b><span>LIVE OVR</span></div><div class="salary-badge">$${p.salary} salary</div>
+ <div class="body"><div class="name">${esc(p.name)}</div><div class="nick">“${esc(p.nick)}” · #${p.num} · ${esc(p.role)}</div>
+ <div class="rating-strip"><div><b>${ovr}</b><span>OVR ${trendFor(p)}</span></div><div><b>${effStat(p,prim)}</b><span>${esc(prim.toUpperCase())}</span></div><div><b>${grade}</b><span>FORM GRADE</span></div><div><b>$${val.toFixed(1)}</b><span>LIVE VALUE</span></div></div>
+ ${energyHTML(p)}
+ <div class="meta">${esc(p.era)} · Base OVR ${p.baseRating}</div>
+ <span class="team-chip" style="background:${TEAMS[p.teamIdx].color}">${esc(TEAMS[p.teamIdx].name)} · ${p.starter?"Starter":"Bench"}</span><span class="trait">✦ ${esc(p.trait)}</span><div class="flip-hint">TAP CARD, OLD STATS ON BACK</div></div></div>
+ <div class="face back"><h3>${esc(p.name)}</h3><div class="back-sub">#${p.num} · ${esc(p.role)} · LIVE OVR ${ovr} · GRADE ${grade} · VALUE $${val.toFixed(1)}</div>
+ ${energyHTML(p,"ENERGY")}
  ${bars(p)}
- <div class="back-grid"><div>Career TD<b>${c.td}</b></div><div>Hang rate<b>${c.toh}%</b></div><div>Kick rate<b>${c.fg}%</b></div><div>Hall of Fame<b>${p.hof}%</b></div><div>Thumb<b>${p.thumb}</b></div><div>Paper<b>${esc(p.paper)}</b></div></div>
- <p style="margin:10px 0 0;font-weight:800">${esc(TEAMS[p.teamIdx].name)} · ${p.starter?"Starter":"Bench"}<br>✦ ${esc(p.trait)} · ${esc(p.era)}</p><div class="flip-hint">TAP CARD, BACK TO FRONT</div></div>
+ <div class="back-grid"><div>Career TD<b>${c.td}</b></div><div>Career flicks<b>${c.flk}</b></div><div>Hang rate<b>${c.toh}%</b></div><div>Kick rate<b>${c.fg}%</b></div><div>Off table<b>${c.oob}</b></div><div>Hall of Fame<b>${p.hof}%</b></div><div>Thumb<b>${p.thumb}</b></div><div>Paper<b>${esc(p.paper)}</b></div></div>
+ <div class="old-seasons"><b>OLD SEASON STATS</b><br>${seasons}</div>
+ <p style="margin:8px 0 0;font-weight:900">${esc(TEAMS[p.teamIdx].name)} · ${p.starter?"Starter":"Bench"} · Form ${p.form>0?"+":""}${p.form.toFixed(1)}<br>✦ ${esc(p.trait)} · ${esc(p.era)}</p><div class="flip-hint">TAP CARD, BACK TO FRONT</div></div>
  </div></div>${btn||""}</div>`;
 }
 function renderHero(){$("#hsFlicks").textContent=flickStats.flicks;$("#hsTd").textContent=flickStats.td;$("#hsPts").textContent=flickStats.points}
@@ -460,6 +490,7 @@ $("#goSeason").onclick=()=>showTab("season");
 /* season sim */
 function oppTeams(){return TEAMS.filter((t,i)=>i!==myTeamIdx)}
 function newSeason(){
+ TEAMS.forEach(refreshTeam);
  let teams=TEAMS.map((t,i)=>({name:t.name,color:t.color,teamIdx:i,rating:i===myTeamIdx?(teamRating()||t.rating):t.rating,style:t.style,w:0,l:0,pf:0,pa:0,streak:"—",me:i===myTeamIdx}));
  season={teams,week:0,games:[],playoffs:[],champion:null,feed:["🏟️ Season set. 16 weeks, then a 3-round playoff. Your squad rating: <b>"+teams[0].rating+"</b>."]};
  save();
@@ -484,6 +515,10 @@ function simGame(opp,label){
  let win=pf>pa;
  me.w+=win?1:0;me.l+=win?0:1;me.pf+=pf;me.pa+=pa;me.streak=win?"W":"L";
  opp.w+=win?0:1;opp.l+=win?1:0;opp.pf+=pa;opp.pa+=pf;opp.streak=win?"L":"W";
+ squad.filter(x=>x!==null).forEach(id=>{let p=players[id];drainEnergy(p,14);applyForm(p,win?.45:-.35)});
+ TEAMS[opp.teamIdx].starters.forEach(p=>{drainEnergy(p,14);applyForm(p,win?-.35:.45)});
+ players.forEach(p=>{if(!p.starter)recoverEnergy(p,22)});
+ save();
  return{pf,pa,win,plays};
 }
 function simWeek(){
@@ -525,7 +560,7 @@ function standingsTable(teams){let sorted=[...teams].sort((a,b)=>b.w-a.w||(b.pf-
  return `<table><tr><th>Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Diff</th><th>Strk</th></tr>${sorted.map(t=>`<tr class="${t.me?"me":""}"><td><span class="teamcell">${crest(t)}${esc(t.name)}</span></td><td>${t.w}</td><td>${t.l}</td><td>${t.pf}</td><td>${t.pa}</td><td>${t.pf-t.pa}</td><td>${t.streak}</td></tr>`).join("")}</table>`}
 function renderOpponents(){
  $("#opponentsOut").innerHTML=oppTeams().map(t=>{let live=season?season.teams.find(x=>x.name===t.name):null;
- return `<div class="opp"><span class="crest" style="background:${t.color}">${t.short}</span> <b>${esc(t.name)}</b><div class="rating">${t.rating} <span style="font-size:12px;color:var(--mut)">RATING</span></div><div class="style">${esc(t.style)}</div><p>${esc(t.identity)}</p><p>Starters: ${t.starters.map(p=>esc(p.name)+" "+p.rating).join(", ")}</p>${live?`<p><b>${live.w}-${live.l}</b> this season</p>`:""}<button onclick="challengeTeam(${TEAMS.indexOf(t)})">CHALLENGE AT TABLE</button></div>`}).join("");
+ return `<div class="opp"><span class="crest" style="background:${t.color}">${t.short}</span> <b>${esc(t.name)}</b><div class="rating">${t.rating} <span style="font-size:12px;color:var(--mut)">RATING</span></div><div class="style">${esc(t.style)}</div><p>${esc(t.identity)}</p><p>Starters: ${t.starters.map(p=>esc(p.name)+" "+effRating(p)+" "+gradeFor(p)+" "+Math.round(p.energy)+"%").join(", ")}</p>${live?`<p><b>${live.w}-${live.l}</b> this season</p>`:""}<button onclick="challengeTeam(${TEAMS.indexOf(t)})">CHALLENGE AT TABLE</button></div>`}).join("");
 }
 function renderSeason(last,opp){renderOpponents();
  let ready=squad.every(x=>x!==null);
@@ -548,7 +583,7 @@ function renderSeason(last,opp){renderOpponents();
  $("#feed").innerHTML=season.feed.slice(0,60).map(f=>`<div class="play ${f.includes("TOUCHDOWN")||f.includes("CHAMPIONS")?"big":f.includes("WIN")?"good":f.includes("LOSS")?"bad":""}">${f}</div>`).join("");
 }
 $("#shareSeason").onclick=async()=>{if(!season)return;let t=season.teams.find(x=>x.me);
- let txt=`🏈 THE CAFETERIA LEAGUE\n${t.w}-${t.l} ${season.champion?"🏆 CHAMPIONS":""}\nSquad: ${squad.map(id=>players[id].name+" "+players[id].rating).join(", ")}\nPF ${t.pf} PA ${t.pa}\nhttps://dogparkgames.github.io/dog-park/cafeteria-league.html`;
+ let txt=`🏈 THE CAFETERIA LEAGUE\n${t.w}-${t.l} ${season.champion?"🏆 CHAMPIONS":""}\nSquad: ${squad.map(id=>players[id].name+" "+effRating(players[id])+" "+gradeFor(players[id])).join(", ")}\nPF ${t.pf} PA ${t.pa}\nhttps://dogparkgames.github.io/dog-park/cafeteria-league.html`;
  if(navigator.share){try{await navigator.share({title:"Cafeteria League",text:txt});return}catch(e){}}
  await navigator.clipboard.writeText(txt);alert("Result copied.")};
 /* CL8 teams and table match */
@@ -558,7 +593,7 @@ function clearCpu(){if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null}}
 function isCpuTurn(){return match.mode==="solo"&&match.turn==="cpu"&&!match.over}
 function attackDir(){return (match.turn==="you"||match.mode==="practice")?-1:1}
 function scheduleCpu(delay){clearCpu();let tok=turnToken;cpuTimer=setTimeout(()=>{cpuTimer=null;if(tok!==turnToken)return;cpuFlick()},delay||900)}
-function refreshTeam(t){t.roster=players.filter(p=>p.teamIdx===TEAMS.indexOf(t)).sort((a,b)=>(b.starter-a.starter)||(roles.indexOf(a.role)-roles.indexOf(b.role)));t.starters=t.roster.filter(p=>p.starter);t.bench=t.roster.filter(p=>!p.starter);t.rating=Math.round(t.roster.reduce((a,p)=>a+p.rating,0)/t.roster.length);t.starterRating=Math.round(t.starters.reduce((a,p)=>a+p.rating,0)/t.starters.length)}
+function refreshTeam(t){t.roster=players.filter(p=>p.teamIdx===TEAMS.indexOf(t)).sort((a,b)=>(b.starter-a.starter)||(roles.indexOf(a.role)-roles.indexOf(b.role)));t.starters=t.roster.filter(p=>p.starter);t.bench=t.roster.filter(p=>!p.starter);t.rating=Math.round(t.roster.reduce((a,p)=>a+effRating(p),0)/t.roster.length);t.starterRating=Math.round(t.starters.reduce((a,p)=>a+effRating(p),0)/t.starters.length)}
 function toggleStarter(teamIdx,roleIdx,record){
  let t=TEAMS[teamIdx];if(!t||!roles[roleIdx])return false;
  let st=t.starters.find(p=>p.role===roles[roleIdx]),bn=t.bench.find(p=>p.role===roles[roleIdx]);
@@ -572,7 +607,8 @@ window.swapLineup=(teamIdx,roleIdx)=>{
  let before=TEAMS[teamIdx].starters.find(p=>p.role===roles[roleIdx]);
  if(toggleStarter(teamIdx,roleIdx,true)){
   let after=TEAMS[teamIdx].starters.find(p=>p.role===roles[roleIdx]);
-  log.push("🔁 "+TEAMS[teamIdx].name+" swap at "+roles[roleIdx]+": "+after.name+" starts, "+before.name+" to bench.");
+  recoverEnergy(before,12);save();
+  log.push("🔁 "+TEAMS[teamIdx].name+" swap at "+roles[roleIdx]+": "+after.name+" ("+Math.round(after.energy)+"% energy) starts, "+before.name+" to bench to recover.");
   $("#box").textContent=log.slice(-12).join("\n");
   renderTeams();renderPlayers();renderMatch();drawTable();
  }
@@ -580,9 +616,10 @@ window.swapLineup=(teamIdx,roleIdx)=>{
 function renderLineup(){
  let el=$("#lineupOut");if(!el)return;
  let teamIdx=(match.mode==="pass"&&match.turn==="opp")?oppTeamIdx:myTeamIdx,t=TEAMS[teamIdx],open=canSwap();
- $("#swapNote").textContent=isCpuTurn()?"CPU turn. Swaps locked until your next drive.":open?"Swaps open now, before this drive. Tap SWAP to trade starter and bench in that chair.":"Drive in progress. Swaps reopen between drives.";
- el.innerHTML=roles.map((r,i)=>{let st=t.starters.find(p=>p.role===r),bn=t.bench.find(p=>p.role===r);
- return `<div class="lineup-row"><div><b>${esc(r)}: ${esc(st.name)} ${st.rating}</b><span>Bench: ${esc(bn.name)} ${bn.rating} · ${esc(primaryStat[r])} ${st[primaryStat[r]]}</span></div><button ${open?"":"disabled"} onclick="swapLineup(${teamIdx},${i})">⇅ SWAP</button></div>`}).join("");
+ let low=t.starters.filter(p=>p.energy<35);
+ $("#swapNote").innerHTML=isCpuTurn()?"CPU turn. Swaps locked until your next drive.":low.length?`<b class="swap-alert">🔋 SWAP RECOMMENDED:</b> ${low.map(p=>esc(p.name)+" "+Math.round(p.energy)+"%").join(", ")}. Bench players recover energy between drives.`:open?"Swaps open now, before this drive. Watch the energy bars and trade starter and bench in that chair.":"Drive in progress. Swaps reopen between drives. Bench players are recovering.";
+ el.innerHTML=roles.map((r,i)=>{let st=t.starters.find(p=>p.role===r),bn=t.bench.find(p=>p.role===r),rec=st.energy<35&&bn.energy>st.energy+10;
+ return `<div class="lineup-row"><div><b>${esc(r)}: ${esc(st.name)} · OVR ${effRating(st)} · Grade ${gradeFor(st)} · $${valueFor(st).toFixed(1)}</b>${energyHTML(st,"STARTER ENERGY")}<span>Bench: ${esc(bn.name)} · OVR ${effRating(bn)} · Grade ${gradeFor(bn)} · Energy ${Math.round(bn.energy)}% · ${esc(primaryStat[r])} ${effStat(st,primaryStat[r])}</span>${rec?'<br><span class="swap-alert">SWAP RECOMMENDED, starter is tired and bench is fresher.</span>':""}</div><button ${open?"":"disabled"} onclick="swapLineup(${teamIdx},${i})">⇅ SWAP</button></div>`}).join("");
 }
 function renderBalanceAudit(){
  let el=$("#balanceAudit");if(!el)return;
@@ -594,14 +631,14 @@ function renderBalanceAudit(){
  let tr=TEAMS.map(t=>t.rating);
  el.innerHTML=`<table class="audit"><tr><th>Chair</th><th>Players</th><th>OVR</th><th>Legends</th><th>Bench</th><th>Primary avg</th><th>Draft $ avg</th></tr>${rows}</table><p style="color:var(--mut);line-height:1.5">Team rating range: <b>${Math.min(...tr)} to ${Math.max(...tr)}</b>. Starter rating range: <b>${Math.min(...TEAMS.map(t=>t.starterRating))} to ${Math.max(...TEAMS.map(t=>t.starterRating))}</b>.</p>`;
 }
-function matchCode(){return "CL9-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
+function matchCode(){return "CL10-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
 function renderTeams(){
  $("#teamGrid").innerHTML=TEAMS.map((t,i)=>`<div class="team-card ${i===myTeamIdx?"me":""}">
  <div class="team-head"><span class="team-crest" style="background:${t.color}">${t.short}</span><div><b style="font-size:19px">${esc(t.name)}</b><div class="sub">${esc(t.style)} · Rating <b>${t.rating}</b> · Starters ${t.starterRating}</div></div></div>
  <div class="swatches"><i style="background:${t.color}"></i><i style="background:${t.color2}"></i></div>
  <p class="sub" style="margin:6px 0">${esc(t.identity)}<br><b>“${esc(t.motto)}”</b> · ${esc(t.home)}</p>
- <h3 style="margin:10px 0 4px">Starters</h3><div class="roster">${t.starters.map(p=>`<div class="roster-row"><button onclick="openPlayer(${p.id})"><span>#${p.num} ${esc(p.name)} · ${esc(p.role)}</span><b>${p.rating}</b></button>${i===myTeamIdx?`<button class="swapbtn" onclick="swapLineup(${i},${roles.indexOf(p.role)})">⇅ SWAP</button>`:""}</div>`).join("")}</div>
- <h3 style="margin:10px 0 4px">Bench</h3><div class="roster">${t.bench.map(p=>`<div class="roster-row"><button class="bench" onclick="openPlayer(${p.id})"><span>#${p.num} ${esc(p.name)} · ${esc(p.role)}</span><b>${p.rating}</b></button>${i===myTeamIdx?`<button class="swapbtn" onclick="swapLineup(${i},${roles.indexOf(p.role)})">⇅ SWAP</button>`:""}</div>`).join("")}</div>
+ <h3 style="margin:10px 0 4px">Starters</h3><div class="roster">${t.starters.map(p=>`<div class="roster-row"><button onclick="openPlayer(${p.id})"><span>#${p.num} ${esc(p.name)} · ${esc(p.role)}<br>Grade ${gradeFor(p)} · Energy ${Math.round(p.energy)}% · Value $${valueFor(p).toFixed(1)}</span><b>${effRating(p)}</b></button>${i===myTeamIdx?`<button class="swapbtn" onclick="swapLineup(${i},${roles.indexOf(p.role)})">⇅ SWAP</button>`:""}</div>`).join("")}</div>
+ <h3 style="margin:10px 0 4px">Bench</h3><div class="roster">${t.bench.map(p=>`<div class="roster-row"><button class="bench" onclick="openPlayer(${p.id})"><span>#${p.num} ${esc(p.name)} · ${esc(p.role)}<br>Grade ${gradeFor(p)} · Energy ${Math.round(p.energy)}% · Value $${valueFor(p).toFixed(1)}</span><b>${effRating(p)}</b></button>${i===myTeamIdx?`<button class="swapbtn" onclick="swapLineup(${i},${roles.indexOf(p.role)})">⇅ SWAP</button>`:""}</div>`).join("")}</div>
  <div class="btnrow"><button class="${i===myTeamIdx?"gold":""}" onclick="pickMyTeam(${i})">${i===myTeamIdx?"YOUR TEAM":"PLAY AS"}</button><button onclick="challengeTeam(${i})">CHALLENGE</button></div>
  </div>`).join("");
  let opts=TEAMS.map((t,i)=>`<option value="${i}">${esc(t.name)} (${t.rating})</option>`).join("");
@@ -626,7 +663,7 @@ function renderMatch(){
 function startMatch(){
  clearCpu();turnToken++;moving=false;movingOwner=null;drag=null;
  match={mode:$("#matchMode").value,active:true,turn:"you",you:0,opp:0,youDrives:0,oppDrives:0,maxDrives:+$("#matchLen").value,over:false,code:""};
- score=0;drive=0;log=[`🏈 Match start. ${TEAMS[myTeamIdx].name} attack UP. ${TEAMS[oppTeamIdx].name} attack DOWN. YOUR TURN first, computer waiting.`];
+ players.forEach(p=>recoverEnergy(p,30));save();score=0;drive=0;log=[`🏈 Match start. ${TEAMS[myTeamIdx].name} attack UP. ${TEAMS[oppTeamIdx].name} attack DOWN. YOUR TURN first, computer waiting.`];
  $("#box").textContent=log.join("\n");newDrive();renderMatch();
 }
 $("#startMatch").onclick=startMatch;
@@ -639,7 +676,7 @@ $("#pRole").innerHTML='<option value="">All roles</option>'+roles.map(r=>`<optio
 function renderPlayers(){
  let q=($("#pSearch").value||"").toLowerCase(),role=$("#pRole").value,key=$("#pSort").value;
  let rows=players.filter(p=>(!role||p.role===role)&&(!q||(p.name+" "+p.nick+" "+p.trait+" "+p.era).toLowerCase().includes(q)));
- rows.sort((a,b)=>b[key]-a[key]);
+ rows.sort((a,b)=>{let av=key==="rating"?effRating(a):["power","control","nerve","kick"].includes(key)?effStat(a,key):a[key];let bv=key==="rating"?effRating(b):["power","control","nerve","kick"].includes(key)?effStat(b,key):b[key];return bv-av});
  $("#pGrid").innerHTML=rows.map(p=>playerCard(p,`<button class="pick-btn" onclick="openPlayer(${p.id})">FULL PAGE</button>`)).join("")||'<p class="sub">No legends match.</p>';
 }
 ["pSearch","pRole","pSort"].forEach(id=>$("#"+id).addEventListener("input",renderPlayers));
@@ -770,31 +807,39 @@ function settle(){
  let activePlayer=team.starters.find(p=>p.role===(kickMode?"Thumb Kicker":"Lead Flicker"))||team.starters[0];
  let active=activePlayer.name;
  let dir=isCpu||isP2?1:-1;
- let ended=false,pts=0;
+ let ended=false,pts=0,outcome="stop";
  if(kickMode){
    flickStats.fgAtt++;let good=ball.x>280&&ball.x<320&&(dir<0?ball.y<120:ball.y>720);
-   if(good){pts=1;flickStats.fgMade++;flickStats.points+=1;log.push(`✅ ${active} splits the fingers for ${team.name}. +1`)}else log.push(`❌ ${team.name} kick ${(dir<0?ball.y>=150:ball.y<=690)?"short":"wide"}. No point.`);
+   if(good){outcome="kick-good";pts=1;flickStats.fgMade++;flickStats.points+=1;log.push(`✅ ${active} splits the fingers for ${team.name}. +1`)}else{outcome="kick-miss";log.push(`❌ ${team.name} kick ${(dir<0?ball.y>=150:ball.y<=690)?"short":"wide"}. No point.`)}
    kickMode=false;ended=true;newDrive(false);
  }else if(((dir<0&&ball.y>=22&&ball.y<=54)||(dir>0&&ball.y>=786&&ball.y<=818))&&ball.x>76&&ball.x<524){
-   pts=6;flickStats.td++;flickStats.points+=6;log.push(`🏈 TOUCHDOWN OVERHANG by ${active} for ${team.name}! +6. Kick coming.`);kickMode=true;ball={x:300,y:dir<0?540:300,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};newTilt();
+   outcome="touchdown";pts=6;flickStats.td++;flickStats.points+=6;log.push(`🏈 TOUCHDOWN OVERHANG by ${active} for ${team.name}! +6. Kick coming.`);kickMode=true;ball={x:300,y:dir<0?540:300,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};newTilt();
  }else if(ball.x<40||ball.x>560||(dir<0?(ball.y<10||ball.y>812):(ball.y>830||ball.y<28))){
-   flickStats.oob++;log.push(`💨 ${team.name} off the table. Turnover.`);ended=true;newDrive(false);
+   outcome="off-table";flickStats.oob++;log.push(`💨 ${team.name} off the table. Turnover.`);ended=true;newDrive(false);
  }else{
    log.push(`📐 ${team.name} flick ${flick} stops ${Math.max(0,Math.round((dir<0?ball.y-54:786-ball.y)/7.46))} inches from the ${dir<0?"top":"bottom"} edge.`);
-   if(flick>=4){log.push(team.name+" drive stalls. Turnover on downs.");ended=true;newDrive(false)}else{flick++;newTilt()}
+   if(flick>=4){outcome="stall";log.push(team.name+" drive stalls. Turnover on downs.");ended=true;newDrive(false)}else{flick++;newTilt()}
  }
+ drainEnergy(activePlayer,kickMode||outcome.startsWith("kick")?5:7);
+ if(outcome==="touchdown")applyForm(activePlayer,1.2);
+ else if(outcome==="kick-good")applyForm(activePlayer,.8);
+ else if(outcome==="kick-miss")applyForm(activePlayer,-.6);
+ else if(outcome==="off-table")applyForm(activePlayer,-.9);
+ else if(outcome==="stall")applyForm(activePlayer,-.4);
+ else {let close=dir<0?ball.y<190:ball.y>650;applyForm(activePlayer,close?.3:.05)}
+ if(ended)afterDriveFatigue(team,pts,owner);
  if(match.mode!=="practice"){
    if(owner==="you"){match.you+=pts;score=match.you}else{match.opp+=pts}
  }else{score+=pts;match.you=score}
  save();renderHero();
  $("#box").textContent=log.slice(-12).join("\n")+`\nCareer flick line: FLK ${flickStats.flicks} TD ${flickStats.td} OOB ${flickStats.oob} FG ${flickStats.fgMade}/${flickStats.fgAtt} PTS ${flickStats.points}`;
- renderMatch();drawTable();
+ renderDraft();renderPlayers();renderTeams();renderMatch();drawTable();
  if(match.mode==="practice")return;
  if(!ended){if(isCpu&&isCpuTurn())scheduleCpu(850);return}
  if(owner==="you")match.youDrives++;else match.oppDrives++;
  if(match.youDrives>=match.maxDrives&&match.oppDrives>=match.maxDrives){
    if(match.you===match.opp){match.maxDrives++;log.push("🤝 Tied after equal drives. One extra drive each.")}
-   else{match.over=true;log.push(match.you>match.opp?`🏆 ${TEAMS[myTeamIdx].name} win ${match.you} to ${match.opp}.`:`🏆 ${TEAMS[oppTeamIdx].name} win ${match.opp} to ${match.you}.`)}
+   else{match.over=true;TEAMS[myTeamIdx].starters.forEach(p=>applyForm(p,match.you>match.opp?.5:-.4));TEAMS[oppTeamIdx].starters.forEach(p=>applyForm(p,match.opp>match.you?.5:-.4));save();log.push(match.you>match.opp?`🏆 ${TEAMS[myTeamIdx].name} win ${match.you} to ${match.opp}.`:`🏆 ${TEAMS[oppTeamIdx].name} win ${match.opp} to ${match.you}.`)}
  }
  if(!match.over){
    turnToken++;
@@ -808,7 +853,7 @@ function settle(){
 }
 function cpuFlick(){
  if(match.mode!=="solo"||match.turn!=="cpu"||match.over||moving)return;
- let team=TEAMS[oppTeamIdx],activeP=team.starters.find(p=>p.role===(kickMode?"Thumb Kicker":"Lead Flicker"))||team.starters[0],skill=Math.round(team.rating*.55+activeP.rating*.45);
+ let team=TEAMS[oppTeamIdx];refreshTeam(team);let activeP=team.starters.find(p=>p.role===(kickMode?"Thumb Kicker":"Lead Flicker"))||team.starters[0],skill=Math.round(team.rating*.55+effRating(activeP)*.45);
  if(team.style.includes("Control"))skill+=3;
  if(team.style.includes("Nerve")&&match.oppDrives>=match.maxDrives-1)skill+=4;
  let err=(100-skill)/100;
@@ -837,5 +882,5 @@ newTilt();
 
 
 renderTeams();renderDraft();renderPlayers();renderSeason();renderBalanceAudit();startMatch();drawTable();
-window.CafeteriaLeague={build:"CL9",teams:TEAMS,players:players,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,attackDir:attackDir,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer})} ;
+window.CafeteriaLeague={build:"CL10",teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,attackDir:attackDir,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer})} ;
 </script></body></html>
