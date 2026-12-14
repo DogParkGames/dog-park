@@ -287,10 +287,10 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 </section>
 
 <section id="tab-rules" hidden>
-<div class="panel"><h2>📏 Cafeteria League Rules, locked CL16</h2>
+<div class="panel"><h2>📏 Cafeteria League Rules, locked CL17</h2>
 <p class="sub">The table is the game. Draft and season are built around table play. Cards are regular trading card size, front face, stats on the back, tap to flip.</p>
 <div class="rules-grid">
-<div class="rule"><h3>Turn ownership, strict</h3><ul><li>YOUR TURN means only you can move the football. The computer is waiting and cannot flick, reset, or move the ball.</li><li>CPU TURN means your table input is locked while the computer flicks its own drive.</li><li>A scheduled computer flick is cancelled by Start Match, team change, or mode change. It can never fire late on your turn.</li><li>Reset Drive is locked during the computer turn and while the ball is moving.</li></ul></div>
+<div class="rule"><h3>Turn ownership, strict</h3><ul><li>YOUR TURN means only you can move the football. The computer is waiting and cannot flick, reset, or move the ball.</li><li>CPU TURN means your table input is locked while the computer flicks its own drive.</li><li>A scheduled computer flick is cancelled by Start Match, team change, or mode change. It can never fire late on your turn.</li><li>Reset Drive is locked during the computer turn and while the ball is moving.</li><li>Pass and Play possession: Player 1 attacks up, Player 2 attacks down. Possession switches only when a drive ends by score, kick result, off table, or turnover on downs. A touchdown keeps possession for the extra point kick, then possession switches after the kick.</li></ul></div>
 <div class="rule"><h3>Field direction</h3><ul><li>You attack UP, bottom to top red edge. Pull down, release up.</li><li>Computer attacks DOWN, top to bottom red edge.</li><li>Pass and Play: Player 1 attacks up, Player 2 attacks down and pulls up to flick.</li><li>The compact score strip above the table never covers the table. Tap DETAILS for the turn banner and direction bar. The paper football point always faces the goal being attacked: up on your turn, down toward your goal on the computer turn.</li></ul></div>
 <div class="rule"><h3>Table play</h3><ul><li>Pull down like a slingshot on your turn, release to flick up.</li><li>Four flicks per drive. No fresh set.</li><li>Dots show launch direction only, not the stop.</li><li>Table tilt drifts each flick. Hard pulls wobble.</li><li>Keyboard: arrows aim, Space flicks.</li></ul></div>
 <div class="rule"><h3>Scoring</h3><ul><li>Hang the triangle over the red edge for 6 points.</li><li>Then split the finger goalposts for 1 point.</li><li>Off the table is a turnover.</li><li>Four flicks with no score is turnover on downs.</li></ul></div>
@@ -309,7 +309,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 
 <a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><img class="sponsor-img" src="dog-park-logo.webp" alt="Sponsor logo space"><span class="sponsor-copy"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow<wbr>@gmail.com</span></span></a>
 </div>
-<footer>THE CAFETERIA LEAGUE build CL16 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
+<footer>THE CAFETERIA LEAGUE build CL17 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
 <div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -457,7 +457,7 @@ function activePlayerNow(){let t=activeTeam();refreshTeam(t);return t.starters.f
 function formText(p){return (p.form>0?"+":"")+p.form.toFixed(1)+" form, grade "+gradeFor(p)}
 function energyText(p){let e=Math.round(p.energy);return e+"% energy"+(e<20?", critical, live stats minus 8":e<35?", low, live stats minus 4":e<50?", tired, live stats minus 2":", no energy penalty")}
 function tiltText(){if(typeof tilt==="undefined")return"Calm";let a=Math.abs(tilt);if(a<.33)return"Calm, little sideways drift";return (tilt<0?"Drifts left":"Drifts right")+(a>.72?", strong":" , mild")}
-function matchNeedText(){if(match.mode==="practice")return"Practice drive. Score is table points, no match clock.";if(match.over)return match.you===match.opp?"Final tie. Start a rematch.":(match.you>match.opp?TEAMS[myTeamIdx].name+" win by "+(match.you-match.opp)+".":TEAMS[oppTeamIdx].name+" win by "+(match.opp-match.you)+".");let leftYou=Math.max(0,match.maxDrives-match.youDrives),leftOpp=Math.max(0,match.maxDrives-match.oppDrives);let diff=match.you-match.opp;let score=diff>0?"You lead by "+diff:diff<0?"You trail by "+Math.abs(diff):"Tied";return score+". Drives left, you "+leftYou+", opponent "+leftOpp+"."}
+function matchNeedText(){if(match.mode==="practice")return"Practice drive. Score is table points, no match clock.";if(match.over)return match.you===match.opp?"Final tie. Start a rematch.":(match.you>match.opp?TEAMS[myTeamIdx].name+" win by "+(match.you-match.opp)+".":TEAMS[oppTeamIdx].name+" win by "+(match.opp-match.you)+".");let leftYou=Math.max(0,match.maxDrives-match.youDrives),leftOpp=Math.max(0,match.maxDrives-match.oppDrives);let diff=match.you-match.opp;let score=match.mode==="pass"?(diff>0?"Player 1 leads by "+diff:diff<0?"Player 2 leads by "+Math.abs(diff):"Tied"):(diff>0?"You lead by "+diff:diff<0?"You trail by "+Math.abs(diff):"Tied");return score+". Drives left, "+(match.mode==="pass"?"Player 1 ":"you ")+leftYou+", "+(match.mode==="pass"?"Player 2":"opponent")+" "+leftOpp+"."}
 function nextDecisionText(){if(match.over)return"Start a rematch or challenge another team.";if(isCpuTurn())return"Watch the computer drive. Swaps reopen on your next drive.";if(kickMode)return"Split the finger goalposts for 1 point. Short or wide scores nothing.";if(flick>=4)return"Last flick. Hang it over the edge or the drive ends.";let p=activePlayerNow();let bench=activeTeam().bench.find(x=>x.role===p.role);if(flick===1&&p.energy<35&&bench&&bench.energy>p.energy+10)return"Swap recommended before flicking. "+bench.name+" is fresher at "+Math.round(bench.energy)+"%.";return"Four flicks total. Off the table ends the drive. Dots show launch direction only."}
 
 function shotTeams(owner){let oppSide=owner==="cpu"||owner==="opp"||(!owner&&((match.mode==="pass"&&match.turn==="opp")||isCpuTurn()));return{team:oppSide?TEAMS[oppTeamIdx]:TEAMS[myTeamIdx],defTeam:oppSide?TEAMS[myTeamIdx]:TEAMS[oppTeamIdx]}}
@@ -708,6 +708,8 @@ let match={mode:"solo",active:true,turn:"you",you:0,opp:0,youDrives:0,oppDrives:
 let cpuTimer=null,turnToken=0,movingOwner=null;
 function clearCpu(){if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null}}
 function isCpuTurn(){return match.mode==="solo"&&match.turn==="cpu"&&!match.over}
+function currentOwner(){return match.mode==="practice"?"you":match.turn}
+function possessionName(owner){return match.mode==="pass"?(owner==="opp"?"Player 2":"Player 1"):owner==="cpu"?"Computer":"You"}
 function attackDir(){return (match.turn==="you"||match.mode==="practice")?-1:1}
 function ballFacing(){return attackDir()<0?0:Math.PI}
 function scheduleCpu(delay){clearCpu();let tok=turnToken;cpuTimer=setTimeout(()=>{cpuTimer=null;if(tok!==turnToken)return;cpuFlick()},delay||900)}
@@ -749,7 +751,7 @@ function renderBalanceAudit(){
  let tr=TEAMS.map(t=>t.rating);
  el.innerHTML=`<table class="audit"><tr><th>Chair</th><th>Players</th><th>OVR</th><th>Legends</th><th>Bench</th><th>Primary avg</th><th>Draft $ avg</th></tr>${rows}</table><p style="color:var(--mut);line-height:1.5">Team rating range: <b>${Math.min(...tr)} to ${Math.max(...tr)}</b>. Starter rating range: <b>${Math.min(...TEAMS.map(t=>t.starterRating))} to ${Math.max(...TEAMS.map(t=>t.starterRating))}</b>.</p>`;
 }
-function matchCode(){return "CL16-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
+function matchCode(){return "CL17-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
 function renderTeams(){renderLeagueSnapshot();
  $("#teamGrid").innerHTML=TEAMS.map((t,i)=>`<div class="team-card ${i===myTeamIdx?"me":""}">
  <div class="team-head"><span class="team-crest" style="background:${t.color}">${t.short}</span><div><b style="font-size:19px">${esc(t.name)}</b><div class="sub">${esc(t.style)} · Rating <b>${t.rating}</b> · Starters ${t.starterRating}</div></div></div>
@@ -769,7 +771,7 @@ function turnName(){return match.mode==="practice"?"Practice":match.turn==="you"
 function renderMatch(){renderMatchCenter();
  let me=TEAMS[myTeamIdx],op=TEAMS[oppTeamIdx];
  let cpu=isCpuTurn(),p2=match.mode==="pass"&&match.turn==="opp";
- $("#matchBug").innerHTML=`<div class="sb-line" title="${esc(me.name)} vs ${esc(op.name)}"><span class="sb-team">${match.turn==="you"&&!match.over?'<span class="poss">🏈</span> ':""}${esc(me.short)} YOU ↑</span><span class="sb-score">${match.you}–${match.opp}</span><span class="sb-team">${match.turn!=="you"&&!match.over?'<span class="poss">🏈</span> ':""}${esc(op.short)}${match.mode==="solo"?" CPU ↓":match.mode==="pass"?" P2 ↓":""}</span><span class="sb-drives">${match.mode==="practice"?"PRACTICE":match.over?"FINAL":"drives "+match.youDrives+"/"+match.maxDrives+" · "+match.oppDrives+"/"+match.maxDrives}</span></div>`;
+ $("#matchBug").innerHTML=`<div class="sb-line" title="${esc(me.name)} vs ${esc(op.name)}"><span class="sb-team">${match.turn==="you"&&!match.over?'<span class="poss">🏈</span> ':""}${esc(me.short)} ${match.mode==="pass"?"P1":"YOU"} ↑</span><span class="sb-score">${match.you}–${match.opp}</span><span class="sb-team">${match.turn!=="you"&&!match.over?'<span class="poss">🏈</span> ':""}${esc(op.short)}${match.mode==="solo"?" CPU ↓":match.mode==="pass"?" P2 ↓":""}</span><span class="sb-drives">${match.mode==="practice"?"PRACTICE":match.over?"FINAL":"drives "+match.youDrives+"/"+match.maxDrives+" · "+match.oppDrives+"/"+match.maxDrives}</span></div>`;
  let banner=$("#turnBanner");
  banner.className="turn-banner "+(cpu?"cpu":"yours");
  banner.textContent=match.over?(match.you===match.opp?"FINAL. Match tied. Start a rematch.":(match.you>match.opp?"FINAL. "+me.name+" win the match.":"FINAL. "+op.name+" win the match.")):cpu?"CPU TURN. Computer attacks DOWN ↓. Your input is locked.":p2?"PLAYER 2 TURN. Attack DOWN ↓, pull up to flick.":"YOUR TURN. Attack UP ↑. Computer is waiting and cannot move your ball.";
@@ -781,7 +783,7 @@ function renderMatch(){renderMatchCenter();
 function startMatch(){
  clearCpu();turnToken++;moving=false;movingOwner=null;drag=null;
  match={mode:$("#matchMode").value,active:true,turn:"you",you:0,opp:0,youDrives:0,oppDrives:0,maxDrives:+$("#matchLen").value,over:false,code:""};
- players.forEach(p=>recoverEnergy(p,30));save();score=0;drive=0;log=[`🏈 Match start. ${TEAMS[myTeamIdx].name} attack UP. ${TEAMS[oppTeamIdx].name} attack DOWN. YOUR TURN first, computer waiting.`];
+ players.forEach(p=>recoverEnergy(p,30));save();score=0;drive=0;log=[`🏈 Match start. ${TEAMS[myTeamIdx].name} attack UP. ${TEAMS[oppTeamIdx].name} attack DOWN. ${match.mode==="pass"?"Player 1 possession first.":match.mode==="practice"?"Practice possession.":"YOUR TURN first, computer waiting."}`];
  $("#box").textContent=log.join("\n");newDrive();renderMatch();
 }
 $("#scoreToggle").onclick=()=>{let d=$("#scoreDetails"),open=d.hidden;d.hidden=!open;$("#scoreToggle").setAttribute("aria-expanded",String(open));$("#scoreToggle").textContent=open?"HIDE ▴":"DETAILS ▾"};
@@ -898,7 +900,8 @@ function pos(e){let r=cv.getBoundingClientRect();let t=e.touches?e.touches[0]:e;
 cv.addEventListener("pointerdown",e=>{if(moving||match.over||isCpuTurn())return;e.preventDefault();drag=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}drawTable()});
 cv.addEventListener("pointermove",e=>{if(drag){e.preventDefault();drag=pos(e);drawTable()}});
 function releaseFlick(p,owner){
- owner=owner||"you";
+ owner=owner||currentOwner();
+ if(owner!==currentOwner())return false;
  if(owner==="cpu"&&!isCpuTurn())return false;
  if(owner!=="cpu"&&isCpuTurn())return false;
  if(moving||match.over)return false;
@@ -920,7 +923,7 @@ function animate(ts){
 }
 function settle(){
  moving=false;flickStats.flicks++;
- let owner=movingOwner||(isCpuTurn()?"cpu":match.turn);movingOwner=null;
+ let owner=movingOwner||currentOwner();movingOwner=null;
  let isCpu=owner==="cpu";
  let isP2=match.mode==="pass"&&owner==="opp";
  let team=isCpu||isP2?TEAMS[oppTeamIdx]:TEAMS[myTeamIdx];
@@ -965,7 +968,7 @@ function settle(){
  if(!match.over){
    turnToken++;
    match.turn=owner==="you"?(match.mode==="pass"?"opp":"cpu"):"you";
-   log.push("➡️ "+turnName()+".");
+   log.push("➡️ Possession switches to "+possessionName(match.turn)+". "+turnName()+".");
    $("#box").textContent=log.slice(-12).join("\n");
    if(isCpuTurn())scheduleCpu(950);
  }
@@ -1027,5 +1030,5 @@ newTilt();
 
 
 renderTeams();renderDraft();renderPlayers();renderSeason();renderBalanceAudit();startMatch();drawTable();
-window.CafeteriaLeague={build:"CL16",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,resetGameStatistics:resetGameStatistics,renderMatchCenter:renderMatchCenter,teamProfile:teamProfile,draftFit:draftFit,scoutReport:scoutReport,shotModifiers:shotModifiers,launchState:launchState,stats:()=>({squad:[...squad],rerolls,season,flickStats:{...flickStats},lineupSwaps:lineupSwaps.map(x=>[...x])}),attackDir:attackDir,ballFacing:ballFacing,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer,facing:ballFacing()})} ;
+window.CafeteriaLeague={build:"CL17",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,resetGameStatistics:resetGameStatistics,renderMatchCenter:renderMatchCenter,teamProfile:teamProfile,draftFit:draftFit,scoutReport:scoutReport,shotModifiers:shotModifiers,launchState:launchState,releaseFlick:releaseFlick,settle:settle,currentOwner:currentOwner,stats:()=>({squad:[...squad],rerolls,season,flickStats:{...flickStats},lineupSwaps:lineupSwaps.map(x=>[...x])}),attackDir:attackDir,ballFacing:ballFacing,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer,facing:ballFacing()})} ;
 </script></body></html>
