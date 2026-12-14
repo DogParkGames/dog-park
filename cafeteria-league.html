@@ -287,7 +287,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 </section>
 
 <section id="tab-rules" hidden>
-<div class="panel"><h2>📏 Cafeteria League Rules, locked CL15</h2>
+<div class="panel"><h2>📏 Cafeteria League Rules, locked CL16</h2>
 <p class="sub">The table is the game. Draft and season are built around table play. Cards are regular trading card size, front face, stats on the back, tap to flip.</p>
 <div class="rules-grid">
 <div class="rule"><h3>Turn ownership, strict</h3><ul><li>YOUR TURN means only you can move the football. The computer is waiting and cannot flick, reset, or move the ball.</li><li>CPU TURN means your table input is locked while the computer flicks its own drive.</li><li>A scheduled computer flick is cancelled by Start Match, team change, or mode change. It can never fire late on your turn.</li><li>Reset Drive is locked during the computer turn and while the ball is moving.</li></ul></div>
@@ -301,7 +301,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 <div class="rule"><h3>Cards, grades, value, energy</h3><ul><li>Regular 2.5 by 3.5 trading card ratio everywhere. On a phone, cards show one per row so every number stays legible.</li><li>Front ratings: live OVR, primary position rating, form grade, live value, salary, and a big energy bar.</li><li>Back old stats: Power, Control, Nerve, Kick, career touchdowns, flicks, hang rate, kick rate, off table count, season lines, thumb, paper, Hall of Fame chance.</li><li>Form grade runs D to A plus. Touchdowns, made kicks, wins, and close stops raise form. Misses, off table turnovers, stalls, and losses lower it.</li><li>Live stats and value move with form, like real life. Hot players gain rating and value. Cold players lose both. Draft salary stays fixed so the cap never breaks mid draft.</li><li>Energy drains on flicks, kicks, and drives. Bench players recover between drives. Under 35 energy is low, under 20 is critical, and tired players lose live rating.</li><li>When a starter is low and the bench player is fresher, the lineup says SWAP RECOMMENDED. Swap between drives.</li><li>Tap any card to flip front to back.</li></ul></div>
 <div class="rule"><h3>Teams and match play</h3><ul><li>8 established teams, 8 players each, 64 carded players.</li><li>Solo: you flick a full drive up, then the computer flicks its full drive down on the same table physics.</li><li>Pass and Play: two players alternate drives on one phone.</li><li>Match code is ready for a future online room.</li><li>Most points after equal drives wins. Tie goes to one extra drive each.</li></ul></div>
 <div class="rule"><h3>Season and opponents</h3><ul><li>16 weeks against the other 7 established teams in Season.</li><li>Each game is 4 quarters of drives from squad ratings.</li><li>Playoffs: Quarterfinal, Semifinal, Cafeteria Final.</li><li>Opponent rating and style are locked in the opponents list.</li></ul></div>
-<div class="rule"><h3>Reading the information</h3><ul><li>Match Center names the active chair, the stat being used, energy, form, table tilt, drive state, and the next decision.</li><li>Control steadies wobble. Nerve fights table drift. Kick steadies the finger goalpost shot. Power helps the computer drive and season defense.</li><li>Team cards show strongest chair, weakest chair, average form, and average energy, so a swap has a reason.</li><li>Draft cards show cap after the pick, cheapest finish, chemistry progress, and chair rank before you commit.</li><li>Season shows seed, next opponent, scoring edge, and playoff picture before every sim.</li></ul></div><div class="rule"><h3>Sponsor advertising</h3><ul><li>Sponsor image and text stay neatly inside the sponsor box on phone and desktop. Long words and email addresses wrap inside the box, nothing runs out.</li></ul></div>
+<div class="rule"><h3>Reading the information</h3><ul><li>Match Center names the active chair, the stat being used, energy, form, table tilt, drive state, and the next decision.</li><li>Control steadies wobble. Nerve fights table drift. Kick steadies the finger goalpost shot. Power adds a small launch boost. Opposing Table Defender Power adds pressure wobble.</li><li>CL16 rating physics: a 75 Control or Kick player is near neutral. Elite 92 cuts wobble about 25 percent before pressure. Weak 45 adds about 19 percent wobble. Elite Nerve and Edge Specialist play cuts drift about 18 percent. Power changes launch speed only about 1 to 3 percent, so your pull still decides the shot.</li><li>Team cards show strongest chair, weakest chair, average form, and average energy, so a swap has a reason.</li><li>Draft cards show cap after the pick, cheapest finish, chemistry progress, and chair rank before you commit.</li><li>Season shows seed, next opponent, scoring edge, and playoff picture before every sim.</li></ul></div><div class="rule"><h3>Sponsor advertising</h3><ul><li>Sponsor image and text stay neatly inside the sponsor box on phone and desktop. Long words and email addresses wrap inside the box, nothing runs out.</li></ul></div>
 <div class="rule"><h3>Reset my game statistics</h3><ul><li>Tap RESET MY GAME STATISTICS and confirm to clear your career flick line, player form and energy, season, draft squad and redeals, and lineup swaps on this device.</li><li>The 8 teams and 64 players stay established. Original starters return, energy goes back to 100, form goes back to even, and a fresh match starts.</li><li>Cancel on the confirm keeps everything as it is.</li></ul></div>
 <div class="rule"><h3>Stats</h3><ul><li>Power is flick distance. Control is accuracy.</li><li>Nerve is pressure play. Kick is finger goalpost accuracy.</li><li>OVR is the average of the four ratings.</li><li>Salary rises with OVR, so the cap forces choices.</li></ul></div>
 </div></div>
@@ -309,7 +309,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 
 <a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><img class="sponsor-img" src="dog-park-logo.webp" alt="Sponsor logo space"><span class="sponsor-copy"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow<wbr>@gmail.com</span></span></a>
 </div>
-<footer>THE CAFETERIA LEAGUE build CL15 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
+<footer>THE CAFETERIA LEAGUE build CL16 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
 <div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -459,6 +459,12 @@ function energyText(p){let e=Math.round(p.energy);return e+"% energy"+(e<20?", c
 function tiltText(){if(typeof tilt==="undefined")return"Calm";let a=Math.abs(tilt);if(a<.33)return"Calm, little sideways drift";return (tilt<0?"Drifts left":"Drifts right")+(a>.72?", strong":" , mild")}
 function matchNeedText(){if(match.mode==="practice")return"Practice drive. Score is table points, no match clock.";if(match.over)return match.you===match.opp?"Final tie. Start a rematch.":(match.you>match.opp?TEAMS[myTeamIdx].name+" win by "+(match.you-match.opp)+".":TEAMS[oppTeamIdx].name+" win by "+(match.opp-match.you)+".");let leftYou=Math.max(0,match.maxDrives-match.youDrives),leftOpp=Math.max(0,match.maxDrives-match.oppDrives);let diff=match.you-match.opp;let score=diff>0?"You lead by "+diff:diff<0?"You trail by "+Math.abs(diff):"Tied";return score+". Drives left, you "+leftYou+", opponent "+leftOpp+"."}
 function nextDecisionText(){if(match.over)return"Start a rematch or challenge another team.";if(isCpuTurn())return"Watch the computer drive. Swaps reopen on your next drive.";if(kickMode)return"Split the finger goalposts for 1 point. Short or wide scores nothing.";if(flick>=4)return"Last flick. Hang it over the edge or the drive ends.";let p=activePlayerNow();let bench=activeTeam().bench.find(x=>x.role===p.role);if(flick===1&&p.energy<35&&bench&&bench.energy>p.energy+10)return"Swap recommended before flicking. "+bench.name+" is fresher at "+Math.round(bench.energy)+"%.";return"Four flicks total. Off the table ends the drive. Dots show launch direction only."}
+
+function shotTeams(owner){let oppSide=owner==="cpu"||owner==="opp"||(!owner&&((match.mode==="pass"&&match.turn==="opp")||isCpuTurn()));return{team:oppSide?TEAMS[oppTeamIdx]:TEAMS[myTeamIdx],defTeam:oppSide?TEAMS[myTeamIdx]:TEAMS[oppTeamIdx]}}
+function shotModifiers(owner){let {team,defTeam}=shotTeams(owner);refreshTeam(team);refreshTeam(defTeam);let active=team.starters.find(p=>p.role===activeChair())||team.starters[0];let edge=team.starters.find(p=>p.role==="Edge Specialist")||active;let defender=defTeam.starters.find(p=>p.role==="Table Defender")||defTeam.starters[0];let steady=effStat(active,kickMode?"kick":"control"),nerve=effStat(active,"nerve"),edgeNerve=effStat(edge,"nerve"),powerStat=effStat(active,"power"),defPower=effStat(defender,"power");let pressure=clampLive(1+(defPower-75)*.003,.94,1.08);let wobble=clampLive((1.62-.0095*steady)*pressure,.55,1.35);let drift=clampLive((1.55-.0075*nerve)*(1.18-.0024*edgeNerve),.65,1.4);let power=clampLive(.965+.00065*powerStat,.98,1.035);return{active,edge,defender,steady,nerve,edgeNerve,powerStat,defPower,pressure,wobble,drift,power,kick:kickMode}}
+function pctEffect(mult){let pct=Math.round((1-mult)*100);return pct>0?pct+"% less":pct<0?Math.abs(pct)+"% more":"neutral"}
+function shotEffectText(owner){let m=shotModifiers(owner);return pctEffect(m.wobble)+" wobble"}
+function shotLogText(m){return "🎚️ Rating effect: "+(m.kick?"Kick ":"Control ")+m.steady+" made wobble "+pctEffect(m.wobble)+", Nerve "+m.nerve+" plus Edge "+m.edgeNerve+" made drift "+pctEffect(m.drift)+", Power "+m.powerStat+" launch "+(m.power>=1?"+":"")+Math.round((m.power-1)*1000)/10+"%, defender pressure "+Math.round((m.pressure-1)*100)+"%."}
 function renderMatchCenter(){let el=$("#matchCenter");if(!el||typeof match==="undefined")return;let p=activePlayerNow(),prim=primaryStat[p.role],team=activeTeam();let last=log&&log.length?log[log.length-1]:"No play yet.";
  el.innerHTML=`<div class="info-card"><span>Drive state</span><b>${kickMode?"Extra point kick":"Flick "+flick+" of 4"}</b><small>${esc(turnName())}</small></div>
  <div class="info-card"><span>Active chair</span><b>${esc(p.name)}</b><small>${esc(p.role)} · ${esc(team.name)}</small></div>
@@ -466,6 +472,8 @@ function renderMatchCenter(){let el=$("#matchCenter");if(!el||typeof match==="un
  <div class="info-card"><span>Energy</span><b>${Math.round(p.energy)}%</b><small>${esc(energyText(p))}</small></div>
  <div class="info-card"><span>Table tilt</span><b>${esc(tiltText())}</b><small>Nerve ${effStat(p,"nerve")} fights drift.</small></div>
  <div class="info-card"><span>Match picture</span><b>${match.you} to ${match.opp}</b><small>${esc(matchNeedText())}</small></div>
+ <div class="info-card"><span>Shot steadiness</span><b>${esc(shotEffectText())}</b><small>${kickMode?"Kick":"Control"} ${effStat(p,kickMode?"kick":"control")} · defender pressure ${Math.round((shotModifiers().pressure-1)*100)}%</small></div>
+ <div class="info-card"><span>Drift and power</span><b>${esc(pctEffect(shotModifiers().drift))} drift</b><small>Nerve ${effStat(p,"nerve")} · Power launch ${shotModifiers().power>=1?"+":""}${Math.round((shotModifiers().power-1)*1000)/10}%</small></div>
  <div class="info-card info-wide"><span>Last play</span><b>${esc(last)}</b><small>Drive log below keeps the full story.</small></div>
  <div class="info-card info-wide"><span>Next decision</span><b>${esc(nextDecisionText())}</b><small>${esc(roleJobs[p.role])}</small></div>`;
  let scout=$("#matchupScout");if(scout){let me=TEAMS[myTeamIdx],op=TEAMS[oppTeamIdx],mp=teamProfile(me),opp=teamProfile(op);scout.innerHTML=`<b>Matchup scout:</b> ${esc(me.name)} starters ${me.starterRating}, form ${mp.form>0?"+":""}${mp.form}, energy ${mp.energy}%. Strongest chair ${esc(mp.best.p.role)} (${esc(mp.best.p.name)} ${mp.best.ovr}), weakest ${esc(mp.weak.p.role)} (${esc(mp.weak.p.name)} ${mp.weak.ovr}).<br><b>Opponent:</b> ${esc(op.name)} starters ${op.starterRating}, ${esc(op.style)}. Watch ${esc(opp.best.p.name)} at ${esc(opp.best.p.role)} ${opp.best.ovr}. Attack their ${esc(opp.weak.p.role)} chair, ${esc(opp.weak.p.name)} ${opp.weak.ovr}.`}}
@@ -741,7 +749,7 @@ function renderBalanceAudit(){
  let tr=TEAMS.map(t=>t.rating);
  el.innerHTML=`<table class="audit"><tr><th>Chair</th><th>Players</th><th>OVR</th><th>Legends</th><th>Bench</th><th>Primary avg</th><th>Draft $ avg</th></tr>${rows}</table><p style="color:var(--mut);line-height:1.5">Team rating range: <b>${Math.min(...tr)} to ${Math.max(...tr)}</b>. Starter rating range: <b>${Math.min(...TEAMS.map(t=>t.starterRating))} to ${Math.max(...TEAMS.map(t=>t.starterRating))}</b>.</p>`;
 }
-function matchCode(){return "CL15-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
+function matchCode(){return "CL16-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
 function renderTeams(){renderLeagueSnapshot();
  $("#teamGrid").innerHTML=TEAMS.map((t,i)=>`<div class="team-card ${i===myTeamIdx?"me":""}">
  <div class="team-head"><span class="team-crest" style="background:${t.color}">${t.short}</span><div><b style="font-size:19px">${esc(t.name)}</b><div class="sub">${esc(t.style)} · Rating <b>${t.rating}</b> · Starters ${t.starterRating}</div></div></div>
@@ -816,10 +824,11 @@ let ball={x:300,y:720,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]},drag=n
 function newTilt(){tilt=Math.random()*2-1}
 function tiltLabel(){if(Math.abs(tilt)<.33)return"Tilt: calm";let a=tilt<0?"←":"→";return"Tilt: "+a.repeat(Math.abs(tilt)>.72?2:1)}
 function aimVector(p){let dir=attackDir(),dx=ball.x-p.x,along=(p.y-ball.y)*(-dir);if(along<16)return null;let pull=Math.min(260,Math.hypot(dx,along));if(pull<30)return null;let angle=Math.max(-.85,Math.min(.85,Math.atan2(dx,along)));let pw=pull/260;let speed=3+Math.pow(pw,1.25)*30;return{vx:Math.sin(angle)*speed,vy:dir*Math.cos(angle)*speed,pull,pw,angle,dir}}
-function launchState(a,wobble){
- let angle=a.angle,pw=a.pw;
- if(wobble){angle+=(Math.random()-.5)*.12*pw;pw*=1+(Math.random()-.5)*.07;let speed=3+Math.pow(Math.max(.05,pw),1.25)*30;a={...a,vx:Math.sin(angle)*speed,vy:(a.dir||attackDir())*Math.cos(angle)*speed,angle,pw}}
- return{x:ball.x,y:ball.y,z:0,vx:a.vx,vy:a.vy,vz:1+a.pw*2.4,rot:0,rotVel:a.angle*.05,curve:tilt*.018+a.angle*a.pw*.012,trail:[]}}
+let lastShotMods=null;
+function launchState(a,wobble,owner){
+ let angle=a.angle,pw=a.pw,mods=shotModifiers(owner);lastShotMods=mods;
+ if(wobble){angle+=(Math.random()-.5)*.12*pw*mods.wobble;pw*=1+(Math.random()-.5)*.07*mods.wobble;let speed=(3+Math.pow(Math.max(.05,pw),1.25)*30)*mods.power;a={...a,vx:Math.sin(angle)*speed,vy:(a.dir||attackDir())*Math.cos(angle)*speed,angle,pw}}
+ return{x:ball.x,y:ball.y,z:0,vx:a.vx,vy:a.vy,vz:1+a.pw*2.4,rot:0,rotVel:a.angle*.05*mods.wobble,curve:tilt*.018*mods.drift+a.angle*a.pw*.012,trail:[],mods}}
 function physicsStep(s){
  const speed=Math.hypot(s.vx,s.vy);if(speed<.22&&s.z<=0){s.vx=0;s.vy=0;return false}
  s.vx+=s.curve;s.curve*=.995;
@@ -871,7 +880,7 @@ function drawTable(){
   else{
    // Launch direction only. No stop point, no TD label: feel it.
    for(let i=1;i<=7;i++){let d=i*17;ctx.globalAlpha=1-i*.13;ctx.fillStyle="#ffd166";ctx.beginPath();ctx.arc(ball.x+Math.sin(a.angle)*d,ball.y+a.dir*Math.cos(a.angle)*d,5.2-i*.45,0,7);ctx.fill()}ctx.globalAlpha=1;
-   ctx.fillStyle="rgba(0,0,0,.72)";rr(150,792,300,30,15);ctx.fill();ctx.fillStyle=a.pw>.85?"#ef4444":a.pw>.58?"#f5b301":"#22c55e";rr(156,798,288*a.pw,18,9);ctx.fill();ctx.fillStyle="#fff";ctx.font="900 13px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText(a.pw>.85?"MAX: WOBBLE!":a.pw>.58?"FIRM":"SOFT",300,812)}}
+   ctx.fillStyle="rgba(0,0,0,.72)";rr(150,792,300,30,15);ctx.fill();ctx.fillStyle=a.pw>.85?"#ef4444":a.pw>.58?"#f5b301":"#22c55e";rr(156,798,288*a.pw,18,9);ctx.fill();ctx.fillStyle="#fff";ctx.font="900 13px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText((a.pw>.85?"MAX":a.pw>.58?"FIRM":"SOFT")+" · "+shotEffectText().toUpperCase(),300,812)}}
  const lift=ball.z*.55,scale=1+ball.z/260;
  ctx.save();ctx.translate(ball.x+8+ball.z*.18,ball.y+12);ctx.rotate(ball.rot+ballFacing());ctx.scale(scale,scale*.42);ctx.fillStyle="rgba(0,0,0,.38)";ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(26,22);ctx.lineTo(-26,22);ctx.closePath();ctx.fill();ctx.restore();
  ctx.save();ctx.translate(ball.x,ball.y-lift);ctx.rotate(ball.rot+ballFacing());ctx.scale(scale,scale);
@@ -894,7 +903,7 @@ function releaseFlick(p,owner){
  if(owner!=="cpu"&&isCpuTurn())return false;
  if(moving||match.over)return false;
  let a=aimVector(p);drag=null;if(!a){drawTable();return false}
- ball=launchState(a,true);moving=true;movingOwner=owner;renderMatch();lastFrame=0;accum=0;requestAnimationFrame(animate);return true}
+ ball=launchState(a,true,owner);moving=true;movingOwner=owner;renderMatch();lastFrame=0;accum=0;requestAnimationFrame(animate);return true}
 cv.addEventListener("pointerup",e=>{if(drag)releaseFlick(pos(e))});
 cv.addEventListener("pointercancel",()=>{drag=null;drawTable()});
 document.addEventListener("keydown",e=>{if($("#tab-flick").hidden||moving||match.over||isCpuTurn())return;
@@ -938,6 +947,7 @@ function settle(){
  else if(outcome==="off-table")applyForm(activePlayer,-.9);
  else if(outcome==="stall")applyForm(activePlayer,-.4);
  else {let close=dir<0?ball.y<190:ball.y>650;applyForm(activePlayer,close?.3:.05)}
+ if(lastShotMods)log.push(shotLogText(lastShotMods));
  if(ended)afterDriveFatigue(team,pts,owner);
  if(match.mode!=="practice"){
    if(owner==="you"){match.you+=pts;score=match.you}else{match.opp+=pts}
@@ -964,7 +974,7 @@ function settle(){
 }
 function cpuFlick(){
  if(match.mode!=="solo"||match.turn!=="cpu"||match.over||moving)return;
- let team=TEAMS[oppTeamIdx];refreshTeam(team);let activeP=team.starters.find(p=>p.role===(kickMode?"Thumb Kicker":"Lead Flicker"))||team.starters[0],skill=Math.round(team.rating*.55+effRating(activeP)*.45);
+ let team=TEAMS[oppTeamIdx];refreshTeam(team);let activeP=team.starters.find(p=>p.role===(kickMode?"Thumb Kicker":"Lead Flicker"))||team.starters[0],skill=team.rating;
  if(team.style.includes("Control"))skill+=3;
  if(team.style.includes("Nerve")&&match.oppDrives>=match.maxDrives-1)skill+=4;
  let err=(100-skill)/100;
@@ -1017,5 +1027,5 @@ newTilt();
 
 
 renderTeams();renderDraft();renderPlayers();renderSeason();renderBalanceAudit();startMatch();drawTable();
-window.CafeteriaLeague={build:"CL15",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,resetGameStatistics:resetGameStatistics,renderMatchCenter:renderMatchCenter,teamProfile:teamProfile,draftFit:draftFit,scoutReport:scoutReport,stats:()=>({squad:[...squad],rerolls,season,flickStats:{...flickStats},lineupSwaps:lineupSwaps.map(x=>[...x])}),attackDir:attackDir,ballFacing:ballFacing,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer,facing:ballFacing()})} ;
+window.CafeteriaLeague={build:"CL16",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,resetGameStatistics:resetGameStatistics,renderMatchCenter:renderMatchCenter,teamProfile:teamProfile,draftFit:draftFit,scoutReport:scoutReport,shotModifiers:shotModifiers,launchState:launchState,stats:()=>({squad:[...squad],rerolls,season,flickStats:{...flickStats},lineupSwaps:lineupSwaps.map(x=>[...x])}),attackDir:attackDir,ballFacing:ballFacing,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer,facing:ballFacing()})} ;
 </script></body></html>
