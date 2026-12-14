@@ -147,8 +147,11 @@ tr.me td{background:rgba(255,197,49,.12);font-weight:800}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px;align-items:start}
 .modal{position:fixed;inset:0;background:rgba(4,7,11,.78);display:none;z-index:30;padding:18px}.modal.open{display:grid;place-items:center}
 .sheet{background:var(--panel);max-width:760px;width:100%;max-height:92vh;overflow:auto;border-radius:22px;padding:22px;border:1px solid var(--line)}
-.sponsor{display:flex;gap:14px;align-items:center;background:#0f1622;color:#fff;border:1px solid var(--gold);border-radius:16px;padding:14px 16px;margin:16px 0;text-decoration:none}
-.sponsor b{color:var(--gold);letter-spacing:.1em}.sponsor span{color:var(--mut)}
+/* CL14: sponsor advertising stays neatly inside its box, image and text contained, no overflow. */
+.sponsor{display:flex;gap:14px;align-items:center;width:100%;max-width:100%;min-width:0;overflow:hidden;background:#0f1622;color:#fff;border:1px solid var(--gold);border-radius:16px;padding:14px 16px;margin:16px 0;text-decoration:none}
+.sponsor-img{width:72px;height:72px;max-width:22%;object-fit:contain;flex:0 1 72px;border-radius:12px;background:#2b3038}
+.sponsor-copy{flex:1 1 220px;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.sponsor b{display:block;color:var(--gold);letter-spacing:.1em;margin-bottom:4px}.sponsor span{display:block;color:var(--mut);line-height:1.45;overflow-wrap:anywhere}
 footer{text-align:center;color:var(--mut);font-family:ui-monospace,monospace;padding:10px 16px 30px}
 footer a{color:var(--gold2);font-weight:800}
 .face.back{gap:0}.face.back h3{font-size:19px}.face.back .back-sub{font-size:11px;margin:3px 0 7px;line-height:1.35}.face.back .energy{margin:2px 0 7px}.face.back .bars{gap:5px}.face.back .back-grid{grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px;font-size:11px}.face.back .back-grid div{padding:5px 6px}.face.back .back-grid b{font-size:17px}.face.back .old-seasons{margin-top:7px;padding:6px 8px;font-size:11px;line-height:1.45}.face.back p{font-size:12px;line-height:1.35}.tcard .trait,.tcard .team-chip{font-size:11px;padding:3px 8px;margin-top:5px}.tcard .meta{margin:5px 0 2px}
@@ -160,7 +163,8 @@ footer a{color:var(--gold2);font-weight:800}
 table{font-size:12px}th,td{padding:6px}.turn-banner{font-size:15px;padding:9px}.direction-bar{font-size:11px}.direction-bar span{padding:7px 3px}
 .topbar{position:static}.topbar-in{flex-wrap:wrap}.mark{width:34px;height:34px;flex-basis:34px;font-size:17px}
 nav{order:3;flex:1 1 100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:2px}nav button{flex:0 0 auto}
-.wrap{display:flex;flex-direction:column}.hero{order:2;margin:14px 0}.wrap>section{order:1}.wrap>footer{order:3}
+.wrap{display:flex;flex-direction:column}.hero{order:2;margin:14px 0}.wrap>section{order:1}.wrap>.sponsor{order:3}.wrap>footer{order:4}
+.sponsor{gap:10px;padding:12px}.sponsor-img{width:56px;height:56px;flex-basis:56px}.sponsor-copy{flex-basis:180px}
 section[hidden]{display:none!important}
 #tab-flick .panel{display:flex;flex-direction:column;margin:8px 0;padding:8px}
 #tab-flick .panel>h2{order:0;font-size:21px;margin:0}
@@ -260,7 +264,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 </section>
 
 <section id="tab-rules" hidden>
-<div class="panel"><h2>📏 Cafeteria League Rules, locked CL13</h2>
+<div class="panel"><h2>📏 Cafeteria League Rules, locked CL14</h2>
 <p class="sub">The table is the game. Draft and season are built around table play. Cards are regular trading card size, front face, stats on the back, tap to flip.</p>
 <div class="rules-grid">
 <div class="rule"><h3>Turn ownership, strict</h3><ul><li>YOUR TURN means only you can move the football. The computer is waiting and cannot flick, reset, or move the ball.</li><li>CPU TURN means your table input is locked while the computer flicks its own drive.</li><li>A scheduled computer flick is cancelled by Start Match, team change, or mode change. It can never fire late on your turn.</li><li>Reset Drive is locked during the computer turn and while the ball is moving.</li></ul></div>
@@ -274,14 +278,15 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 <div class="rule"><h3>Cards, grades, value, energy</h3><ul><li>Regular 2.5 by 3.5 trading card ratio everywhere. On a phone, cards show one per row so every number stays legible.</li><li>Front ratings: live OVR, primary position rating, form grade, live value, salary, and a big energy bar.</li><li>Back old stats: Power, Control, Nerve, Kick, career touchdowns, flicks, hang rate, kick rate, off table count, season lines, thumb, paper, Hall of Fame chance.</li><li>Form grade runs D to A plus. Touchdowns, made kicks, wins, and close stops raise form. Misses, off table turnovers, stalls, and losses lower it.</li><li>Live stats and value move with form, like real life. Hot players gain rating and value. Cold players lose both. Draft salary stays fixed so the cap never breaks mid draft.</li><li>Energy drains on flicks, kicks, and drives. Bench players recover between drives. Under 35 energy is low, under 20 is critical, and tired players lose live rating.</li><li>When a starter is low and the bench player is fresher, the lineup says SWAP RECOMMENDED. Swap between drives.</li><li>Tap any card to flip front to back.</li></ul></div>
 <div class="rule"><h3>Teams and match play</h3><ul><li>8 established teams, 8 players each, 64 carded players.</li><li>Solo: you flick a full drive up, then the computer flicks its full drive down on the same table physics.</li><li>Pass and Play: two players alternate drives on one phone.</li><li>Match code is ready for a future online room.</li><li>Most points after equal drives wins. Tie goes to one extra drive each.</li></ul></div>
 <div class="rule"><h3>Season and opponents</h3><ul><li>16 weeks against the other 7 established teams in Season.</li><li>Each game is 4 quarters of drives from squad ratings.</li><li>Playoffs: Quarterfinal, Semifinal, Cafeteria Final.</li><li>Opponent rating and style are locked in the opponents list.</li></ul></div>
+<div class="rule"><h3>Sponsor advertising</h3><ul><li>Sponsor image and text stay neatly inside the sponsor box on phone and desktop. Long words and email addresses wrap inside the box, nothing runs out.</li></ul></div>
 <div class="rule"><h3>Reset my game statistics</h3><ul><li>Tap RESET MY GAME STATISTICS and confirm to clear your career flick line, player form and energy, season, draft squad and redeals, and lineup swaps on this device.</li><li>The 8 teams and 64 players stay established. Original starters return, energy goes back to 100, form goes back to even, and a fresh match starts.</li><li>Cancel on the confirm keeps everything as it is.</li></ul></div>
 <div class="rule"><h3>Stats</h3><ul><li>Power is flick distance. Control is accuracy.</li><li>Nerve is pressure play. Kick is finger goalpost accuracy.</li><li>OVR is the average of the four ratings.</li><li>Salary rises with OVR, so the cap forces choices.</li></ul></div>
 </div></div>
 </section>
 
-<a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow@gmail.com</span></a>
+<a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><img class="sponsor-img" src="dog-park-logo.webp" alt="Sponsor logo space"><span class="sponsor-copy"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow<wbr>@gmail.com</span></span></a>
 </div>
-<footer>THE CAFETERIA LEAGUE build CL13 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
+<footer>THE CAFETERIA LEAGUE build CL14 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
 <div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -673,7 +678,7 @@ function renderBalanceAudit(){
  let tr=TEAMS.map(t=>t.rating);
  el.innerHTML=`<table class="audit"><tr><th>Chair</th><th>Players</th><th>OVR</th><th>Legends</th><th>Bench</th><th>Primary avg</th><th>Draft $ avg</th></tr>${rows}</table><p style="color:var(--mut);line-height:1.5">Team rating range: <b>${Math.min(...tr)} to ${Math.max(...tr)}</b>. Starter rating range: <b>${Math.min(...TEAMS.map(t=>t.starterRating))} to ${Math.max(...TEAMS.map(t=>t.starterRating))}</b>.</p>`;
 }
-function matchCode(){return "CL13-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
+function matchCode(){return "CL14-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
 function renderTeams(){
  $("#teamGrid").innerHTML=TEAMS.map((t,i)=>`<div class="team-card ${i===myTeamIdx?"me":""}">
  <div class="team-head"><span class="team-crest" style="background:${t.color}">${t.short}</span><div><b style="font-size:19px">${esc(t.name)}</b><div class="sub">${esc(t.style)} · Rating <b>${t.rating}</b> · Starters ${t.starterRating}</div></div></div>
@@ -949,5 +954,5 @@ newTilt();
 
 
 renderTeams();renderDraft();renderPlayers();renderSeason();renderBalanceAudit();startMatch();drawTable();
-window.CafeteriaLeague={build:"CL13",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,resetGameStatistics:resetGameStatistics,stats:()=>({squad:[...squad],rerolls,season,flickStats:{...flickStats},lineupSwaps:lineupSwaps.map(x=>[...x])}),attackDir:attackDir,ballFacing:ballFacing,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer,facing:ballFacing()})} ;
+window.CafeteriaLeague={build:"CL14",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,resetGameStatistics:resetGameStatistics,stats:()=>({squad:[...squad],rerolls,season,flickStats:{...flickStats},lineupSwaps:lineupSwaps.map(x=>[...x])}),attackDir:attackDir,ballFacing:ballFacing,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer,facing:ballFacing()})} ;
 </script></body></html>
