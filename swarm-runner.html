@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dog Park Swarm Runner</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#2b3038;color:#f4f1e6;font-family:system-ui,'Segoe UI',sans-serif;display:flex;justify-content:center;padding:14px 10px 28px}
+.wrap{width:min(430px,100%)}
+header{text-align:center;margin-bottom:10px}
+header img{width:92px;height:92px;object-fit:contain;background:#2b3038}
+h1{font-size:30px;letter-spacing:.04em;color:#ffd166}
+.tag{color:#cfd6df;font-size:14px;margin-top:2px}
+.sponsor{display:flex;gap:12px;align-items:center;background:#20242c;border:1px solid #4a5261;border-radius:14px;padding:10px 12px;margin:12px 0}
+.sponsor img{width:60px;height:60px;object-fit:contain;background:#2b3038;border-radius:8px}
+.slabel{display:block;color:#ffd166;font-size:11px;font-weight:900;letter-spacing:.14em}
+.sponsor a{color:#7ee787}
+#gamewrap{position:relative;width:100%;aspect-ratio:380/640;max-height:72vh;margin:0 auto;background:#161c22;border:2px solid #3f7d4e;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45);touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;z-index:5}
+.pill{background:rgba(20,24,30,.82);border:1px solid rgba(255,255,255,.16);padding:6px 13px;border-radius:99px;font-weight:900;font-size:14px}
+#overlay{position:absolute;inset:0;background:rgba(24,28,34,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:10}
+#overlay h2{font-size:34px;color:#ffd166;margin-bottom:10px}
+#overlay p{color:#cfd6df;font-size:16px;margin-bottom:22px;line-height:1.45}
+button{background:linear-gradient(135deg,#ffd166,#3fbf72);color:#17202a;border:0;padding:14px 32px;font-size:17px;font-weight:900;border-radius:99px;cursor:pointer}
+button:active{transform:scale(.96)}
+.card{background:#20242c;border:1px solid #4a5261;border-radius:14px;padding:14px;margin-top:12px}
+.card h3{color:#ffd166;letter-spacing:.06em;font-size:15px;margin-bottom:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#2b3038;border-radius:10px;padding:9px;text-align:center}
+.stat b{display:block;font-size:20px;color:#fff}
+.stat span{font-size:11px;color:#aeb8c4;letter-spacing:.06em}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.links a{flex:1;text-align:center;background:#20242c;border:1px solid #4a5261;color:#ffd166;text-decoration:none;font-weight:800;padding:11px 6px;border-radius:10px;font-size:13px}
+#shareBtn{width:100%;margin-top:12px}
+.note{color:#aeb8c4;font-size:12.5px;line-height:1.5;margin-top:8px;text-align:center}
+footer{text-align:center;color:#8f9aa8;font-size:12px;margin-top:16px}
+.platinum{color:#e8f4ff}.gold{color:#ffd166}.silver{color:#d7dee8}.bronze{color:#e0a06a}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<img src="dog-park-logo.webp" alt="Dog Park logo">
+<h1>SWARM RUNNER</h1>
+<div class="tag">Drag the eyeball pack through the gates. Horned skulls ahead. Boss at 300m. 50 units unlocks triple plasma.</div>
+</header>
+
+<aside class="sponsor" aria-label="Sponsor">
+<img src="dog-park-logo.webp" alt="Sponsor logo space">
+<div><span class="slabel">SPONSOR</span><strong>Sponsor space available.</strong><br>
+Your logo and your message here in the Park. Contact
+<a href="mailto:strongmindgrow@gmail.com?subject=Dog%20Park%20sponsor%20space">strongmindgrow@gmail.com</a></div>
+</aside>
+
+<div id="gamewrap">
+<div id="hud">
+<div class="pill">PACK: <span id="count-ui" style="color:#7ee787">3</span></div>
+<div class="pill">DIST: <span id="dist-ui" style="color:#ffd166">0m</span></div>
+</div>
+<canvas id="game" width="380" height="640"></canvas>
+<div id="overlay">
+<h2 id="title">SWARM RUNNER</h2>
+<p id="subtitle">Drag left and right through multiplier gates.<br>Blast horned skulls, grow to 50 for triple plasma, face the boss at 300m.</p>
+<button id="playBtn" type="button">PLAY NOW</button>
+</div>
+</div>
+
+<section class="card" id="playerCard" aria-label="Player page"></section>
+<button id="shareBtn" type="button">SHARE IMAGE</button>
+<div class="note" id="shareNote"></div>
+
+<nav class="links">
+<a href="./?v=s49">PLAY DOG PARK</a>
+<a href="brackets.html?v=b29">BRACKETS</a>
+<a href="yardstick.html?v=y13">YARDSTICK</a>
+<a href="https://dogparkgames.blogspot.com/">BLOG</a>
+</nav>
+<footer>Dog Park Swarm Runner build SR2 · December 13, 2026<br>Guest play saves no stats. Member stats stay on this device.</footer>
+</div>
+
+<script>
+"use strict";
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=canvas.width,H=canvas.height;
+const THEME={roadColor:'#0b0714',laneLine:'rgba(255,106,0,.16)',unitBody:'#f2ead8',unitEye:'#ff2a1a',bullet:'#37f4ff',goodGate:'rgba(63,191,114,.28)',goodBorder:'#3fbf72',badGate:'rgba(255,42,26,.30)',badBorder:'#ff5e1a',enemyColor:'#e8dcc0',lava:'#ff5e1a',obsidian:'#17102a'};
+let state='MENU',playerX=W/2,targetX=W/2;const playerY=H-125;
+let units=[],gates=[],enemies=[],bullets=[],particles=[],floatingTexts=[],fireballs=[];
+let boss=null,nextBossAt=300,bossTimer=0,laserTick=0;
+let distance=0,speed=3.6,roadOffset=0,shootTimer=0,spawnTimer=0,shakeTime=0;
+let run={gatesGood:0,gatesBad:0,blasted:0,bestSwarm:3,bosses:0};
+
+/* Member identity comes from the verified Dog Park sign in.
+   @name plus email alone never opens an account, that code flow
+   stays in the main game. Guests play right away, no stats. */
+function member(){
+  try{const s=JSON.parse(localStorage.getItem('fySaveV1')||'{}');
+    if(s&&s.member&&s.member.username&&s.member.token)return String(s.member.username).replace(/^@+/,'');
+  }catch(e){}
+  return '';
+}
+const STATS_KEY='dogParkSwarmStatsV1';
+function loadStats(){
+  try{return JSON.parse(localStorage.getItem(STATS_KEY)||'{}')||{};}catch(e){return {};}
+}
+function myStats(){
+  const m=member(),all=loadStats();
+  return (m&&all[m])||{runs:0,bestDist:0,bestSwarm:0,totalDist:0,gatesGood:0,gatesBad:0,blasted:0,bosses:0};
+}
+function cupFor(best){
+  if(best>=1500)return['platinum','Platinum'];
+  if(best>=1000)return['gold','Gold'];
+  if(best>=600)return['silver','Silver'];
+  if(best>=300)return['bronze','Bronze'];
+  return['','No cup yet'];
+}
+function renderPlayer(){
+  const m=member(),s=myStats(),cup=cupFor(s.bestDist);
+  const el=document.getElementById('playerCard');
+  if(!m){
+    el.innerHTML='<h3>PLAYER PAGE</h3><p class="note" style="text-align:left;margin:0">Playing as guest. Runs save no stats and earn no cups. '+
+    '<a href="./?v=s49" style="color:#7ee787">Sign in at Dog Park</a> with your @name and email code, then your Swarm stats land here.</p>';
+    return;
+  }
+  el.innerHTML='<h3>@'+m.replace(/[<>&"]/g,'')+' · SWARM PLAYER PAGE</h3>'+
+  '<div class="stats">'+
+  '<div class="stat"><b>'+Math.floor(s.bestDist)+'m</b><span>BEST DISTANCE</span></div>'+
+  '<div class="stat"><b>'+s.bestSwarm+'</b><span>BIGGEST PACK</span></div>'+
+  '<div class="stat"><b>'+s.runs+'</b><span>RUNS</span></div>'+
+  '<div class="stat"><b>'+Math.floor(s.totalDist)+'m</b><span>TOTAL DISTANCE</span></div>'+
+  '<div class="stat"><b>'+s.gatesGood+' / '+s.gatesBad+'</b><span>GOOD / BAD GATES</span></div>'+
+   '<div class="stat"><b>'+s.blasted+'</b><span>SKULLS BLASTED</span></div>'+ '<div class="stat"><b>'+(s.bosses||0)+'</b><span>BOSSES BEATEN</span></div>'+
+  '</div><p class="note"><span class="'+cup[0]+'">🏆</span> '+cup[1]+' cup · cups at 300m bronze, 600m silver, 1000m gold, 1500m platinum</p>';
+}
+function saveRun(){
+  const m=member();if(!m)return false;
+  const all=loadStats(),s=myStats();
+  s.runs++;s.bestDist=Math.max(s.bestDist,Math.floor(distance));
+  s.bestSwarm=Math.max(s.bestSwarm,run.bestSwarm);
+  s.totalDist+=Math.floor(distance);
+  s.gatesGood+=run.gatesGood;s.gatesBad+=run.gatesBad;s.blasted+=run.blasted;s.bosses=(s.bosses||0)+run.bosses;
+  all[m]=s;
+  try{localStorage.setItem(STATS_KEY,JSON.stringify(all));}catch(e){}
+  renderPlayer();return true;
+}
+
+function startGame(){
+  state='PLAYING';document.getElementById('overlay').style.display='none';
+  playerX=W/2;targetX=W/2;units=[];gates=[];enemies=[];bullets=[];particles=[];floatingTexts=[];fireballs=[];boss=null;nextBossAt=300;bossTimer=0;
+  distance=0;speed=3.6;spawnTimer=0;shootTimer=0;
+  run={gatesGood:0,gatesBad:0,blasted:0,bestSwarm:3,bosses:0};
+  setSwarmCount(3);spawnWave();
+}
+function setSwarmCount(newCount){
+  newCount=Math.max(0,Math.min(250,Math.floor(newCount)));
+  while(units.length<newCount){
+    const i=units.length,angle=i*2.39996,radius=Math.min(75,Math.sqrt(i)*6.5);
+    units.push({ox:Math.cos(angle)*radius,oy:Math.sin(angle)*radius*.75,bob:Math.random()*Math.PI*2});
+  }
+  while(units.length>newCount){
+    const r=units.pop();spawnBurst(playerX+r.ox,playerY+r.oy,'#ff5e7e',4);
+  }
+  run.bestSwarm=Math.max(run.bestSwarm,units.length);
+  document.getElementById('count-ui').textContent=units.length;
+  if(units.length===0&&state==='PLAYING')gameOver();
+}
+function spawnWave(){
+  if(Math.random()<.6){
+    const ops=[
+      {label:'+10',fn:n=>n+10,good:true},{label:'+25',fn:n=>n+25,good:true},
+      {label:'×2',fn:n=>n*2,good:true},{label:'-8',fn:n=>n-8,good:false},
+      {label:'÷2',fn:n=>Math.floor(n/2),good:false}];
+    const left=ops[Math.floor(Math.random()*ops.length)];
+    let right=ops[Math.floor(Math.random()*ops.length)];
+    if(!left.good&&!right.good)right=ops[0];
+    const id=Math.random();
+    gates.push({x:20,y:-60,w:W/2-26,h:48,...left,pairId:id,triggered:false});
+    gates.push({x:W/2+6,y:-60,w:W/2-26,h:48,...right,pairId:id,triggered:false});
+  }else{
+    const count=Math.min(14,3+Math.floor(distance/180)),hp=2+Math.floor(distance/120);
+    for(let i=0;i<count;i++)enemies.push({x:45+Math.random()*(W-90),y:-40-Math.random()*90,r:15,hp:hp,maxHp:hp});
+  }
+}
+function spawnBoss(){
+  boss={x:W/2,y:96,r:52,hp:200,maxHp:200,t:0,rage:false,laserX:W/2};
+  addFloatText(W/2,190,'BOSS 200 HP','#ff5e1a');shakeTime=14;
+  spawnBurst(W/2,96,'#ff5e1a',30);
+}
+function spawnBurst(x,y,color,count){
+  count=count||8;
+  for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,s=1.5+Math.random()*3.5;
+    particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,color:color});}
+}
+function addFloatText(x,y,text,color){floatingTexts.push({x:x,y:y,text:text,color:color,life:1});}
+function gameOver(){
+  if(state!=='PLAYING')return;
+  state='OVER';shakeTime=15;
+  const saved=saveRun();
+  document.getElementById('title').textContent='PACK WIPED!';
+  document.getElementById('subtitle').innerHTML='You survived '+Math.floor(distance)+' meters.<br>Biggest pack '+run.bestSwarm+
+    (saved?'. Stats saved to your player page.':'. Guest run, no stats saved.');
+  document.getElementById('playBtn').textContent='RUN AGAIN';
+  document.getElementById('overlay').style.display='flex';
+}
+function rr(x,y,w,h,r){
+  ctx.beginPath();
+  if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);return;}
+  ctx.rect(x,y,w,h);
+}
+function update(){
+  if(state!=='PLAYING')return;
+  distance+=speed*.12;speed=Math.min(6.8,3.6+distance*.0015);
+  roadOffset=(roadOffset+speed)%40;
+  document.getElementById('dist-ui').textContent=Math.floor(distance)+'m';
+  playerX+=(targetX-playerX)*.22;
+  playerX=Math.max(45,Math.min(W-45,playerX));
+  if(!boss&&distance>=nextBossAt)spawnBoss();
+  shootTimer++;
+  if(shootTimer>=12&&units.length>0){
+    shootTimer=0;const shooters=Math.min(units.length,18);
+    const triple=units.length>=50;
+    for(let i=0;i<shooters;i++){const u=units[Math.floor(i/shooters*units.length)];
+      if(triple){
+        for(const vx of[-1.6,0,1.6])bullets.push({x:playerX+u.ox,y:playerY+u.oy-10,vx:vx,vy:-11,plasma:true});
+      }else bullets.push({x:playerX+u.ox,y:playerY+u.oy-10,vx:0,vy:-11,plasma:false});
+    }
+    if(triple)addFloatText(playerX,playerY-78,'TRIPLE PLASMA','#37f4ff');
+  }
+  spawnTimer+=speed;
+  if(spawnTimer>230){spawnTimer=0;if(!boss)spawnWave();}
+  for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.x+=(b.vx||0);b.y+=b.vy;
+    if(b.plasma)particles.push({x:b.x,y:b.y+10,vx:-(b.vx||0)*.15,vy:1.6,life:.55,color:Math.random()<.5?'#37f4ff':'#ff2bd6'});
+    if(b.y<-20||b.x<-20||b.x>W+20)bullets.splice(i,1);}
+  for(let i=gates.length-1;i>=0;i--){
+    const g=gates[i];g.y+=speed;
+    if(!g.triggered&&g.y+g.h>=playerY-12&&g.y<=playerY+12&&playerX>=g.x&&playerX<=g.x+g.w){
+      gates.forEach(o=>{if(o.pairId===g.pairId)o.triggered=true;});
+      if(g.good)run.gatesGood++;else run.gatesBad++;
+      setSwarmCount(g.fn(units.length));shakeTime=8;
+      spawnBurst(playerX,playerY-15,g.good?'#3fbf72':'#ff5e7e',16);
+      addFloatText(playerX,playerY-35,g.label,g.good?'#7ee787':'#ff5e7e');
+      if(state!=='PLAYING')return;
+    }
+    if(g.y>H+60)gates.splice(i,1);
+  }
+  for(let i=enemies.length-1;i>=0;i--){
+    const e=enemies[i];e.y+=speed*1.15;let dead=false;
+    for(let j=bullets.length-1;j>=0;j--){
+      const b=bullets[j];
+      if(Math.hypot(b.x-e.x,b.y-e.y)<e.r+6){
+        bullets.splice(j,1);e.hp--;spawnBurst(b.x,b.y,THEME.bullet,3);
+        if(e.hp<=0){spawnBurst(e.x,e.y,THEME.enemyColor,12);enemies.splice(i,1);run.blasted++;dead=true;break;}
+      }
+    }
+    if(dead)continue;
+    if(Math.hypot(e.x-playerX,e.y-playerY)<e.r+28){
+      spawnBurst(e.x,e.y,'#ff5e7e',14);enemies.splice(i,1);shakeTime=10;
+      setSwarmCount(units.length-2);
+      if(state!=='PLAYING')return;
+      continue;
+    }
+    if(e.y>H+40)enemies.splice(i,1);
+  }
+  if(boss){
+    boss.t++;boss.x=W/2+Math.sin(boss.t*.018)*(W/2-78);
+    boss.rage=boss.hp<=boss.maxHp/2;
+    bossTimer++;
+    const fireEvery=boss.rage?42:84;
+    if(bossTimer>=fireEvery){
+      bossTimer=0;
+      const dx=playerX-boss.x,dy=playerY-boss.y,len=Math.hypot(dx,dy)||1;
+      fireballs.push({x:boss.x,y:boss.y+boss.r*.7,vx:dx/len*3.4,vy:dy/len*3.4,r:13});
+      if(boss.rage)for(const off of[-46,46])fireballs.push({x:boss.x+off,y:boss.y+boss.r*.6,vx:dx/len*3.1,vy:dy/len*3.1,r:11});
+    }
+    for(let j=bullets.length-1;j>=0;j--){
+      const b=bullets[j];
+      if(Math.hypot(b.x-boss.x,b.y-boss.y)<boss.r+6){
+        bullets.splice(j,1);boss.hp--;spawnBurst(b.x,b.y,'#ff5e1a',3);
+        if(boss.hp<=0){
+          spawnBurst(boss.x,boss.y,'#ffd166',46);spawnBurst(boss.x,boss.y,'#ff2a1a',34);
+          addFloatText(W/2,210,'BOSS DOWN +25','#ffd166');
+          boss=null;run.bosses++;nextBossAt+=300;fireballs=[];
+          setSwarmCount(units.length+25);break;
+        }
+      }
+    }
+    if(boss&&boss.rage){
+      boss.laserX+=(playerX-boss.laserX)*.025;
+      laserTick++;
+      if(Math.abs(playerX-boss.laserX)<26&&laserTick>=30){
+        laserTick=0;setSwarmCount(units.length-2);
+        addFloatText(playerX,playerY-52,'RAGE LASER x2','#ff2a1a');
+        if(state!=='PLAYING')return;
+      }
+    }
+  }
+  for(let i=fireballs.length-1;i>=0;i--){
+    const f=fireballs[i];f.x+=f.vx;f.y+=f.vy;
+    particles.push({x:f.x,y:f.y-8,vx:0,vy:-1,life:.5,color:'#ff5e1a'});
+    if(Math.hypot(f.x-playerX,f.y-playerY)<f.r+28){
+      fireballs.splice(i,1);shakeTime=10;spawnBurst(f.x,f.y,'#ff5e1a',18);
+      setSwarmCount(units.length-((boss&&boss.rage)?6:3));
+      addFloatText(playerX,playerY-52,(boss&&boss.rage)?'FIREBALL x2':'FIREBALL','#ff5e1a');
+      if(state!=='PLAYING')return;
+      continue;
+    }
+    if(f.y>H+40||f.x<-40||f.x>W+40)fireballs.splice(i,1);
+  }
+  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.life-=.045;if(p.life<=0)particles.splice(i,1);}
+  for(let i=floatingTexts.length-1;i>=0;i--){const f=floatingTexts[i];f.y-=1.5;f.life-=.025;if(f.life<=0)floatingTexts.splice(i,1);}
+  if(shakeTime>0)shakeTime--;
+}
+function draw(){
+  ctx.save();
+  if(shakeTime>0)ctx.translate((Math.random()-.5)*8,(Math.random()-.5)*8);
+  ctx.fillStyle=THEME.roadColor;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,94,26,.5)';ctx.lineWidth=2;
+  for(let i=0;i<5;i++){const lx=(i*83+37)%W;ctx.beginPath();ctx.moveTo(lx,((roadOffset*2+i*137)%(H+80))-40);
+    ctx.lineTo(lx+18,((roadOffset*2+i*137)%(H+80))+30);ctx.lineTo(lx-8,((roadOffset*2+i*137)%(H+80))+86);ctx.stroke();}
+  ctx.fillStyle='rgba(23,16,42,.55)';
+  for(let i=0;i<7;i++){ctx.beginPath();ctx.arc((i*61+24)%W,((roadOffset+i*97)%(H+60))-30,16+(i%3)*7,0,Math.PI*2);ctx.fill();}
+  ctx.strokeStyle=THEME.laneLine;ctx.lineWidth=3;
+  for(let y=roadOffset-40;y<H;y+=40){ctx.beginPath();ctx.moveTo(W/2,y);ctx.lineTo(W/2,y+20);ctx.stroke();}
+  for(const g of gates){
+    if(g.triggered)continue;
+    ctx.fillStyle=g.good?THEME.goodGate:THEME.badGate;
+    ctx.strokeStyle=g.good?THEME.goodBorder:THEME.badBorder;ctx.lineWidth=2.5;
+    rr(g.x,g.y,g.w,g.h,10);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='900 22px system-ui,sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(g.label,g.x+g.w/2,g.y+g.h/2);
+  }
+  for(const b of bullets){ctx.fillStyle=b.plasma?'#37f4ff':THEME.bullet;rr(b.x-2.5,b.y-8,5,14,3);ctx.fill();}
+  function skull(x,y,r,rage){
+    ctx.strokeStyle=rage?'#ff2a1a':'#c9b48a';ctx.lineWidth=Math.max(3,r*.16);ctx.lineCap='round';
+    for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(x+s*r*.62,y-r*.55);
+      ctx.quadraticCurveTo(x+s*r*1.35,y-r*1.05,x+s*r*1.18,y-r*.18);ctx.stroke();}
+    ctx.fillStyle=THEME.enemyColor;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+    ctx.fillRect(x-r*.48,y+r*.42,r*.96,r*.5);
+    ctx.strokeStyle='#241a12';ctx.lineWidth=2;ctx.strokeRect(x-r*.48,y+r*.42,r*.96,r*.5);
+    for(const s of[-1,1]){
+      ctx.fillStyle='#12060a';ctx.beginPath();ctx.arc(x+s*r*.36,y-r*.08,r*.24,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=rage?'#ff2a1a':'#ff8a00';ctx.beginPath();ctx.arc(x+s*r*.36,y-r*.08,r*.1,0,Math.PI*2);ctx.fill();
+    }
+    ctx.fillStyle='#12060a';ctx.beginPath();ctx.moveTo(x,y+r*.12);ctx.lineTo(x-r*.13,y+r*.4);ctx.lineTo(x+r*.13,y+r*.4);ctx.fill();
+    ctx.strokeStyle='#241a12';ctx.lineWidth=1.6;
+    for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(x+i*r*.26,y+r*.46);ctx.lineTo(x+i*r*.26,y+r*.88);ctx.stroke();}
+  }
+  for(const e of enemies){
+    skull(e.x,e.y,e.r,false);
+    ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(e.hp,e.x,e.y-e.r-9);
+  }
+  if(boss){
+    if(boss.rage){
+      ctx.fillStyle='rgba(255,42,26,.16)';ctx.fillRect(boss.laserX-26,boss.y+boss.r*.5,52,H);
+      ctx.fillStyle='#ff2a1a';ctx.fillRect(boss.laserX-4,boss.y+boss.r*.5,8,H);
+      ctx.fillStyle='#ffd166';ctx.fillRect(boss.laserX-1.5,boss.y+boss.r*.5,3,H);
+    }
+    skull(boss.x,boss.y,boss.r,boss.rage);
+    ctx.fillStyle='rgba(0,0,0,.65)';rr(58,52,W-116,20,9);ctx.fill();
+    ctx.fillStyle=boss.rage?'#ff2a1a':'#ff5e1a';
+    rr(60,54,(W-120)*Math.max(0,boss.hp)/boss.maxHp,16,8);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='900 13px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText((boss.rage?'RAGE LASER x2 · BOSS ':'BOSS ')+Math.max(0,boss.hp)+' / 200 HP',W/2,62);
+  }
+  for(const f of fireballs){
+    const gr=ctx.createRadialGradient(f.x,f.y,2,f.x,f.y,f.r+7);
+    gr.addColorStop(0,'#fff3a6');gr.addColorStop(.45,'#ff8a00');gr.addColorStop(1,'rgba(255,42,26,0)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(f.x,f.y,f.r+7,0,Math.PI*2);ctx.fill();
+  }
+  const time=Date.now()*.012;
+  for(const u of units){
+    const ux=playerX+u.ox,uy=playerY+u.oy+Math.sin(time+u.bob)*2.5;
+    ctx.fillStyle=THEME.unitBody;ctx.beginPath();ctx.arc(ux,uy,8.5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(255,42,26,.75)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(ux-7,uy+3);ctx.lineTo(ux-2,uy+1);ctx.moveTo(ux+7,uy+4);ctx.lineTo(ux+2,uy+1);ctx.stroke();
+    ctx.fillStyle=units.length>=50?'#37f4ff':'#7a1608';ctx.beginPath();ctx.arc(ux,uy-1,4.4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#0b0714';ctx.beginPath();ctx.arc(ux,uy-1,2.1,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ux+1.4,uy-2.6,1,0,Math.PI*2);ctx.fill();
+  }
+  for(const p of particles){ctx.globalAlpha=p.life;ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;
+  for(const f of floatingTexts){ctx.globalAlpha=f.life;ctx.fillStyle=f.color;
+    ctx.font='900 24px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(f.text,f.x,f.y);}
+  ctx.globalAlpha=1;ctx.restore();
+}
+function loop(){update();draw();requestAnimationFrame(loop);}
+const wrap=document.getElementById('gamewrap');
+function handleMove(clientX){
+  const rect=wrap.getBoundingClientRect();
+  targetX=(clientX-rect.left)*(W/rect.width);
+}
+wrap.addEventListener('mousemove',e=>handleMove(e.clientX));
+wrap.addEventListener('touchstart',e=>{handleMove(e.touches[0].clientX);},{passive:true});
+wrap.addEventListener('touchmove',e=>{e.preventDefault();handleMove(e.touches[0].clientX);},{passive:false});
+document.getElementById('playBtn').addEventListener('click',startGame);
+
+/* One SHARE IMAGE button stamps the Dog Tag style result card
+   through the phone share options. No social buttons in game. */
+document.getElementById('shareBtn').addEventListener('click',async()=>{
+  const m=member(),s=myStats(),cup=cupFor(s.bestDist);
+  const c=document.createElement('canvas');c.width=1080;c.height=1920;
+  const x=c.getContext('2d');
+  x.fillStyle='#2b3038';x.fillRect(0,0,1080,1920);
+  x.strokeStyle='#ffd166';x.lineWidth=10;x.strokeRect(40,40,1000,1840);
+  x.textAlign='center';x.fillStyle='#ffd166';
+  x.font='900 92px system-ui,sans-serif';x.fillText('DOG PARK',540,240);
+  x.font='900 76px system-ui,sans-serif';x.fillText('SWARM RUNNER',540,340);
+  x.fillStyle='#f4f1e6';x.font='700 54px system-ui,sans-serif';
+  x.fillText(m?'@'+m:'GUEST RUN',540,520);
+  x.font='900 150px system-ui,sans-serif';x.fillStyle='#7ee787';
+  x.fillText(Math.floor(Math.max(distance,s.bestDist))+'m',540,760);
+  x.fillStyle='#f4f1e6';x.font='700 48px system-ui,sans-serif';
+  x.fillText('Biggest pack '+(m?s.bestSwarm:run.bestSwarm),540,900);
+  x.fillText('Runs '+(m?s.runs:0)+' · Bosses '+(m?(s.bosses||0):run.bosses),540,990);
+  if(m)x.fillText('🏆 '+cup[1]+' cup',540,1120);
+  x.fillStyle='#ffd166';x.font='800 44px system-ui,sans-serif';
+  x.fillText('dogparkgames.github.io/dog-park',540,1700);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const file=new File([blob],'dog-park-swarm.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    await navigator.share({files:[file],title:'Dog Park Swarm Runner'});
+  }else{
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='dog-park-swarm.png';a.click();
+    document.getElementById('shareNote').textContent='Image saved. Post it from your photos.';
+  }
+});
+renderPlayer();
+loop();
+</script>
+</body>
+</html>
