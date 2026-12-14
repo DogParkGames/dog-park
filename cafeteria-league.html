@@ -109,7 +109,7 @@ details.how{color:var(--mut);line-height:1.55}details.how summary{font-weight:80
 .direction-bar span.cpu{background:#082f49;color:#e0f2fe;border-color:#38bdf8}
 .lineup{display:grid;gap:8px;margin:10px 0}
 .lineup-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.lineup-row b{display:block}.lineup-row span{color:var(--mut);font-size:12px}.lineup-row .energy{max-width:360px}.swap-alert{color:#fbbf24!important;font-weight:900}.lineup-row button{padding:9px 12px;font-size:12px}
+.lineup-row b{display:block}.lineup-row span{color:var(--mut);font-size:12px}.lineup-row .energy{max-width:360px}.swap-alert{color:#fbbf24!important;font-weight:900}.lineup-row button{padding:9px 12px;font-size:12px}.swap-card{display:grid;gap:10px}.swap-compare{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}.swap-side{border:1px solid var(--line);border-radius:12px;padding:9px;background:#0f1622}.swap-side.now{border-color:var(--gold)}.swap-side small{display:block;color:var(--mut);font-weight:900;letter-spacing:.04em}.swap-side b{display:block;margin:3px 0}.swap-arrow{align-self:center;font-size:22px;color:var(--gold2)}.swap-verdict{font-weight:900}.swap-result{border:1px solid var(--gold);background:rgba(255,197,49,.12);border-radius:14px;padding:11px 12px;margin:10px 0;line-height:1.45}@media(max-width:560px){.swap-compare{grid-template-columns:1fr}.swap-arrow{transform:rotate(90deg);justify-self:center}}
 .roster-row{display:flex;gap:6px}.roster-row>button:first-child{flex:1}.roster-row .swapbtn{flex:0 0 auto;background:rgba(255,197,49,.16);border-color:var(--gold);color:var(--gold2)}
 .audit{width:100%;font-size:13px}.audit td,.audit th{text-align:center}.audit td:first-child,.audit th:first-child{text-align:left}
 .team-chip{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:900;color:#08110b;margin-top:7px}
@@ -240,7 +240,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 <div class="btnrow"><button id="newDrive" class="primary">RESET DRIVE</button><button id="shareBox">SHARE BOX SCORE</button><button class="danger reset-stats" id="resetStatsTable">↺ RESET MY GAME STATISTICS</button></div>
 <details class="how" open><summary>How to play</summary>
 <p><b>Direction:</b> you attack <b>UP</b> to the top red edge. The computer attacks <b>DOWN</b> to the bottom red edge. In Pass and Play, Player 2 attacks down and pulls up to flick. <b>Pull DOWN</b> on your turn like a slingshot, release to flick. The dots only show launch direction, not where it stops. Every flick the <b>table tilt</b> drifts the triangle sideways (watch the arrows), and hard pulls wobble. Hang the triangle over the red edge, not off it, for <b>6 pts</b>, then split the finger goalposts for 1. Off the table is a turnover. <b>Four flicks per drive, no fresh set.</b> Keyboard: arrows aim, Space flicks.</p></details>
-<h3 style="margin:14px 0 4px">Lineup, swap starters and bench</h3><p class="sub" id="swapNote">Swaps are open before a drive. Locked once a drive starts.</p><div class="lineup" id="lineupOut"></div><h3 style="margin:14px 0 4px">Your draft squad</h3>
+<h3 style="margin:14px 0 4px">Lineup swaps</h3><p class="sub" id="swapNote">Each chair has one starter and one bench player. Tap Start to put the bench player in.</p><div id="swapResult"></div><div class="lineup" id="lineupOut"></div><h3 style="margin:14px 0 4px">Your draft squad</h3>
 <div class="mini-squad" id="miniSquad"></div>
 <h3 style="margin:16px 0 6px">Drive log</h3>
 <pre id="box">No flicks yet. The cafeteria is quiet.</pre>
@@ -288,7 +288,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 </section>
 
 <section id="tab-rules" hidden>
-<div class="panel"><h2>📏 Cafeteria League Rules, locked CL19</h2>
+<div class="panel"><h2>📏 Cafeteria League Rules, locked CL20</h2>
 <p class="sub">The table is the game. Draft and season are built around table play. Cards are regular trading card size, front face, stats on the back, tap to flip.</p>
 <div class="rules-grid">
 <div class="rule"><h3>Turn ownership, strict</h3><ul><li>YOUR TURN means only you can move the football. The computer is waiting and cannot flick, reset, or move the ball.</li><li>CPU TURN means your table input is locked while the computer flicks its own drive.</li><li>A scheduled computer flick is cancelled by Start Match, team change, or mode change. It can never fire late on your turn.</li><li>Reset Drive is locked during the computer turn and while the ball is moving.</li><li>Pass and Play possession: Player 1 attacks up, Player 2 attacks down. Possession switches only when a drive ends by score, kick result, off table, or turnover on downs. A touchdown keeps possession for the extra point kick, then possession switches after the kick.</li></ul></div>
@@ -299,7 +299,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 <div class="rule"><h3>Positions, what each chair does</h3><ul><li>Lead Flicker: takes normal table flicks. Control is the primary stat, plus 8 specialization.</li><li>Edge Specialist: hang and edge play in season drives. Nerve is primary, plus 8.</li><li>Thumb Kicker: takes extra point kicks. Kick is primary, plus 8.</li><li>Table Defender: forces stalls and off table chances in season drives. Power is primary, plus 8.</li><li>Specialization moves 8 points from the weakest other stat into the primary stat. OVR stays honest, chairs play different.</li></ul></div>
 <div class="rule"><h3>Position balance audit, live numbers</h3><div id="balanceAudit"></div><p style="color:var(--mut);line-height:1.5">16 players per chair, 8 legends and 8 bench. Team ratings stay tight by snake assignment, so swaps, style, and table play decide matches.</p></div>
 <div class="rule"><h3>Swapping players</h3><ul><li>Every team has 4 starters and 4 bench, one bench player for each chair.</li><li>Swap starter and bench in the same chair before a drive or between drives.</li><li>No swaps mid drive, during a kick, while the ball moves, or on the computer turn.</li><li>The swapped in Lead Flicker or Thumb Kicker takes the next flick or kick for that team.</li></ul></div>
-<div class="rule"><h3>Cards, grades, value, energy</h3><ul><li>Regular 2.5 by 3.5 trading card ratio everywhere. On a phone, cards show one per row so every number stays legible.</li><li>Front ratings: live OVR, primary position rating, form grade, live value, salary, and a big energy bar.</li><li>Back old stats: Power, Control, Nerve, Kick, career touchdowns, flicks, hang rate, kick rate, off table count, season lines, thumb, paper, Hall of Fame chance.</li><li>Form grade runs D to A plus. Touchdowns, made kicks, wins, and close stops raise form. Misses, off table turnovers, stalls, and losses lower it.</li><li>Live stats and value move with form, like real life. Hot players gain rating and value. Cold players lose both. Draft salary stays fixed so the cap never breaks mid draft.</li><li>Energy drains on flicks, kicks, and drives. Bench players recover between drives. Under 35 energy is low, under 20 is critical, and tired players lose live rating.</li><li>When a starter is low and the bench player is fresher, the lineup says SWAP RECOMMENDED. Swap between drives.</li><li>Tap any card to flip front to back.</li><li>Career ledger is separated by source. Table flicks credit the active chair player and split Solo, Pass and Play, and Practice. Season drives are not flicks, they credit season drive stats by chair. Completed seasons archive into career season totals.</li></ul></div>
+<div class="rule"><h3>Cards, grades, value, energy</h3><ul><li>Regular 2.5 by 3.5 trading card ratio everywhere. On a phone, cards show one per row so every number stays legible.</li><li>Front ratings: live OVR, primary position rating, form grade, live value, salary, and a big energy bar.</li><li>Back old stats: Power, Control, Nerve, Kick, career touchdowns, flicks, hang rate, kick rate, off table count, season lines, thumb, paper, Hall of Fame chance.</li><li>Form grade runs D to A plus. Touchdowns, made kicks, wins, and close stops raise form. Misses, off table turnovers, stalls, and losses lower it.</li><li>Live stats and value move with form, like real life. Hot players gain rating and value. Cold players lose both. Draft salary stays fixed so the cap never breaks mid draft.</li><li>Energy drains on flicks, kicks, and drives. Bench players recover between drives. Under 35 energy is low, under 20 is critical, and tired players lose live rating.</li><li>Lineup swaps show Now Starting against On Bench for every chair, with OVR, primary stat, grade, energy, and a verdict: Keep Starter, Close Call, or Swap Recommended. Tap Start plus the bench player name. Swaps open before a drive and lock during a drive, kick, computer possession, or after the match.</li><li>Tap any card to flip front to back.</li><li>Career ledger is separated by source. Table flicks credit the active chair player and split Solo, Pass and Play, and Practice. Season drives are not flicks, they credit season drive stats by chair. Completed seasons archive into career season totals.</li></ul></div>
 <div class="rule"><h3>Teams and match play</h3><ul><li>8 established teams, 8 players each, 64 carded players.</li><li>Solo: you flick a full drive up, then the computer flicks its full drive down on the same table physics.</li><li>Pass and Play: two players alternate drives on one phone.</li><li>Match code is ready for a future online room.</li><li>Most points after equal drives wins. Tie goes to one extra drive each.</li></ul></div>
 <div class="rule"><h3>Season and opponents</h3><ul><li>Weeks 1 to 7: first leg, every team plays every other team once.</li><li>Weeks 8 to 14: return leg, same matchups with home table swapped.</li><li>Week 15: Rivalry Week. Week 16: reverse rivalry at the other table.</li><li>Every team plays 16 games, 8 home and 8 away. All four games each week are simulated, so standings come from actual results, never invented records.</li><li>Home table gives a small edge. Tiebreakers: wins, point difference, points for.</li><li>Playoffs are seeded from final standings: 1 vs 8, 2 vs 7, 3 vs 6, 4 vs 5, then semifinals and Cafeteria Final. Every playoff game sims.</li></ul></div>
 <div class="rule"><h3>Reading the information</h3><ul><li>Match Center names the active chair, the stat being used, energy, form, table tilt, drive state, and the next decision.</li><li>Control steadies wobble. Nerve fights table drift. Kick steadies the finger goalpost shot. Power adds a small launch boost. Opposing Table Defender Power adds pressure wobble.</li><li>CL16 rating physics: a 75 Control or Kick player is near neutral. Elite 92 cuts wobble about 25 percent before pressure. Weak 45 adds about 19 percent wobble. Elite Nerve and Edge Specialist play cuts drift about 18 percent. Power changes launch speed only about 1 to 3 percent, so your pull still decides the shot.</li><li>Team cards show strongest chair, weakest chair, average form, and average energy, so a swap has a reason.</li><li>Draft cards show cap after the pick, cheapest finish, chemistry progress, and chair rank before you commit.</li><li>Season shows seed, next opponent, scoring edge, and playoff picture before every sim.</li></ul></div><div class="rule"><h3>Sponsor advertising</h3><ul><li>Sponsor image and text stay neatly inside the sponsor box on phone and desktop. Long words and email addresses wrap inside the box, nothing runs out.</li></ul></div>
@@ -310,7 +310,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 
 <a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><img class="sponsor-img" src="dog-park-logo.webp" alt="Sponsor logo space"><span class="sponsor-copy"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow<wbr>@gmail.com</span></span></a>
 </div>
-<footer>THE CAFETERIA LEAGUE build CL19 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
+<footer>THE CAFETERIA LEAGUE build CL20 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
 <div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -593,7 +593,7 @@ function renderDraft(){renderDraftInfo();
  let tr=teamRating();$("#kRating").textContent=tr??"—";
  $("#kChem").textContent=chemistry()?chemistry().split(" ").slice(0,2).join(" "):"None";
  $("#slots").innerHTML=roles.map((r,i)=>{let p=squad[i]!==null?players[squad[i]]:null;
-  if(p)return `<div class="slot filled ${i===selSlot?"sel":""}"><div class="slot-head"><h3>${r}</h3><button onclick="selectSlot(${i})">${i===selSlot?"SELECTED":"SWAP"}</button></div>${playerCard(p)}</div>`;
+  if(p)return `<div class="slot filled ${i===selSlot?"sel":""}"><div class="slot-head"><h3>${r}</h3><button onclick="selectSlot(${i})">${i===selSlot?"SELECTED CHAIR":"CHANGE PLAYER"}</button></div>${playerCard(p)}</div>`;
   return `<button class="slot ${i===selSlot?"sel":""}" onclick="selectSlot(${i})"><h3>${r}</h3><div class="empty">🪑 Empty chair.<br>Tap to select, then deal 3 cards.</div></button>`}).join("");
  $("#goSeason").disabled=squad.some(x=>x===null);
  $("#redeal").disabled=rerolls<=0||!dealt.length;
@@ -804,7 +804,7 @@ $("#shareSeason").onclick=async()=>{if(!season)return;let t=season.teams.find(x=
  await navigator.clipboard.writeText(txt);alert("Result copied.")};
 /* CL8 teams and table match */
 let match={mode:"solo",active:true,turn:"you",you:0,opp:0,youDrives:0,oppDrives:0,maxDrives:4,over:false,code:""};
-let cpuTimer=null,turnToken=0,movingOwner=null;
+let cpuTimer=null,turnToken=0,movingOwner=null,lastSwap=null;
 function clearCpu(){if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null}}
 function isCpuTurn(){return match.mode==="solo"&&match.turn==="cpu"&&!match.over}
 function currentOwner(){return match.mode==="practice"?"you":match.turn}
@@ -821,12 +821,30 @@ function toggleStarter(teamIdx,roleIdx,record){
  return true;
 }
 function canSwap(){return !moving&&!kickMode&&flick===1&&!match.over&&!isCpuTurn()}
+function swapLockReason(){
+ if(match.over)return "Match is over. Start a new match to change lineups.";
+ if(isCpuTurn())return "Computer possession. Your swaps reopen on your next drive.";
+ if(moving)return "Ball is moving. Swaps reopen after this drive.";
+ if(kickMode)return "Extra point kick is next. Finish the kick, then swaps reopen.";
+ if(flick!==1)return "Drive already started, flick "+flick+" of 4. Swaps reopen between drives.";
+ return "";
+}
+function swapScore(p,role){return effStat(p,primaryStat[role])+effRating(p)/2+p.energy/10+p.form}
+function swapVerdict(st,bn,role){
+ let diff=swapScore(bn,role)-swapScore(st,role),prim=statNames[primaryStat[role]];
+ let energyDiff=Math.round(bn.energy-st.energy),primDiff=effStat(bn,primaryStat[role])-effStat(st,primaryStat[role]),ovrDiff=effRating(bn)-effRating(st);
+ if(st.energy<35&&bn.energy>st.energy+10)return{label:"SWAP RECOMMENDED",why:st.name+" is tired at "+Math.round(st.energy)+"% energy. "+bn.name+" is fresher by "+energyDiff+" points."};
+ if(diff>=6)return{label:"SWAP RECOMMENDED",why:bn.name+" rates better right now: OVR "+(ovrDiff>=0?"+":"")+ovrDiff+", "+prim+" "+(primDiff>=0?"+":"")+primDiff+", energy "+(energyDiff>=0?"+":"")+energyDiff+"."};
+ if(diff<=-6)return{label:"KEEP STARTER",why:st.name+" rates better right now: OVR "+(-ovrDiff>=0?"+":"")+(-ovrDiff)+", "+prim+" "+(-primDiff>=0?"+":"")+(-primDiff)+", energy "+(-energyDiff>=0?"+":"")+(-energyDiff)+" against the bench."};
+ return{label:"CLOSE CALL",why:"Nearly even right now. Swap for fresh legs, keep starter for form. "+prim+" difference "+(primDiff>=0?"+":"")+primDiff+", energy difference "+(energyDiff>=0?"+":"")+energyDiff+"."};
+}
 window.swapLineup=(teamIdx,roleIdx)=>{
- if(!canSwap()){alert("Swaps are locked mid drive. Swap before a drive or between drives.");return}
+ if(!canSwap()){alert(swapLockReason());return}
  let before=TEAMS[teamIdx].starters.find(p=>p.role===roles[roleIdx]);
  if(toggleStarter(teamIdx,roleIdx,true)){
   let after=TEAMS[teamIdx].starters.find(p=>p.role===roles[roleIdx]);
   recoverEnergy(before,12);save();
+  lastSwap={teamIdx,roleIdx,text:"✅ "+after.name+" now starts at "+roles[roleIdx]+" for "+TEAMS[teamIdx].name+". "+before.name+" goes to the bench and recovers energy. Tap Undo swap to reverse it."};
   log.push("🔁 "+TEAMS[teamIdx].name+" swap at "+roles[roleIdx]+": "+after.name+" ("+Math.round(after.energy)+"% energy) starts, "+before.name+" to bench to recover.");
   $("#box").textContent=log.slice(-12).join("\n");
   renderTeams();renderPlayers();renderMatch();drawTable();
@@ -835,10 +853,14 @@ window.swapLineup=(teamIdx,roleIdx)=>{
 function renderLineup(){
  let el=$("#lineupOut");if(!el)return;
  let teamIdx=(match.mode==="pass"&&match.turn==="opp")?oppTeamIdx:myTeamIdx,t=TEAMS[teamIdx],open=canSwap();
- let low=t.starters.filter(p=>p.energy<35);
- $("#swapNote").innerHTML=isCpuTurn()?"CPU turn. Swaps locked until your next drive.":low.length?`<b class="swap-alert">🔋 SWAP RECOMMENDED:</b> ${low.map(p=>esc(p.name)+" "+Math.round(p.energy)+"%").join(", ")}. Bench players recover energy between drives.`:open?"Swaps open now, before this drive. Watch the energy bars and trade starter and bench in that chair.":"Drive in progress. Swaps reopen between drives. Bench players are recovering.";
- el.innerHTML=roles.map((r,i)=>{let st=t.starters.find(p=>p.role===r),bn=t.bench.find(p=>p.role===r),rec=st.energy<35&&bn.energy>st.energy+10;
- return `<div class="lineup-row"><div><b>${esc(r)}: ${esc(st.name)} · OVR ${effRating(st)} · Grade ${gradeFor(st)} · $${valueFor(st).toFixed(1)}</b>${energyHTML(st,"STARTER ENERGY")}<span>Bench: ${esc(bn.name)} · OVR ${effRating(bn)} · Grade ${gradeFor(bn)} · Energy ${Math.round(bn.energy)}% · ${esc(primaryStat[r])} ${effStat(st,primaryStat[r])}</span>${rec?'<br><span class="swap-alert">SWAP RECOMMENDED, starter is tired and bench is fresher.</span>':""}</div><button ${open?"":"disabled"} onclick="swapLineup(${teamIdx},${i})">⇅ SWAP</button></div>`}).join("");
+ let whose=match.mode==="pass"?(match.turn==="opp"?"Player 2 lineup":"Player 1 lineup"):"Your lineup";
+ $("#swapNote").innerHTML="<b>"+whose+": "+esc(t.name)+".</b> "+(open?"Swaps are open before this drive. Each chair shows who starts now, who is on the bench, and the verdict.":"🔒 "+esc(swapLockReason()));
+ $("#swapResult").innerHTML=lastSwap?`<div class="swap-result">${esc(lastSwap.text)} <button ${open?"":"disabled"} onclick="swapLineup(${lastSwap.teamIdx},${lastSwap.roleIdx})">UNDO SWAP</button></div>`:"";
+ el.innerHTML=roles.map((r,i)=>{
+  let st=t.starters.find(p=>p.role===r),bn=t.bench.find(p=>p.role===r),v=swapVerdict(st,bn,r),prim=primaryStat[r];
+  let side=(p,label,now)=>`<div class="swap-side ${now?"now":""}"><small>${label}</small><b>${esc(p.name)}</b><span>OVR ${effRating(p)} · ${esc(statNames[prim])} ${effStat(p,prim)} · Grade ${gradeFor(p)}</span>${energyHTML(p,"ENERGY")}</div>`;
+  return `<div class="lineup-row swap-card"><div><b>${esc(r)}</b><span>Chair job: ${esc(roleJobs[r])}</span></div><div class="swap-compare">${side(st,"NOW STARTING",true)}<div class="swap-arrow">⇄</div>${side(bn,"ON BENCH",false)}</div><div class="swap-verdict ${v.label==="SWAP RECOMMENDED"?"swap-alert":""}">${v.label}. <span>${esc(v.why)}</span></div><button ${open?"":"disabled"} onclick="swapLineup(${teamIdx},${i})">${open?"▶ START "+esc(bn.name.toUpperCase()):"🔒 SWAP LOCKED"}</button><span>${open?esc(st.name)+" will sit and recover energy.":esc(swapLockReason())}</span></div>`;
+ }).join("");
 }
 function renderBalanceAudit(){
  let el=$("#balanceAudit");if(!el)return;
@@ -850,14 +872,14 @@ function renderBalanceAudit(){
  let tr=TEAMS.map(t=>t.rating);
  el.innerHTML=`<table class="audit"><tr><th>Chair</th><th>Players</th><th>OVR</th><th>Legends</th><th>Bench</th><th>Primary avg</th><th>Draft $ avg</th></tr>${rows}</table><p style="color:var(--mut);line-height:1.5">Team rating range: <b>${Math.min(...tr)} to ${Math.max(...tr)}</b>. Starter rating range: <b>${Math.min(...TEAMS.map(t=>t.starterRating))} to ${Math.max(...TEAMS.map(t=>t.starterRating))}</b>.</p>`;
 }
-function matchCode(){return "CL19-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
+function matchCode(){return "CL20-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
 function renderTeams(){renderLeagueSnapshot();
  $("#teamGrid").innerHTML=TEAMS.map((t,i)=>`<div class="team-card ${i===myTeamIdx?"me":""}">
  <div class="team-head"><span class="team-crest" style="background:${t.color}">${t.short}</span><div><b style="font-size:19px">${esc(t.name)}</b><div class="sub">${esc(t.style)} · Rating <b>${t.rating}</b> · Starters ${t.starterRating}</div></div></div>
  <div class="swatches"><i style="background:${t.color}"></i><i style="background:${t.color2}"></i></div>
  <p class="sub" style="margin:6px 0">${esc(t.identity)}<br><b>“${esc(t.motto)}”</b> · ${esc(t.home)}</p>
- <div class="team-info"><div><b>${esc(teamProfile(t).best.p.role)} ${teamProfile(t).best.ovr}</b>Strongest chair, ${esc(teamProfile(t).best.p.name)}</div><div><b>${esc(teamProfile(t).weak.p.role)} ${teamProfile(t).weak.ovr}</b>Weakest chair, ${esc(teamProfile(t).weak.p.name)}</div><div><b>${teamProfile(t).form>0?"+":""}${teamProfile(t).form} form</b>Starter average, grades move live stats</div><div><b>${teamProfile(t).energy}% energy</b>${teamProfile(t).tired.length?teamProfile(t).tired.length+" starter low, swap soon":"No starter under 35%"}</div></div><h3 style="margin:10px 0 4px">Starters</h3><div class="roster">${t.starters.map(p=>`<div class="roster-row"><button onclick="openPlayer(${p.id})"><span>#${p.num} ${esc(p.name)} · ${esc(p.role)}<br>Grade ${gradeFor(p)} · Energy ${Math.round(p.energy)}% · Value $${valueFor(p).toFixed(1)}</span><b>${effRating(p)}</b></button>${i===myTeamIdx?`<button class="swapbtn" onclick="swapLineup(${i},${roles.indexOf(p.role)})">⇅ SWAP</button>`:""}</div>`).join("")}</div>
- <h3 style="margin:10px 0 4px">Bench</h3><div class="roster">${t.bench.map(p=>`<div class="roster-row"><button class="bench" onclick="openPlayer(${p.id})"><span>#${p.num} ${esc(p.name)} · ${esc(p.role)}<br>Grade ${gradeFor(p)} · Energy ${Math.round(p.energy)}% · Value $${valueFor(p).toFixed(1)}</span><b>${effRating(p)}</b></button>${i===myTeamIdx?`<button class="swapbtn" onclick="swapLineup(${i},${roles.indexOf(p.role)})">⇅ SWAP</button>`:""}</div>`).join("")}</div>
+ <div class="team-info"><div><b>${esc(teamProfile(t).best.p.role)} ${teamProfile(t).best.ovr}</b>Strongest chair, ${esc(teamProfile(t).best.p.name)}</div><div><b>${esc(teamProfile(t).weak.p.role)} ${teamProfile(t).weak.ovr}</b>Weakest chair, ${esc(teamProfile(t).weak.p.name)}</div><div><b>${teamProfile(t).form>0?"+":""}${teamProfile(t).form} form</b>Starter average, grades move live stats</div><div><b>${teamProfile(t).energy}% energy</b>${teamProfile(t).tired.length?teamProfile(t).tired.length+" starter low, swap soon":"No starter under 35%"}</div></div><h3 style="margin:10px 0 4px">Starters</h3><div class="roster">${t.starters.map(p=>`<div class="roster-row"><button onclick="openPlayer(${p.id})"><span>#${p.num} ${esc(p.name)} · ${esc(p.role)}<br>Grade ${gradeFor(p)} · Energy ${Math.round(p.energy)}% · Value $${valueFor(p).toFixed(1)}</span><b>${effRating(p)}</b></button>${i===myTeamIdx?`<button class="swapbtn" ${canSwap()?"":"disabled"} onclick="swapLineup(${i},${roles.indexOf(p.role)})">${canSwap()?"BENCH "+esc(p.name.split(" ")[0].toUpperCase()):"🔒 LOCKED"}</button>`:""}</div>`).join("")}</div>
+ <h3 style="margin:10px 0 4px">Bench</h3><div class="roster">${t.bench.map(p=>`<div class="roster-row"><button class="bench" onclick="openPlayer(${p.id})"><span>#${p.num} ${esc(p.name)} · ${esc(p.role)}<br>Grade ${gradeFor(p)} · Energy ${Math.round(p.energy)}% · Value $${valueFor(p).toFixed(1)}</span><b>${effRating(p)}</b></button>${i===myTeamIdx?`<button class="swapbtn" ${canSwap()?"":"disabled"} onclick="swapLineup(${i},${roles.indexOf(p.role)})">${canSwap()?"BENCH "+esc(p.name.split(" ")[0].toUpperCase()):"🔒 LOCKED"}</button>`:""}</div>`).join("")}</div>
  <div class="btnrow"><button class="${i===myTeamIdx?"gold":""}" onclick="pickMyTeam(${i})">${i===myTeamIdx?"YOUR TEAM":"PLAY AS"}</button><button onclick="challengeTeam(${i})">CHALLENGE</button></div>
  </div>`).join("");
  let opts=TEAMS.map((t,i)=>`<option value="${i}">${esc(t.name)} (${t.rating})</option>`).join("");
@@ -1135,5 +1157,5 @@ newTilt();
 
 
 renderTeams();renderDraft();renderPlayers();renderSeason();renderBalanceAudit();startMatch();drawTable();
-window.CafeteriaLeague={build:"CL19",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,resetGameStatistics:resetGameStatistics,renderMatchCenter:renderMatchCenter,teamProfile:teamProfile,draftFit:draftFit,scoutReport:scoutReport,shotModifiers:shotModifiers,launchState:launchState,releaseFlick:releaseFlick,settle:settle,currentOwner:currentOwner,buildSchedule:buildSchedule,careerLedger:()=>careerLedger,tableCareer:tableCareer,seasonCareer:seasonCareer,simWeek:simWeek,newSeason:newSeason,stats:()=>({squad:[...squad],rerolls,season,flickStats:{...flickStats},lineupSwaps:lineupSwaps.map(x=>[...x])}),attackDir:attackDir,ballFacing:ballFacing,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer,facing:ballFacing()})} ;
+window.CafeteriaLeague={build:"CL20",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,resetGameStatistics:resetGameStatistics,renderMatchCenter:renderMatchCenter,teamProfile:teamProfile,draftFit:draftFit,scoutReport:scoutReport,shotModifiers:shotModifiers,launchState:launchState,releaseFlick:releaseFlick,settle:settle,currentOwner:currentOwner,buildSchedule:buildSchedule,careerLedger:()=>careerLedger,tableCareer:tableCareer,seasonCareer:seasonCareer,swapVerdict:swapVerdict,swapLockReason:swapLockReason,simWeek:simWeek,newSeason:newSeason,stats:()=>({squad:[...squad],rerolls,season,flickStats:{...flickStats},lineupSwaps:lineupSwaps.map(x=>[...x])}),attackDir:attackDir,ballFacing:ballFacing,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer,facing:ballFacing()})} ;
 </script></body></html>
