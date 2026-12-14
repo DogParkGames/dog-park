@@ -173,6 +173,23 @@ input[type=text]{width:100%; padding:11px; border-radius:10px; border:2px solid 
 .trophy .tname{font-weight:900; font-size:13px; margin-top:4px}
 .trophy .tdesc{color:var(--mut); font-size:11.5px; font-weight:700}
 .trophy.locked{opacity:.38; filter:grayscale(1)}
+.badgegrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; margin-top:10px}
+.badge{background:linear-gradient(180deg,#1b2028,#12151a); border:1px solid var(--gold); border-radius:14px; padding:12px 8px; text-align:center; box-shadow:0 0 0 1px rgba(242,193,78,.12) inset}
+.badge .emo{font-size:34px; line-height:1.1}
+.badge .bname{font-weight:900; font-size:13px; margin-top:5px}
+.badge .bdesc{color:var(--mut); font-size:11px; font-weight:700; line-height:1.35; margin-top:2px}
+.badge .earnedtag{color:var(--gold); font-size:10px; font-weight:900; letter-spacing:.12em; margin-top:6px}
+.nextbadges{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+.nextbadge{border:1px dashed var(--line); border-radius:999px; padding:6px 10px; color:var(--mut); font-size:12px; font-weight:800}
+.favgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-top:10px}
+.favpick{background:#12151a; border:1px solid var(--line); border-radius:12px; padding:11px 12px}
+.favpick .flabel{color:var(--mut); font-size:11px; font-weight:900; letter-spacing:.1em}
+.favpick .fvalue{font-weight:900; font-size:16px; margin-top:3px; overflow-wrap:break-word}
+.favpick .fsub{color:var(--mut); font-size:12px; font-weight:700; margin-top:2px}
+.shelfhead{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap}
+.shelfcount{color:var(--gold); font-weight:900; font-size:13px}
+@media(max-width:560px){.badgegrid{grid-template-columns:repeat(3,1fr); gap:8px}.badge{padding:10px 5px}.badge .emo{font-size:28px}.badge .bdesc{display:none}}
+
 .mut{color:var(--mut)} .small{font-size:13px}
 .err{background:#3a1d1d; border:1px solid #6e3434; color:#ffb3b3; border-radius:12px; padding:14px; text-align:center; font-weight:800}
 footer{text-align:center; color:var(--mut); font-size:12.5px; margin-top:26px; line-height:1.6}
@@ -282,7 +299,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S44 · December 13, 2026
+    Game build S45 · December 13, 2026
   </footer>
 </div>
 <script>
@@ -2069,6 +2086,75 @@ function openPage(name){
 function wirePageButtons(){
   document.querySelectorAll("[data-page]").forEach(btn => btn.addEventListener("click", () => openPage(btn.getAttribute("data-page") || "")));
 }
+
+function publicBadges(pc){
+  if(!pc || !pc.tot) return [];
+  const t = pc.tot;
+  return [
+    {emo:"🌳", name:"In the Park", desc:"Score your first points", got:t.points>0},
+    {emo:"💎", name:"Direct Hit", desc:"Call an exact margin", got:t.dh>=1},
+    {emo:"🎯", name:"Sharpshooter", desc:"Land 5 Direct Hits", got:t.dh>=5},
+    {emo:"🏹", name:"Deadeye", desc:"Land 15 Direct Hits", got:t.dh>=15},
+    {emo:"🔮", name:"Called It", desc:"Land 30 Direct Hits", got:t.dh>=30},
+    {emo:"🎒", name:"Fifty Deep", desc:"Make 50 picks in the Park", got:t.picks>=50},
+    {emo:"🗿", name:"Park Fixture", desc:"Make 150 picks in the Park", got:t.picks>=150},
+    {emo:"⭐", name:"Regular", desc:"Reach 250 total points", got:t.points>=250},
+    {emo:"⚡", name:"Sharp", desc:"Reach 750 total points", got:t.points>=750},
+    {emo:"🥊", name:"Contender", desc:"Reach 1,500 total points", got:t.points>=1500},
+    {emo:"👑", name:"Top Dog", desc:"Reach 3,000 total points", got:t.points>=3000},
+    {emo:"🏆", name:"Yardstick Master", desc:"Reach 6,000 total points", got:t.points>=6000},
+    {emo:"🐾", name:"Park Supporter", desc:"Backed the Park with a Supporter Pass", got:!!pc.sup}
+  ];
+}
+function favoritePicksHTML(mine, prof){
+  const favTeams = prof ? FAV_LEAGUES.filter(k => prof.favs && prof.favs[k]) : [];
+  let rows = "";
+  if(mine){
+    const picks = Object.values(save.picks || {}).filter(p => p && !p.guest);
+    const graded = picks.filter(p => p.pts !== null && p.pts !== undefined);
+    const teamCount = {}, sportCount = {}, sportPts = {};
+    for(const p of picks){
+      const team = p.side === "home" ? (p.homeName || p.homeAbbr) : (p.awayName || p.awayAbbr);
+      if(team) teamCount[team] = (teamCount[team] || 0) + 1;
+      if(p.sport){ sportCount[p.sport] = (sportCount[p.sport] || 0) + 1; sportPts[p.sport] = (sportPts[p.sport] || 0) + (p.pts || 0); }
+    }
+    const topTeam = Object.entries(teamCount).sort((a,b)=>b[1]-a[1])[0];
+    const topSport = Object.entries(sportCount).sort((a,b)=>b[1]-a[1])[0];
+    const best = graded.slice().sort((a,b)=>(b.pts-a.pts)||(new Date(b.date)-new Date(a.date)))[0];
+    const lastDH = graded.filter(p=>p.dh).sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
+    const cell = (label,value,sub)=>'<div class="favpick"><div class="flabel">'+label+'</div><div class="fvalue">'+value+'</div><div class="fsub">'+sub+'</div></div>';
+    if(topTeam) rows += cell("⭐ MOST PICKED TEAM", esc(topTeam[0]), topTeam[1] + (topTeam[1]===1?" pick":" picks"));
+    if(topSport) rows += cell("🏟️ FAVORITE SPORT", esc(SPORTS[topSport[0]] ? SPORTS[topSport[0]].label : topSport[0]), topSport[1] + (topSport[1]===1?" pick":" picks") + " · " + (sportPts[topSport[0]]||0) + " points");
+    if(best) rows += cell("🏅 BEST PICK", esc(pickCallText(best,null)), best.pts + " points · " + esc(best.awayAbbr||"") + " at " + esc(best.homeAbbr||""));
+    if(lastDH) rows += cell("💎 LATEST DIRECT HIT", esc(pickCallText(lastDH,null)), "Exact margin · " + esc(lastDH.awayAbbr||"") + " at " + esc(lastDH.homeAbbr||""));
+    if(!rows) rows = cell("⭐ FAVORITE PICKS", "None yet", "Make member picks and your favorites land here.");
+  }
+  let teams = "";
+  if(favTeams.length){
+    teams = '<div style="margin-top:12px"><div class="flabel" style="color:var(--mut);font-size:11px;font-weight:900;letter-spacing:.1em">❤️ FAVORITE TEAMS</div><div>' +
+      favTeams.map(k=>'<span style="display:inline-block;padding:5px 11px;border:1px solid var(--gold);border-radius:999px;margin:6px 6px 0 0;font-size:13px;font-weight:800">'+(LEAGUE_ICON[k]||"")+" "+esc(prof.favs[k])+'</span>').join("") + '</div></div>';
+  } else if(mine){
+    teams = '<div class="small mut" style="margin-top:10px">Add your favorite teams in YOUR COLORS below and they will ride here.</div>';
+  }
+  if(!rows && !teams) return "";
+  return '<div class="rankline" style="margin-top:16px">⭐ FAVORITE PICKS</div>' +
+    (rows ? '<div class="favgrid">'+rows+'</div>' : '') + teams;
+}
+function badgeShelfHTML(mine, pc, prof){
+  const all = mine ? trophyCase() : publicBadges(pc);
+  if(!all.length && !mine) return "";
+  const earned = all.filter(x=>x.got), next = all.filter(x=>!x.got).slice(0,3);
+  let h = '<div class="card"><div class="shelfhead"><div class="rankline">🏅 EARNED BADGES</div><div class="shelfcount">'+earned.length+' of '+all.length+' earned</div></div>';
+  if(earned.length){
+    h += '<div class="badgegrid">' + earned.map(x=>'<div class="badge"><div class="emo">'+x.emo+'</div><div class="bname">'+esc(x.name)+'</div><div class="bdesc">'+esc(x.desc)+'</div><div class="earnedtag">✓ EARNED</div></div>').join("") + '</div>';
+  } else {
+    h += '<div class="joinline" style="margin-top:8px">No badges earned yet. Score your first points and the first icon lands here.</div>';
+  }
+  if(next.length) h += '<div class="small mut" style="margin-top:12px;font-weight:900;letter-spacing:.08em">NEXT UP</div><div class="nextbadges">' +
+    next.map(x=>'<span class="nextbadge">'+x.emo+" "+esc(x.name)+" · "+esc(x.desc)+'</span>').join("") + '</div>';
+  h += favoritePicksHTML(mine, prof);
+  return h + '</div>';
+}
 function renderPage(){
   const v = document.getElementById("view"); if(!v || !pageUser) return;
   const scope = pageScope(pageUser);
@@ -2077,14 +2163,12 @@ function renderPage(){
   const dirEntry = (directory || []).find(m => String(m.username).toLowerCase() === pageUser.toLowerCase());
   const prof = mine ? myProfile() : (dirEntry ? { hometown: dirEntry.hometown || "", favs: dirEntry.favs || {} } : null);
   let colors = "";
-  if(prof && (prof.hometown || FAV_LEAGUES.some(k => prof.favs && prof.favs[k]))){
-    colors = '<div style="margin-top:8px">' + (prof.hometown ? '<div class="joinline">\ud83d\udccd <b>' + esc(prof.hometown) + '</b></div>' : '') +
-      FAV_LEAGUES.filter(k => prof.favs && prof.favs[k]).map(k => '<span style="display:inline-block;padding:3px 9px;border:1px solid var(--line);border-radius:999px;margin:4px 4px 0 0;font-size:12px;font-weight:700">' + (LEAGUE_ICON[k] || '') + ' ' + esc(prof.favs[k]) + '</span>').join("") + '</div>';
-  }
+  if(prof && prof.hometown) colors = '<div style="margin-top:8px"><div class="joinline">\ud83d\udccd <b>' + esc(prof.hometown) + '</b></div></div>';
   let h = '<div class="card"><div class="rankline">\ud83d\udcc4 PLAYER PAGE</div>' +
     '<div style="font-family:Oswald,sans-serif;font-size:30px;font-weight:700;margin-top:6px">@' + esc(pageUser) + (pc && pc.sup ? ' <span style="color:var(--gold)">\ud83d\udc3e</span>' : '') + '</div>' +
     (pc ? '<div class="joinline" style="margin-top:4px">' + rankEmoji(pc.tot.points) + ' <b>' + rankTitle(pc.tot.points) + '</b> \u00b7 ' + pc.tot.points + ' points \u00b7 ' + pc.tot.picks + ' picks \u00b7 ' + pct(pc.tot.wins, pc.tot.picks) + '% wins \u00b7 ' + pc.tot.dh + ' Direct Hits</div>' : '<div class="joinline" style="margin-top:4px">A verified Park player.</div>') +
     colors + '<div style="margin-top:10px"><button class="btn ghost small" data-backyard="1">\u2190 BACK TO MY PARK</button>' + (mine ? ' <button class="btn small" id="shareProfileBtn">\ud83d\udce4 SHARE MY PROFILE</button>' : '') + '</div>' + (mine ? '<div class="sharebox" id="pageShareBox"></div>' : '') + '</div>';
+  h += safeHTML(() => badgeShelfHTML(mine, pc, prof));
   if(mine) h += scoreCardHTML();
   if(mine) h += lockedPicksHTML();
   if(mine && !profileFilled()) h += profileEditorHTML();
@@ -2724,9 +2808,6 @@ function personalStatsHTML(){
   const dhRows = [];
   for(const k of Object.keys(SPORTS)){ const s = card.per[k]; if(s.picks) dhRows.push([SPORTS[k].label + " DIRECT HIT %", pct(s.dh, s.picks)]); }
   if(dhRows.length) h += statBars("DIRECT HIT PERCENTS", dhRows);
-  const tc = trophyCase();
-  h += '<div class="card"><div class="rankline">\ud83c\udfc6 TROPHY CASE \u00b7 ' + tc.filter(x => x.got).length + ' of ' + tc.length + ' earned</div><div class="trophies">' +
-    tc.map(x => '<div class="trophy' + (x.got ? '' : ' locked') + '"><div class="emo">' + x.emo + '</div><div class="tname">' + x.name + '</div><div class="tdesc">' + x.desc + '</div></div>').join("") + '</div></div>';
   return h;
 }
 function seasonCode(){
