@@ -126,7 +126,7 @@ footer a{color:var(--gold)}
 <footer>
   Free to play, bragging rights only. Scores and schedules live from the ESPN feed.<br>
   Want every game, every sport? <a href="./">Play Dog Park</a>, the full pick'em.<br>
-  The Yardstick build Y12 · December 12, 2026
+  The Yardstick build Y13 · December 13, 2026
 </footer>
 </div>
 <script>
@@ -184,12 +184,12 @@ function authPost(payload){ return fetch(PARK_API,{method:"POST",headers:{"Conte
 function authCardHTML(){
   const m=member();
   if(m) return '<div class="card hero centerbox"><div class="rankline">🐾 SIGNED IN AS @'+esc(m.username)+'</div><div class="small mut" style="margin-top:6px">Your Yardstick call counts under your @name.</div></div>';
-  return '<div class="card hero centerbox"><div class="rankline">🌳 SIGN UP / SIGN IN BEFORE YOU PLAY</div>'+
-   '<div class="small mut" style="margin:8px 0">Look at today\'s game all you like. To make your call, register your @name or sign back in with an email code. Your @name and email alone never open your account, they only email you a one-time code.</div>'+
+  return '<div class="card hero centerbox"><div class="rankline">🌳 PLAY AS GUEST, OR SIGN UP FOR STATS</div>'+
+   '<div class="small mut" style="margin:8px 0">Make your call as a guest right away, it stays on this device with no stats and no board. Register your @name or sign back in with an email code and member calls count for stats. Your @name and email alone never open your account, they only email you a one-time code.</div>'+
    '<input type="text" id="authUser" maxlength="16" placeholder="Your @name (3 to 16 letters, numbers, _)" value="'+esc(authUser)+'">'+
    '<div style="margin-top:8px"><input type="text" id="authEmail" placeholder="Your email, for the verification code" value="'+esc(authEmail)+'"></div>'+
    '<br><button class="btn" id="authSend">EMAIL ME MY CODE</button>'+
-   (authStep2?'<div style="margin-top:10px"><input type="text" id="authCode" maxlength="6" placeholder="6 digit code from your email" value="'+esc(authCode)+'"><br><button class="btn" id="authVerify">VERIFY AND PLAY</button></div>':'')+
+   (authStep2?'<div style="margin-top:10px"><input type="text" id="authCode" maxlength="6" placeholder="6 digit code from your email" value="'+esc(authCode)+'"><br><button class="btn" id="authVerify">VERIFY FOR STATS</button></div>':'')+
    (authMsg?'<div class="small" style="margin-top:8px;color:var(--gold);font-weight:800">'+esc(authMsg)+'</div>':'')+'</div>';
 }
 function urlName(){
@@ -413,7 +413,14 @@ function lockText(ev){
   if(mins >= 60) return "Locks at " + when + " · " + Math.floor(mins/60) + "h " + (mins%60) + "m left to call";
   return "Locks at " + when + " · " + mins + " minutes left to call";
 }
+function guestCallToday(){
+  if(signedIn()) return null;
+  const y=loadYard();
+  if(y.guestLock && y.guestLock.date===todayKey() && featured && String(y.guestLock.gameId)===String(featured.id)) return y.guestLock;
+  return null;
+}
 function myCallToday(){
+  const g=guestCallToday(); if(g) return g;
   const name = myName().toLowerCase();
   if(!name) return null;
   return yardCalls.find(c => c.date === todayKey() && c.name.toLowerCase() === name) || null;
@@ -474,12 +481,12 @@ function render(){
          call being changed reads CHOSEN gold until it re-locks. */
       const confirmedCall = !!(mine && call && call.side === mine.side && call.margin === mine.margin);
       const chosenSide = call ? call.side : draft.anchor;
-      const dis = (draft.editing && signedIn()) ? "" : " disabled";
+      const dis = draft.editing ? "" : " disabled";
       const pickBtn = (side, abbr) => {
         const confirmed = confirmedCall && mine.side === side;
         const chosen = !confirmed && chosenSide === side;
         const cls = confirmed ? "on" : (chosen ? "draft" : "");
-        const tag = confirmed ? "✓ SELECTED · PICKED LOCKED" : (chosen ? "CHOSEN" : (signedIn() ? "TAP TO PICK" : "SIGN UP TO PICK"));
+        const tag = confirmed ? "✓ SELECTED · PICKED LOCKED" : (chosen ? "CHOSEN" : "TAP TO PICK");
         return '<button id="pick' + (side === "home" ? "Home" : "Away") + '" class="' + cls + '"' + dis +
           ' aria-pressed="' + (confirmed || chosen) + '">' + esc(abbr) + ' WINS<span class="picktag">' + tag + '</span></button>';
       };
@@ -507,10 +514,10 @@ function render(){
       const name = myName();
       h += '<div class="centerbox" style="margin-top:12px">' +
         (signedIn() ? '<div class="small mut">Calling as <b style="color:var(--ink)">@' + esc(name) + '</b></div>'
-              : '<div class="small mut">Sign up or sign in at the top before making your call.</div>') +
+              : '<div class="small mut">Guest call: locked on this device only, no stats, no board. Sign up at the top for stats.</div>') +
         '<br>' + ((mine && !draft.editing)
-          ? '<button class="btn" id="changeBtn"' + (signedIn() ? "" : " disabled") + '>CHANGE MY CALL</button>'
-          : '<button class="btn" id="callBtn" ' + ((draftCall() && signedIn()) ? "" : "disabled") + '>LOCK MY CALL</button>') +
+          ? '<button class="btn" id="changeBtn">CHANGE MY CALL</button>'
+          : '<button class="btn" id="callBtn" ' + (draftCall() ? "" : "disabled") + '>LOCK MY CALL</button>') +
         '<button class="btn ghost" id="shareBtn">SHARE MY CALL</button>' +
         '<button class="btn ghost" id="shareImgBtn">SHARE IMAGE</button>' +
         (msg ? '<div class="small" style="margin-top:8px;color:' + (msgErr ? 'var(--red)' : 'var(--gold)') + ';font-weight:800">' + esc(msg) + '</div>' : '') +
@@ -654,23 +661,35 @@ function wire(){
   const max = SPORTS[ev.sport].max;
   const captureName = () => { const ni = document.getElementById("nameIn"); if(ni) draftName = ni.value; };
   const pa = document.getElementById("pickAway"), ph = document.getElementById("pickHome");
-  const tapTeam = side => { if(!signedIn()) return; captureName(); draft.touched = true;
+  const tapTeam = side => { captureName(); draft.touched = true;
     if(draft.signed === 0){ draft.anchor = side; }
     else { const call = draftCall(); if(call.side !== side){ draft.anchor = side; draft.signed = Math.abs(draft.signed); } }
     persistDraft(); render(); };
   if(pa) pa.onclick = () => tapTeam("away");
   if(ph) ph.onclick = () => tapTeam("home");
   const mm = document.getElementById("mMinus"), mp = document.getElementById("mPlus");
-  if(mm) mm.onclick = () => { if(!signedIn()) return; captureName(); if(!draft.anchor) draft.anchor = "home";
+  if(mm) mm.onclick = () => { captureName(); if(!draft.anchor) draft.anchor = "home";
     draft.signed = Math.max(-max, draft.signed - 1); draft.touched = true; persistDraft(); render(); };
-  if(mp) mp.onclick = () => { if(!signedIn()) return; captureName(); if(!draft.anchor) draft.anchor = "home";
+  if(mp) mp.onclick = () => { captureName(); if(!draft.anchor) draft.anchor = "home";
     draft.signed = Math.min(max, draft.signed + 1); draft.touched = true; persistDraft(); render(); };
   const chb = document.getElementById("changeBtn");
-  if(chb) chb.onclick = () => { if(!signedIn()) return; captureName(); draft.editing = true; draft.touched = true; msg = ""; msgErr = false; persistDraft(); render(); };
+  if(chb) chb.onclick = () => { captureName(); draft.editing = true; draft.touched = true; msg = ""; msgErr = false; persistDraft(); render(); };
   const ni0 = document.getElementById("nameIn");
   if(ni0) ni0.oninput = () => { draftName = ni0.value; persistDraft(); };
   const doLock = async () => {
-    if(!signedIn()){ msg="Sign up or sign in at the top before making your call."; msgErr=true; render(); return; }
+    if(!signedIn()){
+      const call = draftCall();
+      if(!call){ msg = "Set a margin first: 0 is both choices open."; msgErr = true; render(); return; }
+      const y = loadYard();
+      draft.receipt = receiptFor("guest", call);
+      draft.lockedAt = new Date().toLocaleString("en-US", {timeZone:"America/Los_Angeles", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}) + " PT";
+      draft.editing = false;
+      y.guestLock = {date:todayKey(), gameId:ev.id, side:call.side, margin:call.margin, receipt:draft.receipt, lockedAt:draft.lockedAt, guest:true};
+      y.draft = {date:todayKey(), gameId:ev.id, anchor:draft.anchor, signed:draft.signed, touched:true, editing:false};
+      saveYard(y);
+      msg = "🔒 Guest call locked on this device. No stats, no board. Sign up for stats.";
+      msgErr = false; render(); return;
+    }
     if(saving) return;
     let name = myName();
     const ni = document.getElementById("nameIn");
