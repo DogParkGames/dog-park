@@ -1,20 +1,43 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>THE CAFETERIA LEAGUE: PAPER FOOTBALL 82-0</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;color:#17233b;background:#fdfbf7;background-image:linear-gradient(#dbeafe 1px,transparent 1px);background-size:100% 28px}
-body:before{content:"";position:fixed;left:54px;top:0;bottom:0;width:2px;background:#f3a6a6;z-index:0}
-header,main{position:relative;z-index:1;max-width:1180px;margin:auto;padding:18px 18px 18px 72px}
-h1{font-size:clamp(28px,5vw,54px);margin:4px 0;letter-spacing:.02em}h2{margin:8px 0}.sub{font-family:ui-monospace,monospace}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}button{font:inherit;font-weight:700;border:2px solid #17233b;background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer;box-shadow:2px 2px 0 #17233b}button.active,button.primary{background:#facc15}button:disabled{opacity:.45}
-.card{background:rgba(255,255,255,.92);border:2px solid #17233b;border-radius:14px;padding:16px;margin:14px 0;box-shadow:4px 4px 0 rgba(23,35,59,.18)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.slot{min-height:130px}.empty{opacity:.65}
-table{width:100%;border-collapse:collapse;font-family:ui-monospace,monospace;font-size:13px;background:#fff}th,td{border:1px solid #cbd5e1;padding:7px;text-align:right}th{background:#17233b;color:#fff;cursor:pointer;white-space:nowrap}td:first-child,th:first-child{text-align:left}
-a.player{color:#1d4ed8;font-weight:700;cursor:pointer;text-decoration:underline}.pill{display:inline-block;background:#dbeafe;border:1px solid #93c5fd;border-radius:999px;padding:2px 8px;margin:2px;font-family:ui-monospace,monospace;font-size:12px}
-#wheel{font-size:22px;text-align:center;padding:24px;border:3px dashed #17233b;border-radius:50%;width:min(340px,85vw);height:min(340px,85vw);margin:16px auto;display:grid;place-items:center;background:#fff7cc;transition:transform .7s}
-canvas{width:100%;max-width:900px;height:auto;background:#b7793c;border:4px solid #5b3413;border-radius:12px;touch-action:none}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:5;padding:18px}.modal.open{display:grid;place-items:center}.sheet{background:#fdfbf7;max-width:860px;max-height:92vh;overflow:auto;border-radius:16px;padding:20px;border:3px solid #17233b}
-pre{white-space:pre-wrap;background:#fff;border:1px solid #cbd5e1;padding:12px;border-radius:10px}
-@media(max-width:640px){header,main{padding-left:64px}table{font-size:11px}th,td{padding:5px}}
+*{box-sizing:border-box}
+:root{--ink:#17233b;--paper:#fffaf0;--cream:#fff3d6;--gold:#f5b301;--gold2:#ffd166;--green:#14532d;--green2:#1b7a43;--red:#c0392b;--slate:#2b3038}
+body{margin:0;font-family:Verdana,Geneva,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 50% -80px,#3d4654 0,transparent 60%),linear-gradient(180deg,#23272f,#2b3038 45%,#1d2128);min-height:100vh}
+header,main{max-width:1180px;margin:auto;padding:16px}
+header{margin-top:14px;background:linear-gradient(135deg,#14532d,#1b7a43 55%,#0f3d22);color:#fff;border:3px solid var(--gold);border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.15);text-align:center;position:relative;overflow:hidden}
+header:before{content:"";position:absolute;inset:auto -10% -55% -10%;height:120px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 3px,transparent 3px 72px);transform:rotate(-2deg)}
+header>*{position:relative}
+h1{font-family:Georgia,serif;font-size:clamp(32px,6vw,62px);margin:6px 0;letter-spacing:.03em;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+h2{font-family:Georgia,serif;margin:6px 0 10px;font-size:clamp(22px,3vw,30px)}h3{margin:8px 0}
+.sub{font-family:ui-monospace,monospace;font-weight:700;letter-spacing:.08em}
+header .sub{color:var(--gold2)}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0 4px}
+button{font:inherit;font-weight:800;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:11px 16px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .08s,filter .15s}
+button:hover{filter:brightness(1.05)}button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+button.active,button.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:#7a5200}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:linear-gradient(180deg,#fffdf6,var(--paper));background-image:linear-gradient(rgba(59,130,246,.13) 1px,transparent 1px),linear-gradient(90deg,transparent 46px,rgba(239,68,68,.35) 46px,rgba(239,68,68,.35) 48px,transparent 48px),linear-gradient(180deg,#fffdf6,var(--paper));background-size:100% 28px,100% 100%,100% 100%;border:2px solid #111827;border-radius:18px;padding:18px 18px 18px 62px;margin:14px 0;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.slot{min-height:150px;border-top:10px solid var(--green2);position:relative}
+.slot h3{text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:var(--green)}
+.empty{opacity:.65;font-style:italic}
+table{width:100%;border-collapse:separate;border-spacing:0;font-family:ui-monospace,monospace;font-size:13px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+th,td{border-bottom:1px solid #e5e7eb;padding:8px;text-align:right}th{background:var(--green);color:#fff;cursor:pointer;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+tr:nth-child(even) td{background:#fff7e0}
+a.player{color:#9a3412;font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pill{display:inline-block;background:#fef3c7;border:1px solid var(--gold);border-radius:999px;padding:3px 9px;margin:2px;font-family:ui-monospace,monospace;font-size:12px;font-weight:700}
+#wheel{font-family:Georgia,serif;font-weight:900;font-size:clamp(18px,3vw,24px);text-align:center;padding:28px;border:10px solid var(--gold);outline:3px dashed #fff;outline-offset:-18px;border-radius:50%;width:min(340px,85vw);height:min(340px,85vw);margin:18px auto;display:grid;place-items:center;background:conic-gradient(#fef3c7 0 45deg,#bbf7d0 45deg 90deg,#fde68a 90deg 135deg,#fecaca 135deg 180deg,#bfdbfe 180deg 225deg,#fef3c7 225deg 270deg,#bbf7d0 270deg 315deg,#fde68a 315deg);box-shadow:0 16px 34px rgba(0,0,0,.3),inset 0 0 0 6px #fff;transition:transform .7s;color:var(--ink)}
+canvas{width:100%;max-width:900px;height:auto;display:block;margin:auto;background:#8a5a2b;border:5px solid #3f2410;border-radius:16px;box-shadow:0 16px 34px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.2);touch-action:none}
+#flickStatus{display:inline-block;background:var(--ink);color:var(--gold2);padding:8px 14px;border-radius:999px;font-family:ui-monospace,monospace}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:5;padding:18px}.modal.open{display:grid;place-items:center}
+.sheet{background:var(--paper);max-width:860px;width:100%;max-height:92vh;overflow:auto;border-radius:18px;padding:22px;border:3px solid var(--gold);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+pre{white-space:pre-wrap;background:#17233b;color:#fef3c7;border:2px solid var(--gold);padding:14px;border-radius:12px;font-family:ui-monospace,monospace;line-height:1.5}
+.sponsor{display:flex;gap:14px;align-items:center;background:#111827;color:#fff;border:2px solid var(--gold);border-radius:16px;padding:12px 16px;margin:14px 0;text-decoration:none}
+.sponsor b{color:var(--gold2);letter-spacing:.08em}.sponsor span{opacity:.9}
+footer{text-align:center;color:#d1d5db;font-family:ui-monospace,monospace;padding:8px 16px 26px}
+footer a{color:var(--gold2);font-weight:800}
+@media(max-width:640px){header,main{padding:12px}.card{padding:16px 14px 16px 54px}table{font-size:11px}th,td{padding:5px}nav button{flex:1 1 42%;padding:10px 8px;font-size:14px}}
 </style></head><body>
 <header><div class="sub">EST. LUNCH PERIOD · NO REFUNDS ON LUNCH MONEY</div><h1>🏈 THE CAFETERIA LEAGUE</h1><div class="sub"><b>PAPER FOOTBALL 82-0</b> · Draft legends. Flick triangles. Hang it over the edge.</div>
 <nav>
@@ -35,7 +58,7 @@ pre{white-space:pre-wrap;background:#fff;border:1px solid #cbd5e1;padding:12px;b
 </section>
 
 <section id="tab-flick" hidden>
-<div class="card"><h2>Tabletop Flick</h2><p>Drag backward from the paper triangle, release to flick. Stop hanging over the far edge for <b>6 pts</b>, then kick the 1-pt finger-goalpost. Slide off any edge: turnover. Four flicks per drive to cross midfield or score.</p>
+<div class="card"><h2>Tabletop Flick</h2><p><b>1. Pull DOWN</b> anywhere on the table like a slingshot. <b>2. Watch the dotted path</b> and power bar. <b>3. Release</b> to flick up the table. Stop in the red edge zone for <b>6 pts</b>, then kick the 1-pt finger-goalpost. Off the table is a turnover. Four flicks per drive, crossing midfield earns one fresh set. Keyboard: arrows aim, Space flicks.</p>
 <p><b id="flickStatus">Drive 1 · Flick 1 of 4 · Score 0</b></p>
 <canvas id="table" width="900" height="520"></canvas>
 <p><button id="newDrive">NEW DRIVE</button> <button id="shareBox">SHARE BOX SCORE / RECORD</button></p>
@@ -45,8 +68,8 @@ pre{white-space:pre-wrap;background:#fff;border:1px solid #cbd5e1;padding:12px;b
 <section id="tab-standings" hidden><div class="card"><h2>League Standings</h2><div id="standingsOut"><p>Sim a season first. The table is waiting.</p></div></div></section>
 
 <section id="tab-players" hidden><div class="card"><h2>Player Database</h2><p>32 schoolyard legends. Click a name for the full player page. Click any column to sort.</p><div style="overflow:auto"><table id="db"></table></div></div></section>
-</main>
-
+<a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow@gmail.com</span></a>
+</main><footer>THE CAFETERIA LEAGUE build CL3 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
 <div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
 
 <script>
@@ -148,50 +171,84 @@ $$("nav button").forEach(b=>b.onclick=()=>{$$("nav button").forEach(x=>x.classLi
 
 // Flick game
 const cv=$("#table"),ctx=cv.getContext("2d");
-let ball={x:450,y:430,vx:0,vy:0,spin:0},drag=null,drive=1,flick=1,score=0,kickMode=false,log=[];
+let ball={x:450,y:430,vx:0,vy:0,spin:0},drag=null,drive=1,flick=1,score=0,kickMode=false,log=[],moving=false,midfieldUsed=false,keyAim={angle:0,power:.55};
+function aimVector(p){let dx=ball.x-p.x,dy=ball.y-p.y;if(dy>-18)return null;let pull=Math.min(175,Math.hypot(dx,dy));if(pull<22)return null;let angle=Math.max(-.96,Math.min(.96,Math.atan2(dx,-dy)));let power=3+(pull/175)*16;return{vx:Math.sin(angle)*power,vy:-Math.cos(angle)*power,pull,pw:pull/175,angle}}
+
 function drawTable(){
- ctx.clearRect(0,0,900,520);ctx.fillStyle="#b7793c";ctx.fillRect(0,0,900,520);
- ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=3;
- for(let i=0;i<=10;i++){let y=40+i*44;ctx.beginPath();ctx.moveTo(60,y);ctx.lineTo(840,y);ctx.stroke();ctx.fillStyle="#fff";ctx.font="16px monospace";ctx.fillText(String(i*10),66,y-5)}
- ctx.fillStyle="rgba(220,38,38,.45)";ctx.fillRect(60,0,780,40);ctx.fillStyle="#fff";ctx.font="bold 22px monospace";ctx.fillText(kickMode?"FINGER GOALPOST KICK":"TOUCHDOWN EDGE",330,28);
- if(kickMode){ctx.fillStyle="#fbbf24";ctx.fillRect(405,0,18,110);ctx.fillRect(477,0,18,110)}
- // paper triangle
- ctx.save();ctx.translate(ball.x,ball.y);ctx.rotate(ball.spin);ctx.fillStyle="#fff";ctx.strokeStyle="#17233b";ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(20,18);ctx.lineTo(-20,18);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
- if(drag){ctx.strokeStyle="#facc15";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ball.x,ball.y);ctx.lineTo(drag.x,drag.y);ctx.stroke()}
+ // cafeteria table: wood grain, tray shine, yard lines
+ let g=ctx.createLinearGradient(0,0,0,520);g.addColorStop(0,"#c98a45");g.addColorStop(.5,"#a96f32");g.addColorStop(1,"#7c4c1e");
+ ctx.clearRect(0,0,900,520);ctx.fillStyle=g;ctx.fillRect(0,0,900,520);
+ ctx.strokeStyle="rgba(70,38,10,.28)";ctx.lineWidth=2;
+ for(let i=0;i<26;i++){let y=12+i*20+Math.sin(i*2.7)*4;ctx.beginPath();ctx.moveTo(0,y);for(let x=0;x<=900;x+=90)ctx.lineTo(x,y+Math.sin(x/140+i)*5);ctx.stroke()}
+ ctx.fillStyle="rgba(255,255,255,.07)";ctx.fillRect(0,0,900,120);
+ // field
+ ctx.fillStyle="rgba(20,83,45,.88)";ctx.fillRect(60,40,780,440);
+ ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.strokeRect(60,40,780,440);
+ ctx.lineWidth=3;
+ for(let i=0;i<=10;i++){let y=40+i*44;ctx.strokeStyle=i===5?"#ffd166":"rgba(255,255,255,.85)";ctx.lineWidth=i===5?5:3;ctx.beginPath();ctx.moveTo(60,y);ctx.lineTo(840,y);ctx.stroke();
+  ctx.fillStyle="#fff";ctx.font="bold 15px monospace";ctx.fillText(String(i*10),68,y-6);ctx.fillText(String(i*10),806,y-6);
+  for(let x=330;x<=570;x+=40){ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x,y+7);ctx.stroke()}}
+ // endzone / edge
+ let ez=ctx.createLinearGradient(0,0,0,40);ez.addColorStop(0,"#7f1d1d");ez.addColorStop(1,"#dc2626");ctx.fillStyle=ez;ctx.fillRect(60,0,780,40);
+ ctx.strokeStyle="#ffd166";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(60,40);ctx.lineTo(840,40);ctx.stroke();
+ ctx.fillStyle="#fff";ctx.font="900 22px Georgia,serif";ctx.textAlign="center";ctx.fillText(kickMode?"FINGER GOALPOST KICK":"TOUCHDOWN EDGE · HANG IT OVER",450,28);ctx.textAlign="left";
+ if(kickMode){ctx.fillStyle="#fbbf24";ctx.strokeStyle="#92400e";ctx.lineWidth=3;[405,477].forEach(x=>{ctx.beginPath();ctx.roundRect(x,0,18,110,8);ctx.fill();ctx.stroke()});ctx.fillRect(405,102,90,12)}
+ // shadow + paper triangle with folds
+ ctx.save();ctx.translate(ball.x+6,ball.y+9);ctx.rotate(ball.spin);ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(20,18);ctx.lineTo(-20,18);ctx.closePath();ctx.fill();ctx.restore();
+ ctx.save();ctx.translate(ball.x,ball.y);ctx.rotate(ball.spin);
+ let pg=ctx.createLinearGradient(-20,-24,20,18);pg.addColorStop(0,"#ffffff");pg.addColorStop(1,"#dbeafe");ctx.fillStyle=pg;ctx.strokeStyle="#17233b";ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(22,19);ctx.lineTo(-22,19);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle="rgba(59,130,246,.7)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(0,19);ctx.moveTo(-22,19);ctx.lineTo(8,-8);ctx.moveTo(22,19);ctx.lineTo(-8,-8);ctx.stroke();
+ ctx.fillStyle="#c0392b";ctx.font="900 11px monospace";ctx.textAlign="center";ctx.fillText("82",0,13);ctx.restore();ctx.textAlign="left";
+ if(drag){let a=aimVector(drag);
+  if(!a){ctx.fillStyle="rgba(0,0,0,.72)";ctx.beginPath();ctx.roundRect(270,486,360,24,12);ctx.fill();ctx.fillStyle="#ffd166";ctx.font="bold 14px monospace";ctx.textAlign="center";ctx.fillText("PULL DOWN FARTHER TO AIM",450,502);ctx.textAlign="left"}
+  else{let x=ball.x,y=ball.y,vx=a.vx,vy=a.vy;
+   for(let i=0;i<220&&Math.hypot(vx,vy)>.25;i++){x+=vx;y+=vy;vx*=.965;vy*=.965;if(i%7===0){ctx.fillStyle="rgba(255,209,102,.95)";ctx.beginPath();ctx.arc(x,y,4.5,0,Math.PI*2);ctx.fill()}}
+   let td=y<=42&&y>-18&&x>60&&x<840,oob=x<50||x>850||y<=-18;
+   ctx.strokeStyle=td?"#22c55e":oob?"#ef4444":"#fff";ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle=td?"#22c55e":oob?"#ef4444":"#fff";ctx.font="900 13px monospace";ctx.textAlign="center";ctx.fillText(td?"TD ZONE":oob?"OFF TABLE":"STOP",x,Math.max(58,y-20));
+   ctx.fillStyle="rgba(0,0,0,.65)";ctx.beginPath();ctx.roundRect(330,486,240,22,11);ctx.fill();
+   ctx.fillStyle=a.pw>.82?"#ef4444":a.pw>.55?"#f5b301":"#22c55e";ctx.beginPath();ctx.roundRect(334,490,232*a.pw,14,7);ctx.fill();
+   ctx.fillStyle="#fff";ctx.font="bold 12px monospace";ctx.fillText("POWER "+Math.round(a.pw*100)+"%",450,501);ctx.textAlign="left"}}
  $("#flickStatus").textContent=`Drive ${drive} · ${kickMode?"Extra point kick":"Flick "+flick+" of 4"} · Score ${score}`;
 }
 function pos(e){let r=cv.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*900/r.width,y:(t.clientY-r.top)*520/r.height}}
-cv.addEventListener("pointerdown",e=>{drag=pos(e);cv.setPointerCapture(e.pointerId)});
-cv.addEventListener("pointermove",e=>{if(drag){drag=pos(e);drawTable()}});
-cv.addEventListener("pointerup",e=>{
- if(!drag)return;let p=pos(e);let dx=ball.x-p.x,dy=ball.y-p.y;let power=Math.min(28,Math.hypot(dx,dy)/7);
- if(power<2){drag=null;drawTable();return}
- let a=Math.atan2(dy,dx);ball.vx=Math.cos(a)*power;ball.vy=Math.sin(a)*power;ball.spin=(Math.random()-.5)*.2;drag=null;animate();
-});
+cv.addEventListener("pointerdown",e=>{if(moving)return;e.preventDefault();drag=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}drawTable()});
+cv.addEventListener("pointermove",e=>{if(drag){e.preventDefault();drag=pos(e);drawTable()}});
+function releaseFlick(p){let a=aimVector(p);drag=null;if(!a){drawTable();return false}ball.vx=a.vx;ball.vy=a.vy;ball.spin=a.vx*.012;moving=true;animate();return true}
+cv.addEventListener("pointerup",e=>{if(drag)releaseFlick(pos(e))});
+cv.addEventListener("pointercancel",()=>{drag=null;drawTable()});
+document.addEventListener("keydown",e=>{if($("#tab-flick").hidden||moving)return;
+ if(e.key==="ArrowLeft")keyAim.angle=Math.max(-.96,keyAim.angle-.08);
+ else if(e.key==="ArrowRight")keyAim.angle=Math.min(.96,keyAim.angle+.08);
+ else if(e.key==="ArrowUp")keyAim.power=Math.min(1,keyAim.power+.05);
+ else if(e.key==="ArrowDown")keyAim.power=Math.max(.12,keyAim.power-.05);
+ else if(e.key===" "){e.preventDefault();let pull=22+keyAim.power*153;releaseFlick({x:ball.x-Math.sin(keyAim.angle)*pull,y:ball.y+Math.cos(keyAim.angle)*pull});return}
+ else return;e.preventDefault();let pull=22+keyAim.power*153;drag={x:ball.x-Math.sin(keyAim.angle)*pull,y:ball.y+Math.cos(keyAim.angle)*pull};drawTable()});
 function animate(){
  ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=.965;ball.vy*=.965; // tabletop friction
  if(Math.hypot(ball.vx,ball.vy)>.25){drawTable();requestAnimationFrame(animate);return}
  settle();
 }
 function settle(){
- flickStats.flicks++;
+ moving=false;flickStats.flicks++;
  let active=squad[0]!==null?players[squad[0]].name:"Your Lead Flicker";
  if(kickMode){
-   flickStats.fgAtt++;let good=ball.x>423&&ball.x<477&&ball.y<90;
+   flickStats.fgAtt++;let good=ball.x>405&&ball.x<495&&ball.y<115;
    if(good){score+=1;flickStats.fgMade++;flickStats.points+=1;log.push(`✅ ${active} splits the fingers. +1`)}else log.push(`❌ Kick wide. No point.`);
    kickMode=false;newDrive(false);
- }else if(ball.y<=18&&ball.y>-8&&ball.x>60&&ball.x<840){
+ }else if(ball.y<=42&&ball.y>-18&&ball.x>60&&ball.x<840){
    score+=6;flickStats.td++;flickStats.points+=6;log.push(`🏈 TOUCHDOWN OVERHANG by ${active}! +6. Kick coming.`);kickMode=true;ball={x:450,y:300,vx:0,vy:0,spin:0};
- }else if(ball.x<40||ball.x>860||ball.y<-8||ball.y>500){
+ }else if(ball.x<50||ball.x>850||ball.y<=-18||ball.y>492){
    flickStats.oob++;log.push(`💨 Off the table. Turnover at opponent 20-inch line.`);newDrive(false);
  }else{
    log.push(`📐 Flick ${flick} stops at the ${Math.max(0,Math.round((480-ball.y)/4.4))}-inch line.`);
-   if(ball.y<260){log.push("Crossed midfield. Fresh set of flicks.");flick=1}else if(flick>=4){log.push("Drive stalls. Turnover on downs.");newDrive(false)}else flick++;
+   if(ball.y<260&&!midfieldUsed){midfieldUsed=true;log.push("Crossed midfield. One fresh set of flicks.");flick=1}else if(flick>=4){log.push("Drive stalls. Turnover on downs.");newDrive(false)}else flick++;
  }
  save();$("#box").textContent=log.slice(-10).join("\n")+`\nCareer flick line: FLK ${flickStats.flicks} TD ${flickStats.td} OOB ${flickStats.oob} FG ${flickStats.fgMade}/${flickStats.fgAtt} PTS ${flickStats.points}`;
  drawTable();
 }
-function newDrive(reset=true){drive++;flick=1;kickMode=false;ball={x:450,y:430,vx:0,vy:0,spin:0};drawTable()}
+function newDrive(reset=true){drive++;flick=1;kickMode=false;moving=false;midfieldUsed=false;drag=null;ball={x:450,y:430,vx:0,vy:0,spin:0};drawTable()}
 $("#newDrive").onclick=()=>newDrive();
 $("#shareBox").onclick=async()=>{await navigator.clipboard.writeText("🏈 CAFETERIA LEAGUE BOX SCORE\n"+$("#box").textContent);alert("Box score copied.")};
 
