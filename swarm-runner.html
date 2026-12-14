@@ -8,6 +8,10 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#2b3038;color:#f4f1e6;font-family:system-ui,'Segoe UI',sans-serif;display:flex;justify-content:center;padding:14px 10px 28px;overscroll-behavior:none}
 body.playing{overflow:hidden}
+body.started{padding-top:6px}
+body.started header,body.started .sponsor{display:none}
+body.started #gamewrap{width:min(100%,calc(88vh * 380 / 640));width:min(100%,calc(88dvh * 380 / 640))}
+#steerHint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;pointer-events:none;background:rgba(20,24,30,.85);border:1px solid #ffd166;color:#ffd166;font-weight:900;font-size:15px;padding:8px 16px;border-radius:99px;white-space:nowrap}
 .wrap{width:min(430px,100%)}
 header{text-align:center;margin-bottom:10px}
 header img{width:92px;height:92px;object-fit:contain;background:#2b3038}
@@ -17,7 +21,7 @@ h1{font-size:30px;letter-spacing:.04em;color:#ffd166}
 .sponsor img{width:60px;height:60px;object-fit:contain;background:#2b3038;border-radius:8px}
 .slabel{display:block;color:#ffd166;font-size:11px;font-weight:900;letter-spacing:.14em}
 .sponsor a{color:#7ee787}
-#gamewrap{position:relative;width:min(100%,calc(74dvh * 380 / 640));aspect-ratio:380/640;margin:0 auto;background:#161c22;border:2px solid #3f7d4e;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#gamewrap{position:relative;width:min(100%,calc(74vh * 380 / 640));width:min(100%,calc(74dvh * 380 / 640));aspect-ratio:380/640;margin:0 auto;background:#161c22;border:2px solid #3f7d4e;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;z-index:5}
 .pill{background:rgba(20,24,30,.82);border:1px solid rgba(255,255,255,.16);padding:6px 13px;border-radius:99px;font-weight:900;font-size:14px}
@@ -29,7 +33,8 @@ button{background:linear-gradient(135deg,#ffd166,#3fbf72);color:#17202a;border:0
 body{padding:8px 8px 22px}
 header{margin-bottom:6px}header img{width:52px;height:52px}h1{font-size:24px}.tag{font-size:12.5px}
 .sponsor{padding:7px 10px;margin:8px 0;font-size:13px}.sponsor img{width:42px;height:42px}
-#gamewrap{width:min(100%,calc(70dvh * 380 / 640))}
+#gamewrap{width:min(100%,calc(70vh * 380 / 640));width:min(100%,calc(70dvh * 380 / 640))}
+body.started #gamewrap{width:min(100%,calc(88vh * 380 / 640));width:min(100%,calc(88dvh * 380 / 640))}
 }
 button:active{transform:scale(.96)}
 .card{background:#20242c;border:1px solid #4a5261;border-radius:14px;padding:14px;margin-top:12px}
@@ -67,9 +72,10 @@ Your logo and your message here in the Park. Contact
 <div class="pill">DIST: <span id="dist-ui" style="color:#ffd166">0m</span></div>
 </div>
 <canvas id="game" width="380" height="640"></canvas>
+<div id="steerHint" hidden>◀ DRAG OR TAP LEFT / RIGHT ▶</div>
 <div id="overlay">
 <h2 id="title">SWARM RUNNER</h2>
-<p id="subtitle">Touch and drag anywhere on the road, the pack follows your finger.<br>Drag through multiplier gates, blast horned skulls, grow to 50 for triple plasma, face the boss at 300m.</p>
+<p id="subtitle">Tap PLAY, then drag or tap left and right anywhere. The gold marker is where your finger told the pack to go.<br>Drag through multiplier gates, blast horned skulls, grow to 50 for triple plasma, face the boss at 300m.</p>
 <button id="playBtn" type="button">PLAY NOW</button>
 </div>
 </div>
@@ -84,7 +90,7 @@ Your logo and your message here in the Park. Contact
 <a href="yardstick.html?v=y13">YARDSTICK</a>
 <a href="https://dogparkgames.blogspot.com/">BLOG</a>
 </nav>
-<footer>Dog Park Swarm Runner build SR3 · December 13, 2026<br>Guest play saves no stats. Member stats stay on this device.</footer>
+<footer>Dog Park Swarm Runner build SR4 · December 13, 2026<br>Guest play saves no stats. Member stats stay on this device.</footer>
 </div>
 
 <script>
@@ -153,10 +159,12 @@ function saveRun(){
 }
 
 function startGame(){
+  if(state==='PLAYING')return;
   state='PLAYING';document.getElementById('overlay').style.display='none';
-  document.body.classList.add('playing');
-  const gw=document.getElementById('gamewrap');
-  if(gw.scrollIntoView)gw.scrollIntoView({block:'center'});
+  document.body.classList.add('playing');document.body.classList.add('started');
+  const hint=document.getElementById('steerHint');hint.hidden=false;
+  setTimeout(()=>{hint.hidden=true;},3000);
+  window.scrollTo(0,0);
   playerX=W/2;targetX=W/2;units=[];gates=[];enemies=[];bullets=[];particles=[];floatingTexts=[];fireballs=[];boss=null;nextBossAt=300;bossTimer=0;
   distance=0;speed=3.6;spawnTimer=0;shootTimer=0;
   run={gatesGood:0,gatesBad:0,blasted:0,bestSwarm:3,bosses:0};
@@ -223,7 +231,7 @@ function update(){
   distance+=speed*.12;speed=Math.min(6.8,3.6+distance*.0015);
   roadOffset=(roadOffset+speed)%40;
   document.getElementById('dist-ui').textContent=Math.floor(distance)+'m';
-  playerX+=(targetX-playerX)*.22;
+  playerX+=(targetX-playerX)*.38;
   playerX=Math.max(45,Math.min(W-45,playerX));
   if(!boss&&distance>=nextBossAt)spawnBoss();
   shootTimer++;
@@ -395,7 +403,14 @@ function draw(){
   ctx.globalAlpha=1;
   for(const f of floatingTexts){ctx.globalAlpha=f.life;ctx.fillStyle=f.color;
     ctx.font='900 24px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(f.text,f.x,f.y);}
-  ctx.globalAlpha=1;ctx.restore();
+  ctx.globalAlpha=1;
+  if(state==='PLAYING'){
+    ctx.fillStyle='#ffd166';ctx.beginPath();
+    ctx.moveTo(targetX,H-18);ctx.lineTo(targetX-13,H-38);ctx.lineTo(targetX+13,H-38);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(255,209,102,.55)';ctx.lineWidth=3;ctx.setLineDash([8,8]);
+    ctx.beginPath();ctx.moveTo(targetX,H-42);ctx.lineTo(targetX,playerY+42);ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.restore();
 }
 function loop(){requestAnimationFrame(loop);update();draw();}
 const wrap=document.getElementById('gamewrap');
@@ -405,33 +420,44 @@ function handleMove(clientX){
   if(!rect.width)return;
   targetX=Math.max(45,Math.min(W-45,(clientX-rect.left)*(W/rect.width)));
 }
-/* SR3 mobile steering fix. The canvas itself now carries
-   touch-action:none, and steering uses Pointer Events with
-   capture plus a non-passive touch fallback, so a finger drag
-   steers the pack instead of scrolling the page. */
-wrap.addEventListener('pointerdown',e=>{
+/* SR4 mobile play fix. Shane reported SR3 still had no gameplay
+   on his phone, so no single input path is trusted: PLAY starts
+   on pointerdown, touchend, or click; steering listens on the
+   whole document while playing, by pointer and by touch, tap or
+   drag; the header and sponsor hide once a run starts so the
+   whole road and pack sit on screen; a gold marker shows where
+   the finger sent the pack. */
+function steerTo(clientX){
+  steering=true;handleMove(clientX);
+}
+document.addEventListener('pointerdown',e=>{
   if(state!=='PLAYING')return;
-  steering=true;handleMove(e.clientX);
-  try{wrap.setPointerCapture(e.pointerId);}catch(err){}
-  e.preventDefault();
-});
-wrap.addEventListener('pointermove',e=>{
+  steerTo(e.clientX);e.preventDefault();
+},{passive:false});
+document.addEventListener('pointermove',e=>{
   if(state!=='PLAYING')return;
-  if(e.pointerType==='mouse'||steering){handleMove(e.clientX);e.preventDefault();}
-});
+  if(e.pointerType==='mouse'||steering){steerTo(e.clientX);e.preventDefault();}
+},{passive:false});
 function endSteer(){steering=false;}
-wrap.addEventListener('pointerup',endSteer);
-wrap.addEventListener('pointercancel',endSteer);
-wrap.addEventListener('touchstart',e=>{
+document.addEventListener('pointerup',endSteer);
+document.addEventListener('pointercancel',endSteer);
+document.addEventListener('touchstart',e=>{
   if(state!=='PLAYING')return;
-  steering=true;handleMove(e.touches[0].clientX);e.preventDefault();
+  steerTo(e.touches[0].clientX);e.preventDefault();
 },{passive:false});
-wrap.addEventListener('touchmove',e=>{
+document.addEventListener('touchmove',e=>{
   if(state!=='PLAYING')return;
-  e.preventDefault();handleMove(e.touches[0].clientX);
+  e.preventDefault();steerTo(e.touches[0].clientX);
 },{passive:false});
-wrap.addEventListener('touchend',endSteer);
-wrap.addEventListener('touchcancel',endSteer);
+document.addEventListener('touchend',endSteer);
+document.addEventListener('touchcancel',endSteer);
+wrap.addEventListener('contextmenu',e=>e.preventDefault());
+const overlay=document.getElementById('overlay');
+overlay.addEventListener('pointerdown',e=>{startGame();steerTo(e.clientX);e.preventDefault();},{passive:false});
+overlay.addEventListener('touchend',e=>{
+  const t=e.changedTouches&&e.changedTouches[0];
+  startGame();if(t)steerTo(t.clientX);e.preventDefault();
+},{passive:false});
 document.addEventListener('keydown',e=>{
   if(state!=='PLAYING')return;
   if(e.key==='ArrowLeft'){targetX=Math.max(45,targetX-28);e.preventDefault();}
