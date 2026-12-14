@@ -28,7 +28,7 @@ tr:nth-child(even) td{background:#fff7e0}
 a.player{color:#9a3412;font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .pill{display:inline-block;background:#fef3c7;border:1px solid var(--gold);border-radius:999px;padding:3px 9px;margin:2px;font-family:ui-monospace,monospace;font-size:12px;font-weight:700}
 #wheel{font-family:Georgia,serif;font-weight:900;font-size:clamp(18px,3vw,24px);text-align:center;padding:28px;border:10px solid var(--gold);outline:3px dashed #fff;outline-offset:-18px;border-radius:50%;width:min(340px,85vw);height:min(340px,85vw);margin:18px auto;display:grid;place-items:center;background:conic-gradient(#fef3c7 0 45deg,#bbf7d0 45deg 90deg,#fde68a 90deg 135deg,#fecaca 135deg 180deg,#bfdbfe 180deg 225deg,#fef3c7 225deg 270deg,#bbf7d0 270deg 315deg,#fde68a 315deg);box-shadow:0 16px 34px rgba(0,0,0,.3),inset 0 0 0 6px #fff;transition:transform .7s;color:var(--ink)}
-canvas{width:100%;max-width:900px;height:auto;display:block;margin:auto;background:#8a5a2b;border:5px solid #3f2410;border-radius:16px;box-shadow:0 16px 34px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.2);touch-action:none}
+canvas{width:min(100%,560px,calc((100dvh - 215px)*.714));height:auto;aspect-ratio:600/840;display:block;margin:auto;overscroll-behavior:none;background:#8a5a2b;border:5px solid #3f2410;border-radius:16px;box-shadow:0 16px 34px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.2);touch-action:none}
 #flickStatus{display:inline-block;background:var(--ink);color:var(--gold2);padding:8px 14px;border-radius:999px;font-family:ui-monospace,monospace}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:5;padding:18px}.modal.open{display:grid;place-items:center}
 .sheet{background:var(--paper);max-width:860px;width:100%;max-height:92vh;overflow:auto;border-radius:18px;padding:22px;border:3px solid var(--gold);box-shadow:0 20px 50px rgba(0,0,0,.5)}
@@ -37,7 +37,17 @@ pre{white-space:pre-wrap;background:#17233b;color:#fef3c7;border:2px solid var(-
 .sponsor b{color:var(--gold2);letter-spacing:.08em}.sponsor span{opacity:.9}
 footer{text-align:center;color:#d1d5db;font-family:ui-monospace,monospace;padding:8px 16px 26px}
 footer a{color:var(--gold2);font-weight:800}
-@media(max-width:640px){header,main{padding:12px}.card{padding:16px 14px 16px 54px}table{font-size:11px}th,td{padding:5px}nav button{flex:1 1 42%;padding:10px 8px;font-size:14px}}
+body{overscroll-behavior:none}
+#flickCard{padding:14px}
+#flickCard h2{margin:2px 0 6px}
+#flickBtns{display:flex;gap:8px}#flickBtns button{flex:1;padding:13px 8px}
+details.how{margin:8px 0;font-size:14px}details.how summary{font-weight:800;cursor:pointer;padding:6px 0}
+@media(max-width:640px){header,main{padding:8px}header{margin-top:6px;border-radius:16px}h1{font-size:29px;margin:2px 0}.sub{font-size:11px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 2px}nav button{padding:11px 6px;font-size:13px}
+.card{padding:14px;border-radius:14px}table{font-size:11px}th,td{padding:5px}
+#flickCard{padding:10px 8px}#flickStatus{font-size:13px;padding:7px 10px}
+canvas{width:min(100%,calc((100dvh - 205px)*.714));border-width:3px;border-radius:12px}
+pre{font-size:12px}}
 </style></head><body>
 <header><div class="sub">EST. LUNCH PERIOD · NO REFUNDS ON LUNCH MONEY</div><h1>🏈 THE CAFETERIA LEAGUE</h1><div class="sub"><b>PAPER FOOTBALL 82-0</b> · Draft legends. Flick triangles. Hang it over the edge.</div>
 <nav>
@@ -58,10 +68,12 @@ footer a{color:var(--gold2);font-weight:800}
 </section>
 
 <section id="tab-flick" hidden>
-<div class="card"><h2>Tabletop Flick</h2><p><b>1. Pull DOWN</b> anywhere on the table like a slingshot. <b>2. Watch the dotted path</b> and power bar. <b>3. Release</b> to flick up the table. The triangle hops, spins, curves, bounces off the tray rails, and slows on felt friction. Stop in the red edge zone for <b>6 pts</b>, then kick the 1-pt finger-goalpost. Off the table is a turnover. Four flicks per drive, crossing midfield earns one fresh set. Keyboard: arrows aim, Space flicks.</p>
-<p><b id="flickStatus">Drive 1 · Flick 1 of 4 · Score 0</b></p>
-<canvas id="table" width="1800" height="1040"></canvas>
-<p><button id="newDrive">NEW DRIVE</button> <button id="shareBox">SHARE BOX SCORE / RECORD</button></p>
+<div class="card" id="flickCard"><h2>Tabletop Flick</h2>
+<p style="margin:4px 0"><b id="flickStatus">Drive 1 · Flick 1 of 4 · Score 0</b></p>
+<canvas id="table" width="1200" height="1680"></canvas>
+<p id="flickBtns"><button id="newDrive">NEW DRIVE</button> <button id="shareBox">SHARE BOX SCORE</button></p>
+<details class="how"><summary>How to play (harder now)</summary>
+<p><b>Pull DOWN</b> on the table like a slingshot, release to flick. The dots only show your launch direction, not where it stops. Every flick the <b>table tilt</b> drifts the triangle sideways (watch the arrows in the status), and hard pulls wobble. Hang the triangle over the red edge, not off it, for <b>6 pts</b>, then split the finger goalposts for 1. Off the table is a turnover. <b>Four flicks per drive, no fresh set.</b> Keyboard: arrows aim, Space flicks.</p></details>
 <pre id="box">No flicks yet. The cafeteria is quiet.</pre></div>
 </section>
 
@@ -69,7 +81,7 @@ footer a{color:var(--gold2);font-weight:800}
 
 <section id="tab-players" hidden><div class="card"><h2>Player Database</h2><p>32 schoolyard legends. Click a name for the full player page. Click any column to sort.</p><div style="overflow:auto"><table id="db"></table></div></div></section>
 <a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow@gmail.com</span></a>
-</main><footer>THE CAFETERIA LEAGUE build CL4 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
+</main><footer>THE CAFETERIA LEAGUE build CL5 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
 <div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
 
 <script>
@@ -169,94 +181,89 @@ $("#modal").onclick=e=>{if(e.target.id==="modal")e.target.classList.remove("open
 // Tabs
 $$("nav button").forEach(b=>b.onclick=()=>{$$("nav button").forEach(x=>x.classList.toggle("active",x===b));["draft","flick","standings","players"].forEach(t=>$("#tab-"+t).hidden=t!==b.dataset.tab);drawTable();});
 
-// Flick game: premium tabletop field, hop/spin/friction physics
+// Flick game CL5: portrait table, no exact prediction, tilt + wobble, narrow hang zone
 const cv=$("#table"),ctx=cv.getContext("2d");
-const DPR=Math.min(2,window.devicePixelRatio||1);cv.width=900*DPR;cv.height=520*DPR;
-let ball={x:450,y:430,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]},drag=null,drive=1,flick=1,score=0,kickMode=false,log=[],moving=false,midfieldUsed=false,keyAim={angle:0,power:.55},rings=[],lastFrame=0,accum=0;
-function aimVector(p){let dx=ball.x-p.x,dy=ball.y-p.y;if(dy>-18)return null;let pull=Math.min(175,Math.hypot(dx,dy));if(pull<22)return null;let angle=Math.max(-.96,Math.min(.96,Math.atan2(dx,-dy)));let power=3+(pull/175)*20;return{vx:Math.sin(angle)*power,vy:-Math.cos(angle)*power,pull,pw:pull/175,angle}}
-function launchState(a){return{x:ball.x,y:ball.y,z:0,vx:a.vx,vy:a.vy,vz:1.2+a.pw*3.4,rot:0,rotVel:a.angle*.055,curve:a.angle*a.pw*.012,trail:[]}}
+const DPR=Math.min(2,window.devicePixelRatio||1);cv.width=600*DPR;cv.height=840*DPR;
+let ball={x:300,y:720,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]},drag=null,drive=1,flick=1,score=0,kickMode=false,log=[],moving=false,keyAim={angle:0,power:.55},rings=[],lastFrame=0,accum=0,tilt=0;
+function newTilt(){tilt=Math.random()*2-1}
+function tiltLabel(){if(Math.abs(tilt)<.33)return"Tilt: calm";let a=tilt<0?"←":"→";return"Tilt: "+a.repeat(Math.abs(tilt)>.72?2:1)}
+function aimVector(p){let dx=ball.x-p.x,dy=ball.y-p.y;if(dy>-16)return null;let pull=Math.min(260,Math.hypot(dx,dy));if(pull<30)return null;let angle=Math.max(-.85,Math.min(.85,Math.atan2(dx,-dy)));let pw=pull/260;let speed=3+Math.pow(pw,1.25)*30;return{vx:Math.sin(angle)*speed,vy:-Math.cos(angle)*speed,pull,pw,angle}}
+function launchState(a,wobble){
+ let angle=a.angle,pw=a.pw;
+ if(wobble){angle+=(Math.random()-.5)*.12*pw;pw*=1+(Math.random()-.5)*.07;let speed=3+Math.pow(Math.max(.05,pw),1.25)*30;a={...a,vx:Math.sin(angle)*speed,vy:-Math.cos(angle)*speed,angle,pw}}
+ return{x:ball.x,y:ball.y,z:0,vx:a.vx,vy:a.vy,vz:1+a.pw*2.4,rot:0,rotVel:a.angle*.05,curve:tilt*.018+a.angle*a.pw*.012,trail:[]}}
 function physicsStep(s){
  const speed=Math.hypot(s.vx,s.vy);if(speed<.22&&s.z<=0){s.vx=0;s.vy=0;return false}
- // Side spin bends the slide; quadratic air drag plus surface friction.
- s.vx+=s.curve;s.curve*=.992;
- const dragK=s.z>1?.0016:.0032,decay=Math.max(0,1-dragK*speed-(s.z>1?.012:.026));
+ s.vx+=s.curve;s.curve*=.995;
+ const dragK=s.z>1?.0016:.0032,decay=Math.max(0,1-dragK*speed-(s.z>1?.012:.024));
  s.vx*=decay;s.vy*=decay;
- if(s.z<=0&&speed>0){const roll=Math.min(speed,.035);s.vx-=s.vx/speed*roll;s.vy-=s.vy/speed*roll}
+ if(s.z<=0&&speed>0){const roll=Math.min(speed,.055);s.vx-=s.vx/speed*roll;s.vy-=s.vy/speed*roll}
  s.x+=s.vx;s.y+=s.vy;s.rot+=s.rotVel;s.rotVel*=.985;
- if(s.z>0||s.vz>0){s.z+=s.vz;s.vz-=.42;if(s.z<=0){s.z=0;if(Math.abs(s.vz)>1.15){s.vz=-s.vz*.30;s.vx*=.84;s.vy*=.84;if(s===ball)rings.push({x:s.x,y:s.y,r:8,a:.55})}else s.vz=0}}
- // Tray rails keep a wild flick in play with a soft, readable bounce.
- if(s.x<72&&s.vx<0){s.x=72;s.vx=-s.vx*.38;s.rotVel*=-.6}
- if(s.x>828&&s.vx>0){s.x=828;s.vx=-s.vx*.38;s.rotVel*=-.6}
- if(kickMode){[414,486].forEach(px=>{const dx=s.x-px,dy=s.y-55;if(Math.abs(dx)<25&&s.y<118&&s.y>-8){s.x=px+(dx<0?-25:25);s.vx=(dx<0?-1:1)*Math.max(1.2,Math.abs(s.vx)*.45)}})}
+ if(s.z>0||s.vz>0){s.z+=s.vz;s.vz-=.42;if(s.z<=0){s.z=0;if(Math.abs(s.vz)>1.15){s.vz=-s.vz*.22;s.vx*=.78;s.vy*=.78;if(s===ball)rings.push({x:s.x,y:s.y,r:8,a:.55})}else s.vz=0}}
+ if(s.x<64&&s.vx<0){s.x=64;s.vx=-s.vx*.30;s.vy*=.82;s.rotVel*=-.6}
+ if(s.x>536&&s.vx>0){s.x=536;s.vx=-s.vx*.30;s.vy*=.82;s.rotVel*=-.6}
+ if(kickMode){[262,338].forEach(px=>{const dx=s.x-px;if(Math.abs(dx)<24&&s.y<150&&s.y>-8){s.x=px+(dx<0?-24:24);s.vx=(dx<0?-1:1)*Math.max(1.2,Math.abs(s.vx)*.45)}})}
  return Math.hypot(s.vx,s.vy)>=.22||s.z>0;
 }
-function predict(a){let s=launchState(a),pts=[];for(let i=0;i<520;i++){if(i%8===0)pts.push({x:s.x,y:s.y-s.z*.55,z:s.z});if(!physicsStep(s))break}return{end:s,pts}}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function drawTable(){
- ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,900,520);
- // Cafeteria table: deep wood, plank seams, grain, screws, warm light.
- let g=ctx.createRadialGradient(450,210,80,450,270,650);g.addColorStop(0,"#d49a55");g.addColorStop(.55,"#a96f32");g.addColorStop(1,"#5f3715");ctx.fillStyle=g;ctx.fillRect(0,0,900,520);
- for(let x=0;x<900;x+=112){ctx.fillStyle=x%224?"rgba(255,220,160,.05)":"rgba(60,30,5,.08)";ctx.fillRect(x,0,112,520);ctx.fillStyle="rgba(45,22,5,.55)";ctx.fillRect(x,0,2,520)}
- ctx.lineWidth=1.4;for(let i=0;i<54;i++){let y=8+i*9.6;ctx.strokeStyle=i%3?"rgba(80,45,12,.20)":"rgba(255,214,150,.13)";ctx.beginPath();ctx.moveTo(0,y);for(let x=0;x<=900;x+=75)ctx.lineTo(x,y+Math.sin(x/115+i*1.7)*3.2);ctx.stroke()}
- [[24,24],[876,24],[24,496],[876,496]].forEach(p=>{let sg=ctx.createRadialGradient(p[0]-3,p[1]-3,1,p[0],p[1],11);sg.addColorStop(0,"#f8fafc");sg.addColorStop(1,"#475569");ctx.fillStyle=sg;ctx.beginPath();ctx.arc(p[0],p[1],9,0,7);ctx.fill();ctx.strokeStyle="#1f2937";ctx.stroke();ctx.beginPath();ctx.moveTo(p[0]-6,p[1]);ctx.lineTo(p[0]+6,p[1]);ctx.stroke()});
- // Recessed felt field with bevel and mowing stripes.
- ctx.save();ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=24;ctx.shadowOffsetY=10;rr(52,34,796,452,22);ctx.fillStyle="#0b3d22";ctx.fill();ctx.restore();
- ctx.save();rr(60,40,780,440,16);ctx.clip();
- for(let i=0;i<10;i++){let y=40+i*44;let fg=ctx.createLinearGradient(0,y,0,y+44);fg.addColorStop(0,i%2?"#17663a":"#1d7a43");fg.addColorStop(1,i%2?"#0f4d2a":"#155e34");ctx.fillStyle=fg;ctx.fillRect(60,y,780,44)}
- let sheen=ctx.createLinearGradient(60,40,840,480);sheen.addColorStop(0,"rgba(255,255,255,.16)");sheen.addColorStop(.35,"rgba(255,255,255,0)");sheen.addColorStop(1,"rgba(0,0,0,.22)");ctx.fillStyle=sheen;ctx.fillRect(60,40,780,440);
- for(let i=0;i<900;i++){let x=60+((i*73)%780),y=40+((i*149)%440);ctx.fillStyle=i%2?"rgba(255,255,255,.035)":"rgba(0,0,0,.05)";ctx.fillRect(x,y,2,1)}
- // Center crest
- ctx.save();ctx.globalAlpha=.30;ctx.strokeStyle="#ffd166";ctx.lineWidth=3;ctx.beginPath();ctx.arc(450,260,58,0,7);ctx.stroke();ctx.fillStyle="#fff";ctx.font="900 34px Georgia,serif";ctx.textAlign="center";ctx.fillText("82",450,272);ctx.restore();
- for(let i=0;i<=10;i++){let y=40+i*44;ctx.strokeStyle=i===5?"#ffd166":"rgba(255,255,255,.92)";ctx.lineWidth=i===5?5:3;ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=2;ctx.beginPath();ctx.moveTo(60,y);ctx.lineTo(840,y);ctx.stroke();ctx.shadowBlur=0;
-  ctx.fillStyle="rgba(255,255,255,.94)";ctx.font="900 16px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText(String(i*10),88,y-8);ctx.fillText(String(i*10),812,y+20);
-  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=3;for(let x=330;x<=570;x+=40){ctx.beginPath();ctx.moveTo(x,y-8);ctx.lineTo(x,y+8);ctx.stroke()}}
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,600,840);
+ let g=ctx.createRadialGradient(300,360,80,300,430,640);g.addColorStop(0,"#d49a55");g.addColorStop(.55,"#a96f32");g.addColorStop(1,"#5f3715");ctx.fillStyle=g;ctx.fillRect(0,0,600,840);
+ for(let x=0;x<600;x+=86){ctx.fillStyle=x%172?"rgba(255,220,160,.05)":"rgba(60,30,5,.08)";ctx.fillRect(x,0,86,840);ctx.fillStyle="rgba(45,22,5,.55)";ctx.fillRect(x,0,2,840)}
+ ctx.lineWidth=1.4;for(let i=0;i<70;i++){let y=8+i*12;ctx.strokeStyle=i%3?"rgba(80,45,12,.20)":"rgba(255,214,150,.13)";ctx.beginPath();ctx.moveTo(0,y);for(let x=0;x<=600;x+=60)ctx.lineTo(x,y+Math.sin(x/95+i*1.7)*3);ctx.stroke()}
+ [[22,22],[578,22],[22,818],[578,818]].forEach(p=>{let sg=ctx.createRadialGradient(p[0]-3,p[1]-3,1,p[0],p[1],11);sg.addColorStop(0,"#f8fafc");sg.addColorStop(1,"#475569");ctx.fillStyle=sg;ctx.beginPath();ctx.arc(p[0],p[1],9,0,7);ctx.fill();ctx.strokeStyle="#1f2937";ctx.stroke();ctx.beginPath();ctx.moveTo(p[0]-6,p[1]);ctx.lineTo(p[0]+6,p[1]);ctx.stroke()});
+ ctx.save();ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=24;ctx.shadowOffsetY=10;rr(36,46,528,762,22);ctx.fillStyle="#0b3d22";ctx.fill();ctx.restore();
+ ctx.save();rr(44,54,512,746,16);ctx.clip();
+ for(let i=0;i<10;i++){let y=54+i*74.6;let fg=ctx.createLinearGradient(0,y,0,y+74.6);fg.addColorStop(0,i%2?"#17663a":"#1d7a43");fg.addColorStop(1,i%2?"#0f4d2a":"#155e34");ctx.fillStyle=fg;ctx.fillRect(44,y,512,74.6)}
+ let sheen=ctx.createLinearGradient(44,54,556,800);sheen.addColorStop(0,"rgba(255,255,255,.16)");sheen.addColorStop(.35,"rgba(255,255,255,0)");sheen.addColorStop(1,"rgba(0,0,0,.22)");ctx.fillStyle=sheen;ctx.fillRect(44,54,512,746);
+ for(let i=0;i<700;i++){let x=44+((i*73)%512),y=54+((i*149)%746);ctx.fillStyle=i%2?"rgba(255,255,255,.035)":"rgba(0,0,0,.05)";ctx.fillRect(x,y,2,1)}
+ ctx.save();ctx.globalAlpha=.30;ctx.strokeStyle="#ffd166";ctx.lineWidth=3;ctx.beginPath();ctx.arc(300,427,54,0,7);ctx.stroke();ctx.fillStyle="#fff";ctx.font="900 32px Georgia,serif";ctx.textAlign="center";ctx.fillText("82",300,439);ctx.restore();
+ for(let i=0;i<=10;i++){let y=54+i*74.6;ctx.strokeStyle=i===5?"#ffd166":"rgba(255,255,255,.92)";ctx.lineWidth=i===5?5:3;ctx.beginPath();ctx.moveTo(44,y);ctx.lineTo(556,y);ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.94)";ctx.font="900 15px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText(String(i*10),70,y-7);ctx.fillText(String(i*10),530,y+19);
+  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=3;for(let x=220;x<=380;x+=40){ctx.beginPath();ctx.moveTo(x,y-8);ctx.lineTo(x,y+8);ctx.stroke()}}
  ctx.restore();
- ctx.strokeStyle="#f8fafc";ctx.lineWidth=4;rr(60,40,780,440,16);ctx.stroke();ctx.strokeStyle="rgba(255,209,102,.75)";ctx.lineWidth=2;rr(66,46,768,428,13);ctx.stroke();
- // Touchdown edge: glossy red end zone and the actual table lip.
- let ez=ctx.createLinearGradient(0,0,0,42);ez.addColorStop(0,"#450a0a");ez.addColorStop(.55,"#b91c1c");ez.addColorStop(1,"#ef4444");ctx.fillStyle=ez;rr(52,2,796,40,14);ctx.fill();
- ctx.save();rr(52,2,796,40,14);ctx.clip();ctx.fillStyle="rgba(255,255,255,.14)";for(let x=-40;x<900;x+=56){ctx.beginPath();ctx.moveTo(x,42);ctx.lineTo(x+28,0);ctx.lineTo(x+46,0);ctx.lineTo(x+18,42);ctx.fill()}ctx.restore();
- ctx.fillStyle="#fff";ctx.font="900 21px Georgia,serif";ctx.textAlign="center";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=4;ctx.fillText(kickMode?"FINGER GOALPOST KICK":"TOUCHDOWN EDGE · HANG IT OVER",450,29);ctx.shadowBlur=0;
- ctx.fillStyle="#ffd166";ctx.fillRect(52,40,796,4);
- if(kickMode){[405,477].forEach(x=>{let skin=ctx.createLinearGradient(x,0,x+18,0);skin.addColorStop(0,"#b7794c");skin.addColorStop(.45,"#e8b98a");skin.addColorStop(1,"#9a5b32");ctx.fillStyle=skin;ctx.strokeStyle="#6b3a1d";ctx.lineWidth=2;rr(x,-4,18,116,9);ctx.fill();ctx.stroke();ctx.fillStyle="#f5d0c5";rr(x+3,2,12,20,6);ctx.fill();ctx.strokeStyle="rgba(107,58,29,.45)";[38,68].forEach(y=>{ctx.beginPath();ctx.moveTo(x+2,y);ctx.lineTo(x+16,y);ctx.stroke()})});ctx.fillStyle="#e8b98a";rr(405,102,90,13,6);ctx.fill();ctx.strokeStyle="#6b3a1d";ctx.stroke()}
- // Impact rings and motion trail
+ ctx.strokeStyle="#f8fafc";ctx.lineWidth=4;rr(44,54,512,746,16);ctx.stroke();ctx.strokeStyle="rgba(255,209,102,.75)";ctx.lineWidth=2;rr(50,60,500,734,13);ctx.stroke();
+ // Touchdown edge: hang over the lip, do not fly off it.
+ let ez=ctx.createLinearGradient(0,0,0,56);ez.addColorStop(0,"#450a0a");ez.addColorStop(.55,"#b91c1c");ez.addColorStop(1,"#ef4444");ctx.fillStyle=ez;rr(36,4,528,52,14);ctx.fill();
+ ctx.save();rr(36,4,528,52,14);ctx.clip();ctx.fillStyle="rgba(255,255,255,.14)";for(let x=-40;x<640;x+=52){ctx.beginPath();ctx.moveTo(x,56);ctx.lineTo(x+26,0);ctx.lineTo(x+43,0);ctx.lineTo(x+17,56);ctx.fill()}ctx.restore();
+ ctx.fillStyle="#fff";ctx.font="900 19px Georgia,serif";ctx.textAlign="center";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=4;ctx.fillText(kickMode?"FINGER GOALPOST KICK":"HANG IT OVER THE EDGE",300,37);ctx.shadowBlur=0;
+ ctx.fillStyle="#ffd166";ctx.fillRect(36,54,528,4);
+ if(kickMode){[252,328].forEach(x=>{let skin=ctx.createLinearGradient(x,0,x+20,0);skin.addColorStop(0,"#b7794c");skin.addColorStop(.45,"#e8b98a");skin.addColorStop(1,"#9a5b32");ctx.fillStyle=skin;ctx.strokeStyle="#6b3a1d";ctx.lineWidth=2;rr(x,-4,20,150,10);ctx.fill();ctx.stroke();ctx.fillStyle="#f5d0c5";rr(x+4,2,12,22,6);ctx.fill();ctx.strokeStyle="rgba(107,58,29,.45)";[46,86].forEach(y=>{ctx.beginPath();ctx.moveTo(x+2,y);ctx.lineTo(x+18,y);ctx.stroke()})});ctx.fillStyle="#e8b98a";rr(252,136,96,14,7);ctx.fill();ctx.strokeStyle="#6b3a1d";ctx.stroke()}
  rings=rings.filter(r=>r.a>0);rings.forEach(r=>{ctx.strokeStyle=`rgba(255,209,102,${r.a})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.38,0,0,7);ctx.stroke();r.r+=1.8;r.a-=.035});
  if(ball.trail)ball.trail.forEach((p,i)=>{ctx.globalAlpha=i/ball.trail.length*.28;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(p.x,p.y,3+i*.12,0,7);ctx.fill()});ctx.globalAlpha=1;
- // Aim prediction uses the exact physics simulation.
  if(drag){let a=aimVector(drag);
-  if(!a){ctx.fillStyle="rgba(0,0,0,.76)";rr(270,486,360,24,12);ctx.fill();ctx.fillStyle="#ffd166";ctx.font="bold 14px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText("PULL DOWN FARTHER TO AIM",450,502)}
-  else{let pr=predict(a),e=pr.end;pr.pts.forEach((p,i)=>{ctx.fillStyle=i%2?"rgba(255,255,255,.92)":"rgba(255,209,102,.98)";ctx.beginPath();ctx.arc(p.x,p.y,4.6,0,7);ctx.fill()});
-   let td=e.y<=42&&e.y>-18&&e.x>60&&e.x<840,oob=e.x<50||e.x>850||e.y<=-18||e.y>492;
-   ctx.strokeStyle=td?"#22c55e":oob?"#ef4444":"#fff";ctx.lineWidth=4;ctx.beginPath();ctx.arc(e.x,e.y,14,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(e.x-20,e.y);ctx.lineTo(e.x+20,e.y);ctx.moveTo(e.x,e.y-20);ctx.lineTo(e.x,e.y+20);ctx.stroke();
-   ctx.fillStyle=td?"#22c55e":oob?"#ef4444":"#fff";ctx.font="900 13px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText(td?"TD ZONE":oob?"OFF TABLE":"STOP",e.x,Math.max(60,e.y-24));
-   ctx.fillStyle="rgba(0,0,0,.72)";rr(315,484,270,26,13);ctx.fill();ctx.fillStyle=a.pw>.82?"#ef4444":a.pw>.55?"#f5b301":"#22c55e";rr(320,489,260*a.pw,16,8);ctx.fill();ctx.fillStyle="#fff";ctx.font="900 12px ui-monospace,monospace";ctx.fillText("POWER "+Math.round(a.pw*100)+"%",450,501)}}
- // Paper triangle: lifted, shaded folds, soft shadow.
+  ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=3;ctx.setLineDash([6,7]);ctx.beginPath();ctx.moveTo(ball.x,ball.y);ctx.lineTo(drag.x,drag.y);ctx.stroke();ctx.setLineDash([]);
+  if(!a){ctx.fillStyle="rgba(0,0,0,.76)";rr(150,796,300,26,13);ctx.fill();ctx.fillStyle="#ffd166";ctx.font="bold 14px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText("PULL DOWN FARTHER",300,814)}
+  else{
+   // Launch direction only. No stop point, no TD label: feel it.
+   for(let i=1;i<=7;i++){let d=i*17;ctx.globalAlpha=1-i*.13;ctx.fillStyle="#ffd166";ctx.beginPath();ctx.arc(ball.x+Math.sin(a.angle)*d,ball.y-Math.cos(a.angle)*d,5.2-i*.45,0,7);ctx.fill()}ctx.globalAlpha=1;
+   ctx.fillStyle="rgba(0,0,0,.72)";rr(150,792,300,30,15);ctx.fill();ctx.fillStyle=a.pw>.85?"#ef4444":a.pw>.58?"#f5b301":"#22c55e";rr(156,798,288*a.pw,18,9);ctx.fill();ctx.fillStyle="#fff";ctx.font="900 13px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText(a.pw>.85?"MAX: WOBBLE!":a.pw>.58?"FIRM":"SOFT",300,812)}}
  const lift=ball.z*.55,scale=1+ball.z/260;
- ctx.save();ctx.translate(ball.x+8+ball.z*.18,ball.y+11);ctx.rotate(ball.rot);ctx.scale(scale,scale*.42);ctx.fillStyle="rgba(0,0,0,.38)";ctx.beginPath();ctx.moveTo(0,-27);ctx.lineTo(23,20);ctx.lineTo(-23,20);ctx.closePath();ctx.fill();ctx.restore();
+ ctx.save();ctx.translate(ball.x+8+ball.z*.18,ball.y+12);ctx.rotate(ball.rot);ctx.scale(scale,scale*.42);ctx.fillStyle="rgba(0,0,0,.38)";ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(26,22);ctx.lineTo(-26,22);ctx.closePath();ctx.fill();ctx.restore();
  ctx.save();ctx.translate(ball.x,ball.y-lift);ctx.rotate(ball.rot);ctx.scale(scale,scale);
- let pg=ctx.createLinearGradient(-23,-27,23,20);pg.addColorStop(0,"#ffffff");pg.addColorStop(.55,"#eef6ff");pg.addColorStop(1,"#bcd7f5");ctx.fillStyle=pg;ctx.strokeStyle="#17233b";ctx.lineWidth=2.6;ctx.lineJoin="round";
- ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(23,20);ctx.lineTo(-23,20);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle="rgba(59,130,246,.18)";ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(23,20);ctx.lineTo(0,20);ctx.closePath();ctx.fill();
- ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(0,20);ctx.lineTo(-23,20);ctx.closePath();ctx.fill();
- ctx.strokeStyle="rgba(37,99,235,.75)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(0,20);ctx.moveTo(-23,20);ctx.lineTo(9,-9);ctx.moveTo(23,20);ctx.lineTo(-9,-9);ctx.stroke();
- ctx.strokeStyle="rgba(239,68,68,.65)";ctx.beginPath();ctx.moveTo(-14,12);ctx.lineTo(14,12);ctx.stroke();
- ctx.fillStyle="#c0392b";ctx.font="900 11px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText("82",0,10);ctx.restore();
- // Vignette
- let v=ctx.createRadialGradient(450,260,280,450,260,620);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.34)");ctx.fillStyle=v;ctx.fillRect(0,0,900,520);
- $("#flickStatus").textContent=`Drive ${drive} · ${kickMode?"Extra point kick":"Flick "+flick+" of 4"} · Score ${score}`;
+ let pg=ctx.createLinearGradient(-26,-30,26,22);pg.addColorStop(0,"#ffffff");pg.addColorStop(.55,"#eef6ff");pg.addColorStop(1,"#bcd7f5");ctx.fillStyle=pg;ctx.strokeStyle="#17233b";ctx.lineWidth=2.6;ctx.lineJoin="round";
+ ctx.beginPath();ctx.moveTo(0,-31);ctx.lineTo(26,22);ctx.lineTo(-26,22);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle="rgba(59,130,246,.18)";ctx.beginPath();ctx.moveTo(0,-31);ctx.lineTo(26,22);ctx.lineTo(0,22);ctx.closePath();ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.moveTo(0,-31);ctx.lineTo(0,22);ctx.lineTo(-26,22);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="rgba(37,99,235,.75)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-31);ctx.lineTo(0,22);ctx.moveTo(-26,22);ctx.lineTo(10,-10);ctx.moveTo(26,22);ctx.lineTo(-10,-10);ctx.stroke();
+ ctx.strokeStyle="rgba(239,68,68,.65)";ctx.beginPath();ctx.moveTo(-15,13);ctx.lineTo(15,13);ctx.stroke();
+ ctx.fillStyle="#c0392b";ctx.font="900 12px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText("82",0,11);ctx.restore();
+ let v=ctx.createRadialGradient(300,427,300,300,427,620);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.34)");ctx.fillStyle=v;ctx.fillRect(0,0,600,840);
+ $("#flickStatus").textContent=`Drive ${drive} · ${kickMode?"Extra point kick":"Flick "+flick+" of 4"} · Score ${score} · ${tiltLabel()}`;
 }
-function pos(e){let r=cv.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*900/r.width,y:(t.clientY-r.top)*520/r.height}}
+function pos(e){let r=cv.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*600/r.width,y:(t.clientY-r.top)*840/r.height}}
 cv.addEventListener("pointerdown",e=>{if(moving)return;e.preventDefault();drag=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}drawTable()});
 cv.addEventListener("pointermove",e=>{if(drag){e.preventDefault();drag=pos(e);drawTable()}});
-function releaseFlick(p){let a=aimVector(p);drag=null;if(!a){drawTable();return false}ball=launchState(a);moving=true;lastFrame=0;accum=0;requestAnimationFrame(animate);return true}
+function releaseFlick(p){let a=aimVector(p);drag=null;if(!a){drawTable();return false}ball=launchState(a,true);moving=true;lastFrame=0;accum=0;requestAnimationFrame(animate);return true}
 cv.addEventListener("pointerup",e=>{if(drag)releaseFlick(pos(e))});
 cv.addEventListener("pointercancel",()=>{drag=null;drawTable()});
 document.addEventListener("keydown",e=>{if($("#tab-flick").hidden||moving)return;
- if(e.key==="ArrowLeft")keyAim.angle=Math.max(-.96,keyAim.angle-.08);
- else if(e.key==="ArrowRight")keyAim.angle=Math.min(.96,keyAim.angle+.08);
- else if(e.key==="ArrowUp")keyAim.power=Math.min(1,keyAim.power+.05);
- else if(e.key==="ArrowDown")keyAim.power=Math.max(.12,keyAim.power-.05);
- else if(e.key===" "){e.preventDefault();let pull=22+keyAim.power*153;releaseFlick({x:ball.x-Math.sin(keyAim.angle)*pull,y:ball.y+Math.cos(keyAim.angle)*pull});return}
- else return;e.preventDefault();let pull=22+keyAim.power*153;drag={x:ball.x-Math.sin(keyAim.angle)*pull,y:ball.y+Math.cos(keyAim.angle)*pull};drawTable()});
+ if(e.key==="ArrowLeft")keyAim.angle=Math.max(-.85,keyAim.angle-.07);
+ else if(e.key==="ArrowRight")keyAim.angle=Math.min(.85,keyAim.angle+.07);
+ else if(e.key==="ArrowUp")keyAim.power=Math.min(1,keyAim.power+.04);
+ else if(e.key==="ArrowDown")keyAim.power=Math.max(.14,keyAim.power-.04);
+ else if(e.key===" "){e.preventDefault();let pull=keyAim.power*260;releaseFlick({x:ball.x-Math.sin(keyAim.angle)*pull,y:ball.y+Math.cos(keyAim.angle)*pull});return}
+ else return;e.preventDefault();let pull=keyAim.power*260;drag={x:ball.x-Math.sin(keyAim.angle)*pull,y:ball.y+Math.cos(keyAim.angle)*pull};drawTable()});
 function animate(ts){
  if(!lastFrame)lastFrame=ts;accum+=Math.min(50,ts-lastFrame);lastFrame=ts;let alive=true;
  while(accum>=16.667){accum-=16.667;ball.trail.push({x:ball.x,y:ball.y-ball.z*.55});if(ball.trail.length>18)ball.trail.shift();alive=physicsStep(ball);if(!alive)break}
@@ -266,23 +273,24 @@ function settle(){
  moving=false;flickStats.flicks++;
  let active=squad[0]!==null?players[squad[0]].name:"Your Lead Flicker";
  if(kickMode){
-   flickStats.fgAtt++;let good=ball.x>405&&ball.x<495&&ball.y<115;
-   if(good){score+=1;flickStats.fgMade++;flickStats.points+=1;log.push(`✅ ${active} splits the fingers. +1`)}else log.push(`❌ Kick wide. No point.`);
+   flickStats.fgAtt++;let good=ball.x>280&&ball.x<320&&ball.y<120;
+   if(good){score+=1;flickStats.fgMade++;flickStats.points+=1;log.push(`✅ ${active} splits the fingers. +1`)}else log.push(`❌ Kick ${ball.y>=150?"short":"wide"}. No point.`);
    kickMode=false;newDrive(false);
- }else if(ball.y<=42&&ball.y>-18&&ball.x>60&&ball.x<840){
-   score+=6;flickStats.td++;flickStats.points+=6;log.push(`🏈 TOUCHDOWN OVERHANG by ${active}! +6. Kick coming.`);kickMode=true;ball={x:450,y:300,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};
- }else if(ball.x<50||ball.x>850||ball.y<=-18||ball.y>492){
-   flickStats.oob++;log.push(`💨 Off the table. Turnover at opponent 20-inch line.`);newDrive(false);
+ }else if(ball.y>=22&&ball.y<=54&&ball.x>76&&ball.x<524){
+   score+=6;flickStats.td++;flickStats.points+=6;log.push(`🏈 TOUCHDOWN OVERHANG by ${active}! +6. Kick coming.`);kickMode=true;ball={x:300,y:540,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};newTilt();
+ }else if(ball.x<40||ball.x>560||ball.y<10||ball.y>812){
+   flickStats.oob++;log.push(`💨 Off the table. Turnover.`);newDrive(false);
  }else{
-   log.push(`📐 Flick ${flick} stops at the ${Math.max(0,Math.round((480-ball.y)/4.4))}-inch line.`);
-   if(ball.y<260&&!midfieldUsed){midfieldUsed=true;log.push("Crossed midfield. One fresh set of flicks.");flick=1}else if(flick>=4){log.push("Drive stalls. Turnover on downs.");newDrive(false)}else flick++;
+   log.push(`📐 Flick ${flick} stops at the ${Math.max(0,Math.round((800-ball.y)/7.46))}-inch line.`);
+   if(flick>=4){log.push("Drive stalls. Turnover on downs.");newDrive(false)}else{flick++;newTilt()}
  }
  save();$("#box").textContent=log.slice(-10).join("\n")+`\nCareer flick line: FLK ${flickStats.flicks} TD ${flickStats.td} OOB ${flickStats.oob} FG ${flickStats.fgMade}/${flickStats.fgAtt} PTS ${flickStats.points}`;
  drawTable();
 }
-function newDrive(reset=true){drive++;flick=1;kickMode=false;moving=false;midfieldUsed=false;drag=null;ball={x:450,y:430,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};drawTable()}
+function newDrive(reset=true){drive++;flick=1;kickMode=false;moving=false;drag=null;ball={x:300,y:720,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};newTilt();drawTable()}
 $("#newDrive").onclick=()=>newDrive();
 $("#shareBox").onclick=async()=>{await navigator.clipboard.writeText("🏈 CAFETERIA LEAGUE BOX SCORE\n"+$("#box").textContent);alert("Box score copied.")};
+newTilt();
 
 renderDraft();renderDB();renderStandings();drawTable();
 </script></body></html>
