@@ -91,7 +91,19 @@ details.how{color:var(--mut);line-height:1.55}details.how summary{font-weight:80
 .roster .bench{opacity:.82}.matchbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
 .matchbar label{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);display:grid;gap:6px}
 .matchbar select{font:inherit;background:#0f1622;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px}
-.turn-banner{background:rgba(255,197,49,.12);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;font-weight:900;margin:10px 0}
+.turn-banner{background:rgba(255,197,49,.12);border:2px solid var(--gold);border-radius:14px;padding:12px 14px;font-weight:900;margin:8px 0 0;font-size:18px;text-align:center}
+.turn-banner.yours{background:rgba(34,197,94,.22);border-color:#22c55e;color:#dcfce7}
+.turn-banner.cpu{background:rgba(56,189,248,.18);border-color:#38bdf8;color:#e0f2fe}
+.sticky-score{position:sticky;top:64px;z-index:15;background:rgba(10,14,20,.96);border:2px solid var(--gold);border-radius:18px;padding:8px;margin:12px 0;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.sticky-score .scorebug{margin:0;border:0;padding:4px 6px;background:transparent}
+.direction-bar{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-weight:900;font-size:13px}
+.direction-bar span{flex:1;text-align:center;border-radius:999px;padding:8px 6px;background:#14532d;color:#dcfce7;border:1px solid #22c55e}
+.direction-bar span.cpu{background:#082f49;color:#e0f2fe;border-color:#38bdf8}
+.lineup{display:grid;gap:8px;margin:10px 0}
+.lineup-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.lineup-row b{display:block}.lineup-row span{color:var(--mut);font-size:12px}.lineup-row button{padding:9px 12px;font-size:12px}
+.roster-row{display:flex;gap:6px}.roster-row>button:first-child{flex:1}.roster-row .swapbtn{flex:0 0 auto;background:rgba(255,197,49,.16);border-color:var(--gold);color:var(--gold2)}
+.audit{width:100%;font-size:13px}.audit td,.audit th{text-align:center}.audit td:first-child,.audit th:first-child{text-align:left}
 .team-chip{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:900;color:#08110b;margin-top:7px}
 .rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .rule{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px}.rule h3{margin:0 0 8px;color:var(--gold2)}.rule li{color:var(--mut);line-height:1.5;margin:5px 0}.rule ul{padding-left:19px;margin:0}
@@ -117,7 +129,7 @@ tr.me td{background:rgba(255,197,49,.12);font-weight:800}
 .play{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.45;font-size:14px}
 .play.good{border-left-color:var(--green)}.play.bad{border-left-color:var(--red)}.play.big{border-left-color:var(--gold);background:rgba(255,197,49,.1)}
 .play b{color:var(--gold2)}
-.scorebug{display:flex;gap:10px;align-items:center;justify-content:center;background:#0a0e14;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;text-align:center}
+.scorebug{display:flex;gap:10px;align-items:center;justify-content:center;background:#0a0e14;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;text-align:center}.scorebug .poss{color:var(--gold);font-size:22px}
 .scorebug .t{flex:1}.scorebug .n{font-size:38px;font-weight:900}.scorebug .nm{color:var(--mut);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .result-w{color:#4ade80;font-weight:900}.result-l{color:#f87171;font-weight:900}
 /* players */
@@ -136,7 +148,7 @@ footer a{color:var(--gold2);font-weight:800}
 .hero-copy{padding:20px}.hero-stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{padding:12px}.stat b{font-size:21px}.stat span{font-size:10px}
 .panel{padding:14px;border-radius:18px}canvas{width:min(100%,calc((100dvh - 235px)*.714));border-width:3px}
 .slots{grid-template-columns:1fr 1fr;gap:10px}.pgrid{grid-template-columns:1fr 1fr;gap:10px}.pcard .name,.tcard .name{font-size:15px}.tcard .meta{font-size:11px}.tcard .nick{font-size:11px}.ovr-badge{top:8px;left:8px;padding:4px 7px}.ovr-badge b{font-size:19px}.salary-badge{top:8px;right:8px;padding:4px 8px;font-size:12px}.face.back{padding:11px}.face.back h3{font-size:16px}.back-grid{gap:5px;font-size:10px}.back-grid b{font-size:13px}.bar{grid-template-columns:50px 1fr 22px;font-size:10px}.mini-squad{gap:8px}
-table{font-size:12px}th,td{padding:6px}}
+table{font-size:12px}th,td{padding:6px}.sticky-score{top:58px;padding:6px}.scorebug .n{font-size:46px!important;line-height:1}.scorebug .nm{font-size:11px}.turn-banner{font-size:17px;padding:10px}.direction-bar{font-size:11px}.direction-bar span{padding:7px 3px}}
 </style></head><body>
 <div class="topbar"><div class="topbar-in">
 <div class="mark">🏈</div><div class="brand"><b>THE CAFETERIA LEAGUE</b><span>PAPER FOOTBALL 82-0</span></div>
@@ -169,16 +181,15 @@ table{font-size:12px}th,td{padding:6px}}
 <label>Opponent<select id="oppTeamSel"></select></label>
 <label>Match length<select id="matchLen"><option value="2">2 drives each</option><option value="4" selected>4 drives each</option><option value="6">6 drives each</option></select></label>
 </div>
-<div class="scorebug" id="matchBug"></div>
-<div class="turn-banner" id="turnBanner">Solo match ready. You flick first, the computer answers drive for drive.</div>
+<div class="sticky-score" id="stickyScore"><div class="scorebug" id="matchBug"></div><div class="turn-banner yours" id="turnBanner">YOUR TURN. Computer is waiting.</div><div class="direction-bar"><span id="dirYou">YOU ATTACK UP ↑</span><span class="cpu" id="dirCpu">CPU ATTACKS DOWN ↓</span></div></div>
 <div class="btnrow"><button id="startMatch" class="primary">▶ START MATCH</button><button id="copyRoom">COPY MATCH CODE</button></div>
 <p class="sub">Multiplayer ready: pass and play works on this phone now. The match code carries mode, teams, score, and turn for a future online room, no account needed yet.</p>
 <div class="table-grid"><div><canvas id="table" width="1200" height="1680"></canvas></div>
 <div>
 <div class="btnrow"><button id="newDrive" class="primary">RESET DRIVE</button><button id="shareBox">SHARE BOX SCORE</button></div>
 <details class="how" open><summary>How to play</summary>
-<p><b>Pull DOWN</b> on the table like a slingshot, release to flick. The dots only show launch direction, not where it stops. Every flick the <b>table tilt</b> drifts the triangle sideways (watch the arrows), and hard pulls wobble. Hang the triangle over the red edge, not off it, for <b>6 pts</b>, then split the finger goalposts for 1. Off the table is a turnover. <b>Four flicks per drive, no fresh set.</b> Keyboard: arrows aim, Space flicks.</p></details>
-<h3 style="margin:14px 0 4px">Your squad at the table</h3>
+<p><b>Direction:</b> you attack <b>UP</b> to the top red edge. The computer attacks <b>DOWN</b> to the bottom red edge. In Pass and Play, Player 2 attacks down and pulls up to flick. <b>Pull DOWN</b> on your turn like a slingshot, release to flick. The dots only show launch direction, not where it stops. Every flick the <b>table tilt</b> drifts the triangle sideways (watch the arrows), and hard pulls wobble. Hang the triangle over the red edge, not off it, for <b>6 pts</b>, then split the finger goalposts for 1. Off the table is a turnover. <b>Four flicks per drive, no fresh set.</b> Keyboard: arrows aim, Space flicks.</p></details>
+<h3 style="margin:14px 0 4px">Lineup, swap starters and bench</h3><p class="sub" id="swapNote">Swaps are open before a drive. Locked once a drive starts.</p><div class="lineup" id="lineupOut"></div><h3 style="margin:14px 0 4px">Your draft squad</h3>
 <div class="mini-squad" id="miniSquad"></div>
 <h3 style="margin:16px 0 6px">Drive log</h3>
 <pre id="box">No flicks yet. The cafeteria is quiet.</pre>
@@ -226,14 +237,19 @@ table{font-size:12px}th,td{padding:6px}}
 </section>
 
 <section id="tab-rules" hidden>
-<div class="panel"><h2>📏 Cafeteria League Rules, locked CL8</h2>
+<div class="panel"><h2>📏 Cafeteria League Rules, locked CL9</h2>
 <p class="sub">The table is the game. Draft and season are built around table play. Cards are regular trading card size, front face, stats on the back, tap to flip.</p>
 <div class="rules-grid">
-<div class="rule"><h3>Table play</h3><ul><li>Pull down like a slingshot, release to flick.</li><li>Four flicks per drive. No fresh set.</li><li>Dots show launch direction only, not the stop.</li><li>Table tilt drifts each flick. Hard pulls wobble.</li><li>Keyboard: arrows aim, Space flicks.</li></ul></div>
+<div class="rule"><h3>Turn ownership, strict</h3><ul><li>YOUR TURN means only you can move the football. The computer is waiting and cannot flick, reset, or move the ball.</li><li>CPU TURN means your table input is locked while the computer flicks its own drive.</li><li>A scheduled computer flick is cancelled by Start Match, team change, or mode change. It can never fire late on your turn.</li><li>Reset Drive is locked during the computer turn and while the ball is moving.</li></ul></div>
+<div class="rule"><h3>Field direction</h3><ul><li>You attack UP, bottom to top red edge. Pull down, release up.</li><li>Computer attacks DOWN, top to bottom red edge.</li><li>Pass and Play: Player 1 attacks up, Player 2 attacks down and pulls up to flick.</li><li>The sticky scoreboard and the table arrows always show who attacks which way.</li></ul></div>
+<div class="rule"><h3>Table play</h3><ul><li>Pull down like a slingshot on your turn, release to flick up.</li><li>Four flicks per drive. No fresh set.</li><li>Dots show launch direction only, not the stop.</li><li>Table tilt drifts each flick. Hard pulls wobble.</li><li>Keyboard: arrows aim, Space flicks.</li></ul></div>
 <div class="rule"><h3>Scoring</h3><ul><li>Hang the triangle over the red edge for 6 points.</li><li>Then split the finger goalposts for 1 point.</li><li>Off the table is a turnover.</li><li>Four flicks with no score is turnover on downs.</li></ul></div>
-<div class="rule"><h3>Draft</h3><ul><li>Four chairs: Lead Flicker, Edge Specialist, Thumb Kicker, Table Defender.</li><li>Deal 3 cards for the chair, draft 1.</li><li>Stay under the $15 lunch money cap.</li><li>Three from one era earns chemistry, plus 4 team rating.</li><li>Three redeals. Tap a filled chair to swap.</li></ul></div>
+<div class="rule"><h3>Drafting rules and balance</h3><ul><li>Four chairs, one player each: Lead Flicker, Edge Specialist, Thumb Kicker, Table Defender. No chair can be doubled.</li><li>Draft pool is the 32 legends, exactly 8 per chair. Deal 3 cards for the chair, draft 1. A drafted legend leaves the pool.</li><li>Salary by OVR: 88 plus costs $5, 80 to 87 costs $4, 72 to 79 costs $3, under 72 costs $2.</li><li>Cap is $15 for 4 chairs, average $3.75 a chair. Four stars at $4 each is $16 and does not fit, so one chair must be a value pick.</li><li>Three redeals per draft. Redeal only changes the 3 cards shown, never a drafted chair.</li><li>Three from one era earns chemistry, plus 4 team rating. Chemistry is the only draft bonus.</li><li>Tap a filled chair, then deal again to swap that legend before the season.</li></ul></div>
+<div class="rule"><h3>Positions, what each chair does</h3><ul><li>Lead Flicker: takes normal table flicks. Control is the primary stat, plus 8 specialization.</li><li>Edge Specialist: hang and edge play in season drives. Nerve is primary, plus 8.</li><li>Thumb Kicker: takes extra point kicks. Kick is primary, plus 8.</li><li>Table Defender: forces stalls and off table chances in season drives. Power is primary, plus 8.</li><li>Specialization moves 8 points from the weakest other stat into the primary stat. OVR stays honest, chairs play different.</li></ul></div>
+<div class="rule"><h3>Position balance audit, live numbers</h3><div id="balanceAudit"></div><p style="color:var(--mut);line-height:1.5">16 players per chair, 8 legends and 8 bench. Team ratings stay tight by snake assignment, so swaps, style, and table play decide matches.</p></div>
+<div class="rule"><h3>Swapping players</h3><ul><li>Every team has 4 starters and 4 bench, one bench player for each chair.</li><li>Swap starter and bench in the same chair before a drive or between drives.</li><li>No swaps mid drive, during a kick, while the ball moves, or on the computer turn.</li><li>The swapped in Lead Flicker or Thumb Kicker takes the next flick or kick for that team.</li></ul></div>
 <div class="rule"><h3>Cards</h3><ul><li>Regular 2.5 by 3.5 trading card ratio everywhere.</li><li>Front: portrait, name, number, role, era, OVR, salary, trait.</li><li>Back: Power, Control, Nerve, Kick, career line, thumb, paper, Hall of Fame chance.</li><li>Tap any card to flip front to back.</li></ul></div>
-<div class="rule"><h3>Teams and match play</h3><ul><li>8 established teams, 8 players each, 64 carded players.</li><li>Solo: you flick a drive, the computer opponent flicks its drive back on the same table physics.</li><li>Pass and Play: two players alternate drives on one phone.</li><li>Match code is ready for a future online room.</li><li>Most points after equal drives wins. Tie goes to one extra drive each.</li></ul></div>
+<div class="rule"><h3>Teams and match play</h3><ul><li>8 established teams, 8 players each, 64 carded players.</li><li>Solo: you flick a full drive up, then the computer flicks its full drive down on the same table physics.</li><li>Pass and Play: two players alternate drives on one phone.</li><li>Match code is ready for a future online room.</li><li>Most points after equal drives wins. Tie goes to one extra drive each.</li></ul></div>
 <div class="rule"><h3>Season and opponents</h3><ul><li>16 weeks against the other 7 established teams in Season.</li><li>Each game is 4 quarters of drives from squad ratings.</li><li>Playoffs: Quarterfinal, Semifinal, Cafeteria Final.</li><li>Opponent rating and style are locked in the opponents list.</li></ul></div>
 <div class="rule"><h3>Stats</h3><ul><li>Power is flick distance. Control is accuracy.</li><li>Nerve is pressure play. Kick is finger goalpost accuracy.</li><li>OVR is the average of the four ratings.</li><li>Salary rises with OVR, so the cap forces choices.</li></ul></div>
 </div></div>
@@ -241,7 +257,7 @@ table{font-size:12px}th,td{padding:6px}}
 
 <a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow@gmail.com</span></a>
 </div>
-<footer>THE CAFETERIA LEAGUE build CL8 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
+<footer>THE CAFETERIA LEAGUE build CL9 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
 <div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -286,6 +302,34 @@ fillFirst.forEach((f,i)=>{
  p.career=[0,1,2].map(y=>{let g=ri(6,14),flk=g*ri(4,9),td=ri(2,18);return{season:2023+y,g,flk,td,toh:Math.round(td/flk*1000)/10,oob:ri(1,16),fg:ri(40,92),av:ri(1,12)}});
  p.hof=Math.min(99,Math.max(1,p.rating-30+ri(0,14))); players.push(p);
 });
+/* CL9 position specialization: move 8 points into the chair primary stat. */
+const primaryStat={"Lead Flicker":"control","Edge Specialist":"nerve","Thumb Kicker":"kick","Table Defender":"power"};
+players.forEach(p=>{
+ let prim=primaryStat[p.role],others=["power","control","nerve","kick"].filter(k=>k!==prim);
+ let weak=others.sort((a,b)=>p[a]-p[b])[0],move=Math.min(8,99-p[prim],p[weak]-40);
+ if(move>0){p[prim]+=move;p[weak]-=move}
+ p.rating=Math.round((p.power+p.control+p.nerve+p.kick)/4);
+ p.salary=p.rating>=88?5:p.rating>=80?4:p.rating>=72?3:2;
+ p.tier=p.rating>=90?"legend":p.rating>=82?"star":p.rating>=74?"pro":"rookie";
+});
+/* CL9 chair balance: legends average about 76.5 OVR and bench about 68.5 in every chair,
+   primary stat centered near 82, so no chair is the cheap or stacked chair. */
+roles.forEach(role=>{
+ [["legend",76.5],["bench",68.5]].forEach(([kind,target])=>{
+  let group=players.filter(p=>p.role===role&&(kind==="legend"?p.id<32:p.id>=32));
+  let avg=group.reduce((a,p)=>a+p.rating,0)/group.length,delta=Math.round(target-avg);
+  group.forEach(p=>{["power","control","nerve","kick"].forEach(k=>p[k]=Math.max(40,Math.min(99,p[k]+delta)))});
+ });
+});
+players.forEach(p=>{
+ let prim=primaryStat[p.role],others=["power","control","nerve","kick"].filter(k=>k!==prim);
+ let weak=others.sort((a,b)=>p[a]-p[b])[0],want=82-p[prim];
+ let move=want>0?Math.min(want,p[weak]-40):Math.max(want,-(99-p[weak]));
+ p[prim]+=move;p[weak]-=move;
+ p.rating=Math.round((p.power+p.control+p.nerve+p.kick)/4);
+ p.salary=p.rating>=88?5:p.rating>=80?4:p.rating>=72?3:2;
+ p.tier=p.rating>=90?"legend":p.rating>=82?"star":p.rating>=74?"pro":"rookie";
+});
 /* Established rosters: snake by role so every team gets one of each chair, balanced. */
 roles.forEach((role,ri2)=>{
  let legends=players.filter(p=>p.id<32&&p.role===role).sort((a,b)=>b.rating-a.rating);
@@ -311,8 +355,10 @@ let myTeamIdx=(saved.myTeamIdx>=0&&saved.myTeamIdx<8)?saved.myTeamIdx:7;
 let oppTeamIdx=(saved.oppTeamIdx>=0&&saved.oppTeamIdx<8&&saved.oppTeamIdx!==myTeamIdx)?saved.oppTeamIdx:5;
 let flickStats=saved.flickStats||oldSaved.flickStats||{flicks:0,td:0,oob:0,fgAtt:0,fgMade:0,points:0};
 let selSlot=squad.indexOf(null); if(selSlot<0)selSlot=0;
+let lineupSwaps=Array.isArray(saved.lineupSwaps)?saved.lineupSwaps:[];
+lineupSwaps.forEach(x=>{if(Array.isArray(x))toggleStarter(x[0],x[1],false)});
 let dealt=[];
-function save(){try{localStorage.setItem("cafeteriaLeague6",JSON.stringify({squad,rerolls,season,flickStats,myTeamIdx,oppTeamIdx}))}catch(e){}}
+function save(){try{localStorage.setItem("cafeteriaLeague6",JSON.stringify({squad,rerolls,season,flickStats,myTeamIdx,oppTeamIdx,lineupSwaps}))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function capUsed(){return squad.filter(x=>x!==null).reduce((a,id)=>a+players[id].salary,0)}
 function chemistry(){let c={};squad.filter(x=>x!==null).forEach(id=>c[players[id].era]=(c[players[id].era]||0)+1);let e=Object.entries(c).find(x=>x[1]>=3);return e?e[0]:null}
@@ -507,14 +553,55 @@ $("#shareSeason").onclick=async()=>{if(!season)return;let t=season.teams.find(x=
  await navigator.clipboard.writeText(txt);alert("Result copied.")};
 /* CL8 teams and table match */
 let match={mode:"solo",active:true,turn:"you",you:0,opp:0,youDrives:0,oppDrives:0,maxDrives:4,over:false,code:""};
-function matchCode(){return "CL8-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
+let cpuTimer=null,turnToken=0,movingOwner=null;
+function clearCpu(){if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null}}
+function isCpuTurn(){return match.mode==="solo"&&match.turn==="cpu"&&!match.over}
+function attackDir(){return (match.turn==="you"||match.mode==="practice")?-1:1}
+function scheduleCpu(delay){clearCpu();let tok=turnToken;cpuTimer=setTimeout(()=>{cpuTimer=null;if(tok!==turnToken)return;cpuFlick()},delay||900)}
+function refreshTeam(t){t.roster=players.filter(p=>p.teamIdx===TEAMS.indexOf(t)).sort((a,b)=>(b.starter-a.starter)||(roles.indexOf(a.role)-roles.indexOf(b.role)));t.starters=t.roster.filter(p=>p.starter);t.bench=t.roster.filter(p=>!p.starter);t.rating=Math.round(t.roster.reduce((a,p)=>a+p.rating,0)/t.roster.length);t.starterRating=Math.round(t.starters.reduce((a,p)=>a+p.rating,0)/t.starters.length)}
+function toggleStarter(teamIdx,roleIdx,record){
+ let t=TEAMS[teamIdx];if(!t||!roles[roleIdx])return false;
+ let st=t.starters.find(p=>p.role===roles[roleIdx]),bn=t.bench.find(p=>p.role===roles[roleIdx]);
+ if(!st||!bn)return false;st.starter=false;bn.starter=true;refreshTeam(t);
+ if(record!==false){let k=lineupSwaps.findIndex(x=>x[0]===teamIdx&&x[1]===roleIdx);if(k>=0)lineupSwaps.splice(k,1);else lineupSwaps.push([teamIdx,roleIdx]);save()}
+ return true;
+}
+function canSwap(){return !moving&&!kickMode&&flick===1&&!match.over&&!isCpuTurn()}
+window.swapLineup=(teamIdx,roleIdx)=>{
+ if(!canSwap()){alert("Swaps are locked mid drive. Swap before a drive or between drives.");return}
+ let before=TEAMS[teamIdx].starters.find(p=>p.role===roles[roleIdx]);
+ if(toggleStarter(teamIdx,roleIdx,true)){
+  let after=TEAMS[teamIdx].starters.find(p=>p.role===roles[roleIdx]);
+  log.push("🔁 "+TEAMS[teamIdx].name+" swap at "+roles[roleIdx]+": "+after.name+" starts, "+before.name+" to bench.");
+  $("#box").textContent=log.slice(-12).join("\n");
+  renderTeams();renderPlayers();renderMatch();drawTable();
+ }
+};
+function renderLineup(){
+ let el=$("#lineupOut");if(!el)return;
+ let teamIdx=(match.mode==="pass"&&match.turn==="opp")?oppTeamIdx:myTeamIdx,t=TEAMS[teamIdx],open=canSwap();
+ $("#swapNote").textContent=isCpuTurn()?"CPU turn. Swaps locked until your next drive.":open?"Swaps open now, before this drive. Tap SWAP to trade starter and bench in that chair.":"Drive in progress. Swaps reopen between drives.";
+ el.innerHTML=roles.map((r,i)=>{let st=t.starters.find(p=>p.role===r),bn=t.bench.find(p=>p.role===r);
+ return `<div class="lineup-row"><div><b>${esc(r)}: ${esc(st.name)} ${st.rating}</b><span>Bench: ${esc(bn.name)} ${bn.rating} · ${esc(primaryStat[r])} ${st[primaryStat[r]]}</span></div><button ${open?"":"disabled"} onclick="swapLineup(${teamIdx},${i})">⇅ SWAP</button></div>`}).join("");
+}
+function renderBalanceAudit(){
+ let el=$("#balanceAudit");if(!el)return;
+ let rows=roles.map(r=>{let all=players.filter(p=>p.role===r),leg=all.filter(p=>p.id<32),bn=all.filter(p=>p.id>=32),prim=primaryStat[r];
+ let avg=a=>Math.round(a.reduce((x,p)=>x+p.rating,0)/a.length*10)/10;
+ let pavg=Math.round(all.reduce((x,p)=>x+p[prim],0)/all.length*10)/10;
+ let sal=Math.round(leg.reduce((x,p)=>x+p.salary,0)/leg.length*100)/100;
+ return `<tr><td><b>${esc(r)}</b></td><td>${all.length}</td><td>${avg(all)}</td><td>${avg(leg)}</td><td>${avg(bn)}</td><td>${esc(prim)} ${pavg}</td><td>$${sal}</td></tr>`}).join("");
+ let tr=TEAMS.map(t=>t.rating);
+ el.innerHTML=`<table class="audit"><tr><th>Chair</th><th>Players</th><th>OVR</th><th>Legends</th><th>Bench</th><th>Primary avg</th><th>Draft $ avg</th></tr>${rows}</table><p style="color:var(--mut);line-height:1.5">Team rating range: <b>${Math.min(...tr)} to ${Math.max(...tr)}</b>. Starter rating range: <b>${Math.min(...TEAMS.map(t=>t.starterRating))} to ${Math.max(...TEAMS.map(t=>t.starterRating))}</b>.</p>`;
+}
+function matchCode(){return "CL9-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
 function renderTeams(){
  $("#teamGrid").innerHTML=TEAMS.map((t,i)=>`<div class="team-card ${i===myTeamIdx?"me":""}">
  <div class="team-head"><span class="team-crest" style="background:${t.color}">${t.short}</span><div><b style="font-size:19px">${esc(t.name)}</b><div class="sub">${esc(t.style)} · Rating <b>${t.rating}</b> · Starters ${t.starterRating}</div></div></div>
  <div class="swatches"><i style="background:${t.color}"></i><i style="background:${t.color2}"></i></div>
  <p class="sub" style="margin:6px 0">${esc(t.identity)}<br><b>“${esc(t.motto)}”</b> · ${esc(t.home)}</p>
- <h3 style="margin:10px 0 4px">Starters</h3><div class="roster">${t.starters.map(p=>`<button onclick="openPlayer(${p.id})"><span>#${p.num} ${esc(p.name)} · ${esc(p.role)}</span><b>${p.rating}</b></button>`).join("")}</div>
- <h3 style="margin:10px 0 4px">Bench</h3><div class="roster">${t.bench.map(p=>`<button class="bench" onclick="openPlayer(${p.id})"><span>#${p.num} ${esc(p.name)} · ${esc(p.role)}</span><b>${p.rating}</b></button>`).join("")}</div>
+ <h3 style="margin:10px 0 4px">Starters</h3><div class="roster">${t.starters.map(p=>`<div class="roster-row"><button onclick="openPlayer(${p.id})"><span>#${p.num} ${esc(p.name)} · ${esc(p.role)}</span><b>${p.rating}</b></button>${i===myTeamIdx?`<button class="swapbtn" onclick="swapLineup(${i},${roles.indexOf(p.role)})">⇅ SWAP</button>`:""}</div>`).join("")}</div>
+ <h3 style="margin:10px 0 4px">Bench</h3><div class="roster">${t.bench.map(p=>`<div class="roster-row"><button class="bench" onclick="openPlayer(${p.id})"><span>#${p.num} ${esc(p.name)} · ${esc(p.role)}</span><b>${p.rating}</b></button>${i===myTeamIdx?`<button class="swapbtn" onclick="swapLineup(${i},${roles.indexOf(p.role)})">⇅ SWAP</button>`:""}</div>`).join("")}</div>
  <div class="btnrow"><button class="${i===myTeamIdx?"gold":""}" onclick="pickMyTeam(${i})">${i===myTeamIdx?"YOUR TEAM":"PLAY AS"}</button><button onclick="challengeTeam(${i})">CHALLENGE</button></div>
  </div>`).join("");
  let opts=TEAMS.map((t,i)=>`<option value="${i}">${esc(t.name)} (${t.rating})</option>`).join("");
@@ -526,13 +613,20 @@ window.challengeTeam=i=>{if(i===myTeamIdx){alert("That is your team. Pick anothe
 function turnName(){return match.mode==="practice"?"Practice":match.turn==="you"?"Your drive, "+TEAMS[myTeamIdx].name:match.mode==="pass"?"Player 2 drive, "+TEAMS[oppTeamIdx].name:"Computer drive, "+TEAMS[oppTeamIdx].name}
 function renderMatch(){
  let me=TEAMS[myTeamIdx],op=TEAMS[oppTeamIdx];
- $("#matchBug").innerHTML=`<div class="t"><div class="nm">${esc(me.name)}</div><div class="n">${match.you}</div><div class="sub">${match.youDrives}/${match.maxDrives} drives</div></div><div style="font-weight:900;color:var(--gold)">${match.mode==="practice"?"PRACTICE":match.over?"FINAL":"VS"}</div><div class="t"><div class="nm">${esc(op.name)}${match.mode==="solo"?" · CPU":match.mode==="pass"?" · Player 2":""}</div><div class="n">${match.opp}</div><div class="sub">${match.oppDrives}/${match.maxDrives} drives</div></div>`;
- $("#turnBanner").textContent=match.over?(match.you===match.opp?"Match tied. Start a rematch.":(match.you>match.opp?me.name+" win the match.":op.name+" win the match.")):turnName()+". "+(match.mode==="solo"&&match.turn==="cpu"?"Watch the computer flick.":"Flick when ready.");
- match.code=matchCode();
+ let cpu=isCpuTurn(),p2=match.mode==="pass"&&match.turn==="opp";
+ $("#matchBug").innerHTML=`<div class="t"><div class="nm">${match.turn==="you"?"🏈 ":""}${esc(me.name)} · YOU ↑</div><div class="n">${match.you}</div><div class="sub">${match.youDrives}/${match.maxDrives} drives</div></div><div style="font-weight:900;color:var(--gold)">${match.mode==="practice"?"PRACTICE":match.over?"FINAL":"VS"}</div><div class="t"><div class="nm">${match.turn!=="you"&&!match.over?"🏈 ":""}${esc(op.name)}${match.mode==="solo"?" · CPU ↓":match.mode==="pass"?" · Player 2 ↓":""}</div><div class="n">${match.opp}</div><div class="sub">${match.oppDrives}/${match.maxDrives} drives</div></div>`;
+ let banner=$("#turnBanner");
+ banner.className="turn-banner "+(cpu?"cpu":"yours");
+ banner.textContent=match.over?(match.you===match.opp?"FINAL. Match tied. Start a rematch.":(match.you>match.opp?"FINAL. "+me.name+" win the match.":"FINAL. "+op.name+" win the match.")):cpu?"CPU TURN. Computer attacks DOWN ↓. Your input is locked.":p2?"PLAYER 2 TURN. Attack DOWN ↓, pull up to flick.":"YOUR TURN. Attack UP ↑. Computer is waiting and cannot move your ball.";
+ $("#dirYou").textContent="YOU ATTACK UP ↑";
+ $("#dirCpu").textContent=match.mode==="pass"?"PLAYER 2 ATTACKS DOWN ↓":"CPU ATTACKS DOWN ↓";
+ let rb=$("#newDrive");if(rb)rb.disabled=cpu||moving;
+ match.code=matchCode();renderLineup();
 }
 function startMatch(){
+ clearCpu();turnToken++;moving=false;movingOwner=null;drag=null;
  match={mode:$("#matchMode").value,active:true,turn:"you",you:0,opp:0,youDrives:0,oppDrives:0,maxDrives:+$("#matchLen").value,over:false,code:""};
- score=0;drive=0;log=[`🏈 Match start. ${TEAMS[myTeamIdx].name} vs ${TEAMS[oppTeamIdx].name}. ${match.mode==="solo"?"Computer flicks back.":match.mode==="pass"?"Pass and play, alternate drives.":"Practice drives."}`];
+ score=0;drive=0;log=[`🏈 Match start. ${TEAMS[myTeamIdx].name} attack UP. ${TEAMS[oppTeamIdx].name} attack DOWN. YOUR TURN first, computer waiting.`];
  $("#box").textContent=log.join("\n");newDrive();renderMatch();
 }
 $("#startMatch").onclick=startMatch;
@@ -573,10 +667,10 @@ const DPR=Math.min(2,window.devicePixelRatio||1);cv.width=600*DPR;cv.height=840*
 let ball={x:300,y:720,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]},drag=null,drive=1,flick=1,score=0,kickMode=false,log=[],moving=false,keyAim={angle:0,power:.55},rings=[],lastFrame=0,accum=0,tilt=0;
 function newTilt(){tilt=Math.random()*2-1}
 function tiltLabel(){if(Math.abs(tilt)<.33)return"Tilt: calm";let a=tilt<0?"←":"→";return"Tilt: "+a.repeat(Math.abs(tilt)>.72?2:1)}
-function aimVector(p){let dx=ball.x-p.x,dy=ball.y-p.y;if(dy>-16)return null;let pull=Math.min(260,Math.hypot(dx,dy));if(pull<30)return null;let angle=Math.max(-.85,Math.min(.85,Math.atan2(dx,-dy)));let pw=pull/260;let speed=3+Math.pow(pw,1.25)*30;return{vx:Math.sin(angle)*speed,vy:-Math.cos(angle)*speed,pull,pw,angle}}
+function aimVector(p){let dir=attackDir(),dx=ball.x-p.x,along=(p.y-ball.y)*(-dir);if(along<16)return null;let pull=Math.min(260,Math.hypot(dx,along));if(pull<30)return null;let angle=Math.max(-.85,Math.min(.85,Math.atan2(dx,along)));let pw=pull/260;let speed=3+Math.pow(pw,1.25)*30;return{vx:Math.sin(angle)*speed,vy:dir*Math.cos(angle)*speed,pull,pw,angle,dir}}
 function launchState(a,wobble){
  let angle=a.angle,pw=a.pw;
- if(wobble){angle+=(Math.random()-.5)*.12*pw;pw*=1+(Math.random()-.5)*.07;let speed=3+Math.pow(Math.max(.05,pw),1.25)*30;a={...a,vx:Math.sin(angle)*speed,vy:-Math.cos(angle)*speed,angle,pw}}
+ if(wobble){angle+=(Math.random()-.5)*.12*pw;pw*=1+(Math.random()-.5)*.07;let speed=3+Math.pow(Math.max(.05,pw),1.25)*30;a={...a,vx:Math.sin(angle)*speed,vy:(a.dir||attackDir())*Math.cos(angle)*speed,angle,pw}}
  return{x:ball.x,y:ball.y,z:0,vx:a.vx,vy:a.vy,vz:1+a.pw*2.4,rot:0,rotVel:a.angle*.05,curve:tilt*.018+a.angle*a.pw*.012,trail:[]}}
 function physicsStep(s){
  const speed=Math.hypot(s.vx,s.vy);if(speed<.22&&s.z<=0){s.vx=0;s.vy=0;return false}
@@ -588,7 +682,7 @@ function physicsStep(s){
  if(s.z>0||s.vz>0){s.z+=s.vz;s.vz-=.42;if(s.z<=0){s.z=0;if(Math.abs(s.vz)>1.15){s.vz=-s.vz*.22;s.vx*=.78;s.vy*=.78;if(s===ball)rings.push({x:s.x,y:s.y,r:8,a:.55})}else s.vz=0}}
  if(s.x<64&&s.vx<0){s.x=64;s.vx=-s.vx*.30;s.vy*=.82;s.rotVel*=-.6}
  if(s.x>536&&s.vx>0){s.x=536;s.vx=-s.vx*.30;s.vy*=.82;s.rotVel*=-.6}
- if(kickMode){[262,338].forEach(px=>{const dx=s.x-px;if(Math.abs(dx)<24&&s.y<150&&s.y>-8){s.x=px+(dx<0?-24:24);s.vx=(dx<0?-1:1)*Math.max(1.2,Math.abs(s.vx)*.45)}})}
+ if(kickMode){let inPosts=attackDir()<0?(s.y<150&&s.y>-8):(s.y>690&&s.y<848);if(inPosts)[262,338].forEach(px=>{const dx=s.x-px;if(Math.abs(dx)<24){s.x=px+(dx<0?-24:24);s.vx=(dx<0?-1:1)*Math.max(1.2,Math.abs(s.vx)*.45)}})}
  return Math.hypot(s.vx,s.vy)>=.22||s.z>0;
 }
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
@@ -612,17 +706,23 @@ function drawTable(){
  // Touchdown edge: hang over the lip, do not fly off it.
  let ez=ctx.createLinearGradient(0,0,0,56);ez.addColorStop(0,"#450a0a");ez.addColorStop(.55,"#b91c1c");ez.addColorStop(1,"#ef4444");ctx.fillStyle=ez;rr(36,4,528,52,14);ctx.fill();
  ctx.save();rr(36,4,528,52,14);ctx.clip();ctx.fillStyle="rgba(255,255,255,.14)";for(let x=-40;x<640;x+=52){ctx.beginPath();ctx.moveTo(x,56);ctx.lineTo(x+26,0);ctx.lineTo(x+43,0);ctx.lineTo(x+17,56);ctx.fill()}ctx.restore();
- ctx.fillStyle="#fff";ctx.font="900 19px Georgia,serif";ctx.textAlign="center";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=4;ctx.fillText(kickMode?"FINGER GOALPOST KICK":"HANG IT OVER THE EDGE",300,37);ctx.shadowBlur=0;
+ ctx.fillStyle="#fff";ctx.font="900 19px Georgia,serif";ctx.textAlign="center";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=4;let dirNow=attackDir();
+ ctx.fillText(kickMode&&dirNow<0?"FINGER GOALPOST KICK":dirNow<0?"YOU ATTACK UP ↑ HANG IT HERE":"CPU END · YOU DEFEND THIS EDGE",300,37);ctx.shadowBlur=0;
+ let bz=ctx.createLinearGradient(0,784,0,840);bz.addColorStop(0,dirNow>0?"#ef4444":"#14532d");bz.addColorStop(1,dirNow>0?"#450a0a":"#052e16");ctx.fillStyle=bz;rr(36,784,528,52,14);ctx.fill();
+ ctx.fillStyle="#fff";ctx.font="900 19px Georgia,serif";ctx.textAlign="center";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=4;
+ ctx.fillText(kickMode&&dirNow>0?"FINGER GOALPOST KICK":dirNow>0?(match.mode==="pass"?"PLAYER 2 ATTACKS DOWN ↓ HANG IT HERE":"CPU ATTACKS DOWN ↓ HANG IT HERE"):"YOUR END · START HERE, ATTACK UP ↑",300,817);ctx.shadowBlur=0;
+ ctx.save();ctx.globalAlpha=.9;ctx.fillStyle=dirNow<0?"#4ade80":"#38bdf8";ctx.font="900 30px Arial";ctx.textAlign="center";
+ ctx.fillText(dirNow<0?"↑":"↓",74,dirNow<0?150:700);ctx.fillText(dirNow<0?"↑":"↓",526,dirNow<0?150:700);ctx.restore();
  ctx.fillStyle="#ffd166";ctx.fillRect(36,54,528,4);
- if(kickMode){[252,328].forEach(x=>{let skin=ctx.createLinearGradient(x,0,x+20,0);skin.addColorStop(0,"#b7794c");skin.addColorStop(.45,"#e8b98a");skin.addColorStop(1,"#9a5b32");ctx.fillStyle=skin;ctx.strokeStyle="#6b3a1d";ctx.lineWidth=2;rr(x,-4,20,150,10);ctx.fill();ctx.stroke();ctx.fillStyle="#f5d0c5";rr(x+4,2,12,22,6);ctx.fill();ctx.strokeStyle="rgba(107,58,29,.45)";[46,86].forEach(y=>{ctx.beginPath();ctx.moveTo(x+2,y);ctx.lineTo(x+18,y);ctx.stroke()})});ctx.fillStyle="#e8b98a";rr(252,136,96,14,7);ctx.fill();ctx.strokeStyle="#6b3a1d";ctx.stroke()}
+ if(kickMode){let down=attackDir()>0,py=down?694:-4;[252,328].forEach(x=>{let skin=ctx.createLinearGradient(x,0,x+20,0);skin.addColorStop(0,"#b7794c");skin.addColorStop(.45,"#e8b98a");skin.addColorStop(1,"#9a5b32");ctx.fillStyle=skin;ctx.strokeStyle="#6b3a1d";ctx.lineWidth=2;rr(x,py,20,150,10);ctx.fill();ctx.stroke();ctx.fillStyle="#f5d0c5";rr(x+4,down?816:2,12,22,6);ctx.fill();ctx.strokeStyle="rgba(107,58,29,.45)";[46,86].forEach(y=>{ctx.beginPath();ctx.moveTo(x+2,py+y);ctx.lineTo(x+18,py+y);ctx.stroke()})});ctx.fillStyle="#e8b98a";rr(252,down?690:136,96,14,7);ctx.fill();ctx.strokeStyle="#6b3a1d";ctx.stroke()}
  rings=rings.filter(r=>r.a>0);rings.forEach(r=>{ctx.strokeStyle=`rgba(255,209,102,${r.a})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.38,0,0,7);ctx.stroke();r.r+=1.8;r.a-=.035});
  if(ball.trail)ball.trail.forEach((p,i)=>{ctx.globalAlpha=i/ball.trail.length*.28;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(p.x,p.y,3+i*.12,0,7);ctx.fill()});ctx.globalAlpha=1;
  if(drag){let a=aimVector(drag);
   ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=3;ctx.setLineDash([6,7]);ctx.beginPath();ctx.moveTo(ball.x,ball.y);ctx.lineTo(drag.x,drag.y);ctx.stroke();ctx.setLineDash([]);
-  if(!a){ctx.fillStyle="rgba(0,0,0,.76)";rr(150,796,300,26,13);ctx.fill();ctx.fillStyle="#ffd166";ctx.font="bold 14px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText("PULL DOWN FARTHER",300,814)}
+  if(!a){ctx.fillStyle="rgba(0,0,0,.76)";rr(150,796,300,26,13);ctx.fill();ctx.fillStyle="#ffd166";ctx.font="bold 14px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText(attackDir()<0?"PULL DOWN FARTHER":"PULL UP FARTHER",300,814)}
   else{
    // Launch direction only. No stop point, no TD label: feel it.
-   for(let i=1;i<=7;i++){let d=i*17;ctx.globalAlpha=1-i*.13;ctx.fillStyle="#ffd166";ctx.beginPath();ctx.arc(ball.x+Math.sin(a.angle)*d,ball.y-Math.cos(a.angle)*d,5.2-i*.45,0,7);ctx.fill()}ctx.globalAlpha=1;
+   for(let i=1;i<=7;i++){let d=i*17;ctx.globalAlpha=1-i*.13;ctx.fillStyle="#ffd166";ctx.beginPath();ctx.arc(ball.x+Math.sin(a.angle)*d,ball.y+a.dir*Math.cos(a.angle)*d,5.2-i*.45,0,7);ctx.fill()}ctx.globalAlpha=1;
    ctx.fillStyle="rgba(0,0,0,.72)";rr(150,792,300,30,15);ctx.fill();ctx.fillStyle=a.pw>.85?"#ef4444":a.pw>.58?"#f5b301":"#22c55e";rr(156,798,288*a.pw,18,9);ctx.fill();ctx.fillStyle="#fff";ctx.font="900 13px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText(a.pw>.85?"MAX: WOBBLE!":a.pw>.58?"FIRM":"SOFT",300,812)}}
  const lift=ball.z*.55,scale=1+ball.z/260;
  ctx.save();ctx.translate(ball.x+8+ball.z*.18,ball.y+12);ctx.rotate(ball.rot);ctx.scale(scale,scale*.42);ctx.fillStyle="rgba(0,0,0,.38)";ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(26,22);ctx.lineTo(-26,22);ctx.closePath();ctx.fill();ctx.restore();
@@ -638,18 +738,24 @@ function drawTable(){
  $("#flickStatus").textContent=`${turnName()} · Drive ${drive} · ${kickMode?"Extra point kick":"Flick "+flick+" of 4"} · ${TEAMS[myTeamIdx].short} ${match.you} · ${TEAMS[oppTeamIdx].short} ${match.opp} · ${tiltLabel()}`;
 }
 function pos(e){let r=cv.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*600/r.width,y:(t.clientY-r.top)*840/r.height}}
-cv.addEventListener("pointerdown",e=>{if(moving||match.over||(match.mode==="solo"&&match.turn==="cpu"))return;e.preventDefault();drag=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}drawTable()});
+cv.addEventListener("pointerdown",e=>{if(moving||match.over||isCpuTurn())return;e.preventDefault();drag=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}drawTable()});
 cv.addEventListener("pointermove",e=>{if(drag){e.preventDefault();drag=pos(e);drawTable()}});
-function releaseFlick(p){let a=aimVector(p);drag=null;if(!a){drawTable();return false}ball=launchState(a,true);moving=true;lastFrame=0;accum=0;requestAnimationFrame(animate);return true}
+function releaseFlick(p,owner){
+ owner=owner||"you";
+ if(owner==="cpu"&&!isCpuTurn())return false;
+ if(owner!=="cpu"&&isCpuTurn())return false;
+ if(moving||match.over)return false;
+ let a=aimVector(p);drag=null;if(!a){drawTable();return false}
+ ball=launchState(a,true);moving=true;movingOwner=owner;renderMatch();lastFrame=0;accum=0;requestAnimationFrame(animate);return true}
 cv.addEventListener("pointerup",e=>{if(drag)releaseFlick(pos(e))});
 cv.addEventListener("pointercancel",()=>{drag=null;drawTable()});
-document.addEventListener("keydown",e=>{if($("#tab-flick").hidden||moving||match.over||(match.mode==="solo"&&match.turn==="cpu"))return;
+document.addEventListener("keydown",e=>{if($("#tab-flick").hidden||moving||match.over||isCpuTurn())return;
  if(e.key==="ArrowLeft")keyAim.angle=Math.max(-.85,keyAim.angle-.07);
  else if(e.key==="ArrowRight")keyAim.angle=Math.min(.85,keyAim.angle+.07);
  else if(e.key==="ArrowUp")keyAim.power=Math.min(1,keyAim.power+.04);
  else if(e.key==="ArrowDown")keyAim.power=Math.max(.14,keyAim.power-.04);
- else if(e.key===" "){e.preventDefault();let pull=keyAim.power*260;releaseFlick({x:ball.x-Math.sin(keyAim.angle)*pull,y:ball.y+Math.cos(keyAim.angle)*pull});return}
- else return;e.preventDefault();let pull=keyAim.power*260;drag={x:ball.x-Math.sin(keyAim.angle)*pull,y:ball.y+Math.cos(keyAim.angle)*pull};drawTable()});
+ else if(e.key===" "){e.preventDefault();let pull=keyAim.power*260;releaseFlick({x:ball.x-Math.sin(keyAim.angle)*pull,y:ball.y-attackDir()*Math.cos(keyAim.angle)*pull});return}
+ else return;e.preventDefault();let pull=keyAim.power*260;drag={x:ball.x-Math.sin(keyAim.angle)*pull,y:ball.y-attackDir()*Math.cos(keyAim.angle)*pull};drawTable()});
 function animate(ts){
  if(!lastFrame)lastFrame=ts;accum+=Math.min(50,ts-lastFrame);lastFrame=ts;let alive=true;
  while(accum>=16.667){accum-=16.667;ball.trail.push({x:ball.x,y:ball.y-ball.z*.55});if(ball.trail.length>18)ball.trail.shift();alive=physicsStep(ball);if(!alive)break}
@@ -657,69 +763,79 @@ function animate(ts){
 }
 function settle(){
  moving=false;flickStats.flicks++;
- let isCpu=match.mode==="solo"&&match.turn==="cpu";
- let isP2=match.mode==="pass"&&match.turn==="opp";
+ let owner=movingOwner||(isCpuTurn()?"cpu":match.turn);movingOwner=null;
+ let isCpu=owner==="cpu";
+ let isP2=match.mode==="pass"&&owner==="opp";
  let team=isCpu||isP2?TEAMS[oppTeamIdx]:TEAMS[myTeamIdx];
- let active=(isCpu||isP2)?team.starters[0].name:(squad[0]!==null?players[squad[0]].name:team.starters[0].name);
+ let activePlayer=team.starters.find(p=>p.role===(kickMode?"Thumb Kicker":"Lead Flicker"))||team.starters[0];
+ let active=activePlayer.name;
+ let dir=isCpu||isP2?1:-1;
  let ended=false,pts=0;
  if(kickMode){
-   flickStats.fgAtt++;let good=ball.x>280&&ball.x<320&&ball.y<120;
-   if(good){pts=1;flickStats.fgMade++;flickStats.points+=1;log.push(`✅ ${active} splits the fingers for ${team.name}. +1`)}else log.push(`❌ ${team.name} kick ${ball.y>=150?"short":"wide"}. No point.`);
+   flickStats.fgAtt++;let good=ball.x>280&&ball.x<320&&(dir<0?ball.y<120:ball.y>720);
+   if(good){pts=1;flickStats.fgMade++;flickStats.points+=1;log.push(`✅ ${active} splits the fingers for ${team.name}. +1`)}else log.push(`❌ ${team.name} kick ${(dir<0?ball.y>=150:ball.y<=690)?"short":"wide"}. No point.`);
    kickMode=false;ended=true;newDrive(false);
- }else if(ball.y>=22&&ball.y<=54&&ball.x>76&&ball.x<524){
-   pts=6;flickStats.td++;flickStats.points+=6;log.push(`🏈 TOUCHDOWN OVERHANG by ${active} for ${team.name}! +6. Kick coming.`);kickMode=true;ball={x:300,y:540,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};newTilt();
- }else if(ball.x<40||ball.x>560||ball.y<10||ball.y>812){
+ }else if(((dir<0&&ball.y>=22&&ball.y<=54)||(dir>0&&ball.y>=786&&ball.y<=818))&&ball.x>76&&ball.x<524){
+   pts=6;flickStats.td++;flickStats.points+=6;log.push(`🏈 TOUCHDOWN OVERHANG by ${active} for ${team.name}! +6. Kick coming.`);kickMode=true;ball={x:300,y:dir<0?540:300,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};newTilt();
+ }else if(ball.x<40||ball.x>560||(dir<0?(ball.y<10||ball.y>812):(ball.y>830||ball.y<28))){
    flickStats.oob++;log.push(`💨 ${team.name} off the table. Turnover.`);ended=true;newDrive(false);
  }else{
-   log.push(`📐 ${team.name} flick ${flick} stops at the ${Math.max(0,Math.round((800-ball.y)/7.46))}-inch line.`);
+   log.push(`📐 ${team.name} flick ${flick} stops ${Math.max(0,Math.round((dir<0?ball.y-54:786-ball.y)/7.46))} inches from the ${dir<0?"top":"bottom"} edge.`);
    if(flick>=4){log.push(team.name+" drive stalls. Turnover on downs.");ended=true;newDrive(false)}else{flick++;newTilt()}
  }
  if(match.mode!=="practice"){
-   if(match.turn==="you"){match.you+=pts;score=match.you}else{match.opp+=pts}
+   if(owner==="you"){match.you+=pts;score=match.you}else{match.opp+=pts}
  }else{score+=pts;match.you=score}
  save();renderHero();
  $("#box").textContent=log.slice(-12).join("\n")+`\nCareer flick line: FLK ${flickStats.flicks} TD ${flickStats.td} OOB ${flickStats.oob} FG ${flickStats.fgMade}/${flickStats.fgAtt} PTS ${flickStats.points}`;
  renderMatch();drawTable();
  if(match.mode==="practice")return;
- if(!ended){if(isCpu)setTimeout(cpuFlick,850);return}
- if(match.turn==="you")match.youDrives++;else match.oppDrives++;
+ if(!ended){if(isCpu&&isCpuTurn())scheduleCpu(850);return}
+ if(owner==="you")match.youDrives++;else match.oppDrives++;
  if(match.youDrives>=match.maxDrives&&match.oppDrives>=match.maxDrives){
    if(match.you===match.opp){match.maxDrives++;log.push("🤝 Tied after equal drives. One extra drive each.")}
    else{match.over=true;log.push(match.you>match.opp?`🏆 ${TEAMS[myTeamIdx].name} win ${match.you} to ${match.opp}.`:`🏆 ${TEAMS[oppTeamIdx].name} win ${match.opp} to ${match.you}.`)}
  }
  if(!match.over){
-   match.turn=match.turn==="you"?"cpu":"you";
-   if(match.mode==="pass"&&match.turn==="cpu")match.turn="opp";
+   turnToken++;
+   match.turn=owner==="you"?(match.mode==="pass"?"opp":"cpu"):"you";
    log.push("➡️ "+turnName()+".");
    $("#box").textContent=log.slice(-12).join("\n");
-   if(match.mode==="solo"&&match.turn==="cpu")setTimeout(cpuFlick,950);
+   if(isCpuTurn())scheduleCpu(950);
  }
+ if(ended&&!match.over){flick=1;kickMode=false;ball={x:300,y:attackDir()<0?720:120,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};newTilt()}
  renderMatch();drawTable();
 }
 function cpuFlick(){
  if(match.mode!=="solo"||match.turn!=="cpu"||match.over||moving)return;
- let team=TEAMS[oppTeamIdx],skill=team.rating;
+ let team=TEAMS[oppTeamIdx],activeP=team.starters.find(p=>p.role===(kickMode?"Thumb Kicker":"Lead Flicker"))||team.starters[0],skill=Math.round(team.rating*.55+activeP.rating*.45);
  if(team.style.includes("Control"))skill+=3;
  if(team.style.includes("Nerve")&&match.oppDrives>=match.maxDrives-1)skill+=4;
  let err=(100-skill)/100;
  let pw,angle=(Math.random()-.5)*.52*err - tilt*.05;
  if(kickMode){pw=.87+(Math.random()-.5)*.16*err;angle=(Math.random()-.5)*.16*err}
  else{
-   let want=Math.max(90,Math.min(500,ball.y-38));
+   let want=Math.max(90,Math.min(500,802-ball.y));
    if(team.style.includes("Power"))want=Math.min(500,want*1.06);
    let table=[[.30,170],[.40,221],[.50,276],[.60,302],[.70,350],[.80,400],[.90,454],[1,501]];
    pw=1;for(let i=1;i<table.length;i++){if(want<=table[i][1]){let a=table[i-1],b=table[i];pw=a[0]+(b[0]-a[0])*(want-a[1])/(b[1]-a[1]);break}}
    pw=Math.max(.22,Math.min(1,pw+(Math.random()-.5)*.36*err));
  }
  let pull=pw*260;
- releaseFlick({x:ball.x-Math.sin(angle)*pull,y:ball.y+Math.cos(angle)*pull});
+ releaseFlick({x:ball.x-Math.sin(angle)*pull,y:ball.y-Math.cos(angle)*pull},"cpu");
 }
-function newDrive(reset=true){drive++;flick=1;kickMode=false;moving=false;drag=null;ball={x:300,y:720,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};newTilt();drawTable()}
+function newDrive(reset=true){
+ if(reset&&(isCpuTurn()||moving))return;
+ if(reset){clearCpu();turnToken++}
+ drive++;flick=1;kickMode=false;moving=false;movingOwner=null;drag=null;
+ ball={x:300,y:attackDir()<0?720:120,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};
+ newTilt();drawTable();renderMatch();
+}
 $("#newDrive").onclick=()=>newDrive();
 $("#shareBox").onclick=async()=>{await navigator.clipboard.writeText("🏈 CAFETERIA LEAGUE BOX SCORE\n"+$("#box").textContent);alert("Box score copied.")};
 newTilt();
 
 
-renderTeams();renderDraft();renderPlayers();renderSeason();startMatch();drawTable();
-window.CafeteriaLeague={build:"CL8",teams:TEAMS,players:players,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,state:()=>({ball,flick,kickMode,moving,drive,score,myTeamIdx,oppTeamIdx})} ;
+renderTeams();renderDraft();renderPlayers();renderSeason();renderBalanceAudit();startMatch();drawTable();
+window.CafeteriaLeague={build:"CL9",teams:TEAMS,players:players,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,attackDir:attackDir,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer})} ;
 </script></body></html>
