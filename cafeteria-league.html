@@ -2,174 +2,406 @@
 <title>THE CAFETERIA LEAGUE: PAPER FOOTBALL 82-0</title>
 <style>
 *{box-sizing:border-box}
-:root{--ink:#17233b;--paper:#fffaf0;--cream:#fff3d6;--gold:#f5b301;--gold2:#ffd166;--green:#14532d;--green2:#1b7a43;--red:#c0392b;--slate:#2b3038}
-body{margin:0;font-family:Verdana,Geneva,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 50% -80px,#3d4654 0,transparent 60%),linear-gradient(180deg,#23272f,#2b3038 45%,#1d2128);min-height:100vh}
-header,main{max-width:1180px;margin:auto;padding:16px}
-header{margin-top:14px;background:linear-gradient(135deg,#14532d,#1b7a43 55%,#0f3d22);color:#fff;border:3px solid var(--gold);border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.15);text-align:center;position:relative;overflow:hidden}
-header:before{content:"";position:absolute;inset:auto -10% -55% -10%;height:120px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 3px,transparent 3px 72px);transform:rotate(-2deg)}
-header>*{position:relative}
-h1{font-family:Georgia,serif;font-size:clamp(32px,6vw,62px);margin:6px 0;letter-spacing:.03em;text-shadow:0 3px 0 rgba(0,0,0,.35)}
-h2{font-family:Georgia,serif;margin:6px 0 10px;font-size:clamp(22px,3vw,30px)}h3{margin:8px 0}
-.sub{font-family:ui-monospace,monospace;font-weight:700;letter-spacing:.08em}
-header .sub{color:var(--gold2)}
-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0 4px}
-button{font:inherit;font-weight:800;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:11px 16px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .08s,filter .15s}
-button:hover{filter:brightness(1.05)}button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
-button.active,button.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:#7a5200}
-button:disabled{opacity:.45;cursor:not-allowed}
-.card{background:linear-gradient(180deg,#fffdf6,var(--paper));background-image:linear-gradient(rgba(59,130,246,.13) 1px,transparent 1px),linear-gradient(90deg,transparent 46px,rgba(239,68,68,.35) 46px,rgba(239,68,68,.35) 48px,transparent 48px),linear-gradient(180deg,#fffdf6,var(--paper));background-size:100% 28px,100% 100%,100% 100%;border:2px solid #111827;border-radius:18px;padding:18px 18px 18px 62px;margin:14px 0;box-shadow:0 12px 28px rgba(0,0,0,.35)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.slot{min-height:150px;border-top:10px solid var(--green2);position:relative}
-.slot h3{text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:var(--green)}
-.empty{opacity:.65;font-style:italic}
-table{width:100%;border-collapse:separate;border-spacing:0;font-family:ui-monospace,monospace;font-size:13px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.12)}
-th,td{border-bottom:1px solid #e5e7eb;padding:8px;text-align:right}th{background:var(--green);color:#fff;cursor:pointer;white-space:nowrap}td:first-child,th:first-child{text-align:left}
-tr:nth-child(even) td{background:#fff7e0}
-a.player{color:#9a3412;font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.pill{display:inline-block;background:#fef3c7;border:1px solid var(--gold);border-radius:999px;padding:3px 9px;margin:2px;font-family:ui-monospace,monospace;font-size:12px;font-weight:700}
-#wheel{font-family:Georgia,serif;font-weight:900;font-size:clamp(18px,3vw,24px);text-align:center;padding:28px;border:10px solid var(--gold);outline:3px dashed #fff;outline-offset:-18px;border-radius:50%;width:min(340px,85vw);height:min(340px,85vw);margin:18px auto;display:grid;place-items:center;background:conic-gradient(#fef3c7 0 45deg,#bbf7d0 45deg 90deg,#fde68a 90deg 135deg,#fecaca 135deg 180deg,#bfdbfe 180deg 225deg,#fef3c7 225deg 270deg,#bbf7d0 270deg 315deg,#fde68a 315deg);box-shadow:0 16px 34px rgba(0,0,0,.3),inset 0 0 0 6px #fff;transition:transform .7s;color:var(--ink)}
-canvas{width:min(100%,560px,calc((100dvh - 215px)*.714));height:auto;aspect-ratio:600/840;display:block;margin:auto;overscroll-behavior:none;background:#8a5a2b;border:5px solid #3f2410;border-radius:16px;box-shadow:0 16px 34px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.2);touch-action:none}
-#flickStatus{display:inline-block;background:var(--ink);color:var(--gold2);padding:8px 14px;border-radius:999px;font-family:ui-monospace,monospace}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:5;padding:18px}.modal.open{display:grid;place-items:center}
-.sheet{background:var(--paper);max-width:860px;width:100%;max-height:92vh;overflow:auto;border-radius:18px;padding:22px;border:3px solid var(--gold);box-shadow:0 20px 50px rgba(0,0,0,.5)}
-pre{white-space:pre-wrap;background:#17233b;color:#fef3c7;border:2px solid var(--gold);padding:14px;border-radius:12px;font-family:ui-monospace,monospace;line-height:1.5}
-.sponsor{display:flex;gap:14px;align-items:center;background:#111827;color:#fff;border:2px solid var(--gold);border-radius:16px;padding:12px 16px;margin:14px 0;text-decoration:none}
-.sponsor b{color:var(--gold2);letter-spacing:.08em}.sponsor span{opacity:.9}
-footer{text-align:center;color:#d1d5db;font-family:ui-monospace,monospace;padding:8px 16px 26px}
+:root{--bg:#0c1118;--panel:#141c28;--panel2:#1a2434;--line:#2a3648;--ink:#f2f5f9;--mut:#9fb0c3;--gold:#ffc531;--gold2:#ffe08a;--green:#22c55e;--green2:#14532d;--red:#ef4444;--blue:#38bdf8;--radius:18px}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:radial-gradient(1000px 520px at 85% -120px,rgba(34,197,94,.22),transparent 60%),radial-gradient(800px 460px at -10% 0,rgba(255,197,49,.14),transparent 55%),linear-gradient(180deg,#0c1118,#0a0e14);min-height:100vh;overscroll-behavior:none}
+.wrap{max-width:1180px;margin:auto;padding:0 16px 40px}
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(12,17,24,.82);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1180px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
+.mark{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:linear-gradient(145deg,#1d7a43,#0b3d22);border:2px solid var(--gold);display:grid;place-items:center;font-size:22px}
+.brand{line-height:1.05}.brand b{font-size:17px;letter-spacing:.04em}.brand span{display:block;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.22em}
+nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+button{font:inherit;font-weight:800;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:10px 16px;cursor:pointer;transition:transform .08s,filter .15s,background .15s}
+button:hover{filter:brightness(1.14)}button:active{transform:translateY(1px)}
+button.active{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231a00;border-color:#8a6500}
+button.primary{background:linear-gradient(180deg,#4ade80,#16a34a);color:#04160a;border-color:#22c55e}
+button.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231a00;border-color:#8a6500}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin:22px 0 18px;align-items:stretch}
+.hero-copy{background:linear-gradient(140deg,rgba(20,83,45,.85),rgba(20,28,40,.95) 62%);border:1px solid var(--line);border-radius:24px;padding:28px;position:relative;overflow:hidden}
+.hero-copy:before{content:"82";position:absolute;right:-8px;bottom:-46px;font-size:190px;font-weight:900;color:rgba(255,255,255,.05);line-height:1}
+.eyebrow{color:var(--gold);font-weight:900;letter-spacing:.24em;font-size:12px}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:.98;margin:10px 0;letter-spacing:-.01em}
+h1 .gold{color:var(--gold)}
+.hero-copy p{color:#d7e2ee;font-size:17px;line-height:1.55;max-width:560px;position:relative}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;position:relative}
+.cta button{padding:13px 20px;font-size:15px}
+.hero-stats{display:grid;grid-template-rows:repeat(3,1fr);gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;display:flex;flex-direction:column;justify-content:center}
+.stat b{font-size:30px;color:var(--gold)}.stat span{color:var(--mut);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;margin:16px 0}
+.panel h2{margin:0 0 6px;font-size:clamp(24px,3vw,32px)}
+.sub{color:var(--mut);line-height:1.5}
+.table-grid{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:20px;align-items:start}
+canvas{width:min(100%,560px,calc((100dvh - 215px)*.714));height:auto;aspect-ratio:600/840;display:block;margin:auto;overscroll-behavior:none;background:#8a5a2b;border:5px solid #3f2410;border-radius:16px;box-shadow:0 22px 44px rgba(0,0,0,.5);touch-action:none}
+#flickStatus{display:inline-block;background:#0a0e14;color:var(--gold2);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-family:ui-monospace,monospace;font-size:14px}
+pre{white-space:pre-wrap;background:#0a0e14;color:#d9f99d;border:1px solid var(--line);padding:14px;border-radius:14px;font-family:ui-monospace,monospace;line-height:1.55;font-size:13px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.btnrow button{flex:1;min-width:140px;padding:13px}
+details.how{color:var(--mut);line-height:1.55}details.how summary{font-weight:800;color:var(--ink);cursor:pointer;padding:6px 0}
+.mini-squad{display:grid;gap:8px;margin-top:10px}
+.mini{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.mini svg{width:40px;height:40px;border-radius:10px;flex:0 0 40px}
+.mini b{display:block}.mini span{color:var(--mut);font-size:12px}.mini .ovr{margin-left:auto;font-size:20px;font-weight:900;color:var(--gold)}
+/* player cards */
+.pcard{position:relative;border-radius:20px;overflow:hidden;border:2px solid var(--line);background:linear-gradient(180deg,var(--panel2),#101722);text-align:left;padding:0;width:100%;color:var(--ink)}
+.pcard .art{display:block;width:100%;aspect-ratio:4/3}
+.pcard .body{padding:14px 16px 16px}
+.pcard .name{font-size:20px;font-weight:900;line-height:1.1}
+.pcard .nick{color:var(--gold);font-weight:800;font-size:13px;letter-spacing:.04em}
+.pcard .meta{color:var(--mut);font-size:13px;margin:6px 0 10px;line-height:1.45}
+.ovr-badge{position:absolute;top:12px;left:12px;background:rgba(8,12,18,.85);border:2px solid var(--gold);color:#fff;border-radius:14px;padding:5px 10px;text-align:center;line-height:1}
+.ovr-badge b{font-size:26px;display:block}.ovr-badge span{font-size:10px;letter-spacing:.18em;color:var(--gold)}
+.salary-badge{position:absolute;top:12px;right:12px;background:rgba(8,12,18,.85);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-weight:900;color:#4ade80}
+.tier-legend{border-color:var(--gold);box-shadow:0 0 0 1px rgba(255,197,49,.4),0 16px 34px rgba(0,0,0,.45)}
+.tier-star{border-color:#38bdf8}.tier-pro{border-color:#4ade80}
+.bars{display:grid;gap:6px;margin-top:8px}
+.bar{display:grid;grid-template-columns:74px 1fr 28px;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.bar i{display:block;height:8px;border-radius:99px;background:#0a0e14;overflow:hidden}.bar i b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#4ade80)}
+.bar em{font-style:normal;text-align:right;color:var(--ink)}
+.trait{display:inline-block;background:rgba(255,197,49,.14);border:1px solid rgba(255,197,49,.5);color:var(--gold2);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin-top:10px}
+.pick-btn{width:100%;margin-top:12px;padding:12px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.slot{border:2px dashed var(--line);border-radius:20px;padding:16px;background:rgba(255,255,255,.02);cursor:pointer;text-align:left;color:var(--ink);width:100%}
+.slot.filled{border-style:solid;padding:0;overflow:hidden}
+.slot.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,197,49,.35)}
+.slot h3{margin:0 0 8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.slot .empty{color:var(--mut);line-height:1.5}
+.capmeter{height:14px;background:#0a0e14;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.capmeter b{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#ffc531);transition:width .3s}
+.draft-head{display:flex;gap:18px;flex-wrap:wrap;align-items:end;justify-content:space-between}
+.kpis{display:flex;gap:10px;flex-wrap:wrap}.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 14px}.kpi b{font-size:20px;color:var(--gold);display:block}.kpi span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;font-weight:800}
+/* season */
+.season-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;background:#0f1622;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:right}th{background:#0b3d22;color:#fff;font-size:12px;letter-spacing:.08em;text-transform:uppercase}td:first-child,th:first-child{text-align:left}
+tr.me td{background:rgba(255,197,49,.12);font-weight:800}
+.teamcell{display:flex;align-items:center;gap:9px}.crest{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:12px;color:#08110b;flex:0 0 30px}
+.feed{display:grid;gap:8px;max-height:520px;overflow:auto;padding-right:4px}
+.play{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.45;font-size:14px}
+.play.good{border-left-color:var(--green)}.play.bad{border-left-color:var(--red)}.play.big{border-left-color:var(--gold);background:rgba(255,197,49,.1)}
+.play b{color:var(--gold2)}
+.scorebug{display:flex;gap:10px;align-items:center;justify-content:center;background:#0a0e14;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;text-align:center}
+.scorebug .t{flex:1}.scorebug .n{font-size:38px;font-weight:900}.scorebug .nm{color:var(--mut);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.result-w{color:#4ade80;font-weight:900}.result-l{color:#f87171;font-weight:900}
+/* players */
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.tools input,.tools select{font:inherit;background:#0f1622;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:11px 16px}
+.tools input{flex:1;min-width:180px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.modal{position:fixed;inset:0;background:rgba(4,7,11,.78);display:none;z-index:30;padding:18px}.modal.open{display:grid;place-items:center}
+.sheet{background:var(--panel);max-width:760px;width:100%;max-height:92vh;overflow:auto;border-radius:22px;padding:22px;border:1px solid var(--line)}
+.sponsor{display:flex;gap:14px;align-items:center;background:#0f1622;color:#fff;border:1px solid var(--gold);border-radius:16px;padding:14px 16px;margin:16px 0;text-decoration:none}
+.sponsor b{color:var(--gold);letter-spacing:.1em}.sponsor span{color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-family:ui-monospace,monospace;padding:10px 16px 30px}
 footer a{color:var(--gold2);font-weight:800}
-body{overscroll-behavior:none}
-#flickCard{padding:14px}
-#flickCard h2{margin:2px 0 6px}
-#flickBtns{display:flex;gap:8px}#flickBtns button{flex:1;padding:13px 8px}
-details.how{margin:8px 0;font-size:14px}details.how summary{font-weight:800;cursor:pointer;padding:6px 0}
-@media(max-width:640px){header,main{padding:8px}header{margin-top:6px;border-radius:16px}h1{font-size:29px;margin:2px 0}.sub{font-size:11px}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 2px}nav button{padding:11px 6px;font-size:13px}
-.card{padding:14px;border-radius:14px}table{font-size:11px}th,td{padding:5px}
-#flickCard{padding:10px 8px}#flickStatus{font-size:13px;padding:7px 10px}
-canvas{width:min(100%,calc((100dvh - 205px)*.714));border-width:3px;border-radius:12px}
-pre{font-size:12px}}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.hero-stats{grid-template-rows:none;grid-template-columns:repeat(3,1fr)}.table-grid,.season-grid{grid-template-columns:1fr}.slots{grid-template-columns:1fr 1fr}.choices{grid-template-columns:1fr}}
+@media(max-width:640px){.wrap{padding:0 10px 30px}.topbar-in{padding:8px 10px;gap:8px}.brand b{font-size:14px}nav button{padding:8px 10px;font-size:12px}
+.hero-copy{padding:20px}.hero-stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{padding:12px}.stat b{font-size:21px}.stat span{font-size:10px}
+.panel{padding:14px;border-radius:18px}canvas{width:min(100%,calc((100dvh - 235px)*.714));border-width:3px}
+.slots{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr 1fr;gap:10px}.pcard .name{font-size:16px}.bar{grid-template-columns:56px 1fr 24px}
+table{font-size:12px}th,td{padding:6px}}
 </style></head><body>
-<header><div class="sub">EST. LUNCH PERIOD · NO REFUNDS ON LUNCH MONEY</div><h1>🏈 THE CAFETERIA LEAGUE</h1><div class="sub"><b>PAPER FOOTBALL 82-0</b> · Draft legends. Flick triangles. Hang it over the edge.</div>
+<div class="topbar"><div class="topbar-in">
+<div class="mark">🏈</div><div class="brand"><b>THE CAFETERIA LEAGUE</b><span>PAPER FOOTBALL 82-0</span></div>
 <nav>
-<button data-tab="draft" class="active">Draft &amp; Sim (82-0 Mode)</button>
-<button data-tab="flick">Play Tabletop Flick</button>
-<button data-tab="standings">League Standings</button>
-<button data-tab="players">Player Database</button>
-</nav></header>
-<main>
-<section id="tab-draft">
-<div class="card"><h2>16-Week Cafeteria Dynasty</h2><p>Spin the Schoolyard Era &amp; Archetype Wheel. Draft 4 starters under the <b>$15 lunch-money cap</b>. Three or more from one era earns chemistry. You get <b id="respins">3</b> respins.</p>
-<div id="wheel">🎡<br>SPIN<br>ME</div>
-<div style="text-align:center"><button class="primary" id="spin">SPIN WHEEL</button> <button id="draftBtn" disabled>DRAFT THIS LEGEND</button> <button id="respin" disabled>RESPIN</button></div>
-<p id="candidate" style="text-align:center"></p><p>Cap used: <b id="cap">$0 / $15</b> · Chemistry: <b id="chem">none yet</b></p></div>
-<div class="grid" id="slots"></div>
-<div class="card"><button class="primary" id="sim" disabled>SIM SEASON</button> <button id="shareSeason" disabled>SHARE RESULT CARD</button> <button id="reset">RESET DYNASTY</button>
-<div id="seasonOut"></div></div>
+<button data-tab="flick" class="active">🏈 The Table</button>
+<button data-tab="draft">⭐ Draft</button>
+<button data-tab="season">🏆 Season</button>
+<button data-tab="players">🃏 Players</button>
+</nav></div></div>
+<div class="wrap">
+<div class="hero">
+<div class="hero-copy"><div class="eyebrow">EST. LUNCH PERIOD · NO REFUNDS ON LUNCH MONEY</div>
+<h1>Hang it over<br>the <span class="gold">edge.</span></h1>
+<p>The table is the game. Flick the paper triangle, hang it over the red edge, split the finger goalposts. Then draft four legends, build a dynasty, and sim a 16-week season around your table.</p>
+<div class="cta"><button class="primary" data-goto="flick">▶ PLAY THE TABLE</button><button class="gold" data-goto="draft">⭐ DRAFT YOUR SQUAD</button></div></div>
+<div class="hero-stats">
+<div class="stat"><b id="hsFlicks">0</b><span>Career flicks</span></div>
+<div class="stat"><b id="hsTd">0</b><span>Table touchdowns</span></div>
+<div class="stat"><b id="hsPts">0</b><span>Table points</span></div>
+</div></div>
+
+<section id="tab-flick">
+<div class="panel"><h2>🏈 The Table</h2>
+<p class="sub" style="margin:2px 0 10px"><b id="flickStatus">Drive 1 · Flick 1 of 4 · Score 0</b></p>
+<div class="table-grid"><div><canvas id="table" width="1200" height="1680"></canvas></div>
+<div>
+<div class="btnrow"><button id="newDrive" class="primary">NEW DRIVE</button><button id="shareBox">SHARE BOX SCORE</button></div>
+<details class="how" open><summary>How to play</summary>
+<p><b>Pull DOWN</b> on the table like a slingshot, release to flick. The dots only show launch direction, not where it stops. Every flick the <b>table tilt</b> drifts the triangle sideways (watch the arrows), and hard pulls wobble. Hang the triangle over the red edge, not off it, for <b>6 pts</b>, then split the finger goalposts for 1. Off the table is a turnover. <b>Four flicks per drive, no fresh set.</b> Keyboard: arrows aim, Space flicks.</p></details>
+<h3 style="margin:14px 0 4px">Your squad at the table</h3>
+<div class="mini-squad" id="miniSquad"></div>
+<h3 style="margin:16px 0 6px">Drive log</h3>
+<pre id="box">No flicks yet. The cafeteria is quiet.</pre>
+</div></div></div>
 </section>
 
-<section id="tab-flick" hidden>
-<div class="card" id="flickCard"><h2>Tabletop Flick</h2>
-<p style="margin:4px 0"><b id="flickStatus">Drive 1 · Flick 1 of 4 · Score 0</b></p>
-<canvas id="table" width="1200" height="1680"></canvas>
-<p id="flickBtns"><button id="newDrive">NEW DRIVE</button> <button id="shareBox">SHARE BOX SCORE</button></p>
-<details class="how"><summary>How to play (harder now)</summary>
-<p><b>Pull DOWN</b> on the table like a slingshot, release to flick. The dots only show your launch direction, not where it stops. Every flick the <b>table tilt</b> drifts the triangle sideways (watch the arrows in the status), and hard pulls wobble. Hang the triangle over the red edge, not off it, for <b>6 pts</b>, then split the finger goalposts for 1. Off the table is a turnover. <b>Four flicks per drive, no fresh set.</b> Keyboard: arrows aim, Space flicks.</p></details>
-<pre id="box">No flicks yet. The cafeteria is quiet.</pre></div>
+<section id="tab-draft" hidden>
+<div class="panel"><div class="draft-head"><div><h2>⭐ Draft Your Dynasty</h2>
+<p class="sub">Pick a chair, choose 1 of 3 legend cards. Four starters under the <b>$15 lunch-money cap</b>. Three from one era earns chemistry. <b id="rerolls">3</b> redeals.</p></div>
+<div class="kpis"><div class="kpi"><b id="kCap">$0/$15</b><span>Cap used</span></div><div class="kpi"><b id="kRating">—</b><span>Team rating</span></div><div class="kpi"><b id="kChem">None</b><span>Chemistry</span></div></div></div>
+<div class="capmeter"><b id="capBar" style="width:0%"></b></div>
+<div class="slots" id="slots"></div>
+<div class="btnrow"><button id="deal" class="gold">🎴 DEAL 3 CARDS</button><button id="redeal">↻ REDEAL</button><button id="autoDraft">⚡ AUTO-DRAFT</button><button id="clearDraft">CLEAR SQUAD</button></div>
+<p class="sub" id="dealMsg">Tap a chair above, then deal. Your Lead Flicker takes the table flicks in the log.</p>
+<div class="choices" id="choices"></div>
+<div class="btnrow"><button id="goSeason" class="primary" disabled>🏆 TAKE THIS SQUAD TO THE SEASON</button></div>
+</div>
 </section>
 
-<section id="tab-standings" hidden><div class="card"><h2>League Standings</h2><div id="standingsOut"><p>Sim a season first. The table is waiting.</p></div></div></section>
+<section id="tab-season" hidden>
+<div class="panel"><h2>🏆 Season</h2>
+<p class="sub" id="seasonMsg">Draft a full squad first, then sim week by week. Every drive is called from your players' ratings.</p>
+<div class="scorebug" id="scorebug" hidden></div>
+<div class="btnrow"><button id="simWeek" class="primary" disabled>▶ SIM WEEK</button><button id="simAll" class="gold" disabled>⏩ SIM TO PLAYOFFS</button><button id="shareSeason" disabled>SHARE RESULT</button><button id="resetSeason">RESET SEASON</button></div>
+<div class="season-grid"><div><h3>Standings</h3><div id="standingsOut"><p class="sub">No season yet. The table is waiting.</p></div>
+<h3 style="margin-top:18px">Schedule &amp; results</h3><div id="scheduleOut"></div></div>
+<div><h3>Play-by-play</h3><div class="feed" id="feed"><div class="play">The cafeteria lights buzz. Sim a week to hear the call.</div></div></div></div>
+</div>
+</section>
 
-<section id="tab-players" hidden><div class="card"><h2>Player Database</h2><p>32 schoolyard legends. Click a name for the full player page. Click any column to sort.</p><div style="overflow:auto"><table id="db"></table></div></div></section>
+<section id="tab-players" hidden>
+<div class="panel"><h2>🃏 Player Cards</h2>
+<p class="sub">32 schoolyard legends. Every card is a real collectible face: era colors, jersey number, trait, and the four table ratings. Tap a card for the full page.</p>
+<div class="tools"><input id="pSearch" placeholder="Search name, nickname, trait…">
+<select id="pRole"><option value="">All roles</option></select>
+<select id="pSort"><option value="rating">Sort: OVR</option><option value="power">Power</option><option value="control">Control</option><option value="nerve">Nerve</option><option value="kick">Kick</option><option value="salary">Salary</option><option value="hof">HOF %</option></select></div>
+<div class="pgrid" id="pGrid"></div></div>
+</section>
+
 <a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow@gmail.com</span></a>
-</main><footer>THE CAFETERIA LEAGUE build CL5 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
+</div>
+<footer>THE CAFETERIA LEAGUE build CL6 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
 <div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
-
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const eras=["1998 Lined-Paper Era","2004 Trapper Keeper Era","2012 Composition Era","1987 Manila Folder Era"];
-const roles=["Lead Flicker","Edge Specialist","Thumb Kicker","Table Defender / Goalie"];
+const eraColors=[["#2563eb","#93c5fd"],["#dc2626","#fca5a5"],["#111827","#facc15"],["#b45309","#fde68a"]];
+const roles=["Lead Flicker","Edge Specialist","Thumb Kicker","Table Defender"];
 const first=["Mikey","Dana","Rico","Tasha","Benny","Priya","Hank","Lola","Dex","Mara","Otis","June","Felix","Rosa","Kip","Nina","Sal","Ivy","Chuck","Alma","Rex","Tess","Marco","Wren","Duke","Sana","Leo","Midge","Hugo","Pearl","Vince","Opal"];
 const last=["Triangle","Overhang","Notebook","Cafeteria","Thumb","Binder","Recess","Margin","Spiral","Lunchbox","Detention","Graphite","Stapler","Hallpass","Milk Carton","Eraser","Principal","Backpack","Ruler","Glue Stick","Assembly","Trapper","Homeroom","Flicker","Study Hall","Pencil","Lockers","Field Trip","Substitute","Yearbook","Bell","Tray"];
 const papers=["20lb College Ruled","Heavy Cardstock","Wide Ruled Classic","Graph Paper Pro","Manila Folder Stock"];
+const traits=["Edge Whisperer","Ice Thumb","Table Tilt Reader","No-Wobble Release","Hang Artist","Post Splitter","Comeback Kid","Silent Assassin"];
+const skins=["#f2c9a0","#e0ac82","#c68863","#9c6642","#7a4b2a","#f7d7b5"];
+const hairs=["#1f2937","#4a2c14","#8a5a2b","#d6b25e","#b91c1c","#374151","#111827","#6d28d9"];
 let seed=82; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
 const ri=(a,b)=>Math.floor(rnd()*(b-a+1))+a;
 let players=first.map((f,i)=>{
- const p={id:i,name:f+" "+last[i],nick:["The Edge","No Fear","Table Boss","Silky","Hangman","The Ruler","Quiet Storm","Lunch Money"][i%8],role:roles[i%4],era:eras[i%4],salary:2+(i%4),thumb:i%3?"Right":"Left",paper:papers[i%5],
+ const p={id:i,name:f+" "+last[i],nick:["The Edge","No Fear","Table Boss","Silky","Hangman","The Ruler","Quiet Storm","Lunch Money"][i%8],role:roles[i%4],era:eras[i%4],eraIdx:i%4,thumb:i%3?"Right":"Left",paper:papers[i%5],trait:traits[i%8],num:((i*7)%89)+2,skin:skins[i%6],hair:hairs[i%8],hairStyle:i%5,
  power:ri(55,99),control:ri(55,99),nerve:ri(55,99),kick:ri(55,99)};
  p.rating=Math.round((p.power+p.control+p.nerve+p.kick)/4);
+ p.salary=p.rating>=88?5:p.rating>=80?4:p.rating>=72?3:2;
+ p.tier=p.rating>=90?"legend":p.rating>=82?"star":p.rating>=74?"pro":"rookie";
  p.career=[0,1,2].map(y=>{let g=ri(10,16),flk=g*ri(6,11),td=ri(4,28);return{season:2023+y,g,flk,td,toh:Math.round(td/flk*1000)/10,oob:ri(1,18),fg:ri(45,96),av:ri(2,18)}});
  p.hof=Math.min(99,Math.max(1,p.rating-18+ri(0,20))); return p;
 });
-let saved=JSON.parse(localStorage.getItem("cafeteriaLeague")||"{}");
-let squad=saved.squad||[null,null,null,null], respins=saved.respins??3, candidate=null, season=saved.season||null;
-let flickStats=saved.flickStats||{flicks:0,td:0,oob:0,fgAtt:0,fgMade:0,points:0};
-function save(){localStorage.setItem("cafeteriaLeague",JSON.stringify({squad,respins,season,flickStats}))}
+let oldSaved={};try{oldSaved=JSON.parse(localStorage.getItem("cafeteriaLeague")||"{}")}catch(e){}
+let saved={};try{saved=JSON.parse(localStorage.getItem("cafeteriaLeague6")||"{}")}catch(e){}
+let squad=saved.squad||oldSaved.squad||[null,null,null,null];
+if(!Array.isArray(squad)||squad.length!==4)squad=[null,null,null,null];
+let rerolls=saved.rerolls??3, season=saved.season||null;
+let flickStats=saved.flickStats||oldSaved.flickStats||{flicks:0,td:0,oob:0,fgAtt:0,fgMade:0,points:0};
+let selSlot=squad.indexOf(null); if(selSlot<0)selSlot=0;
+let dealt=[];
+function save(){try{localStorage.setItem("cafeteriaLeague6",JSON.stringify({squad,rerolls,season,flickStats}))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function playerLink(p){return `<a class="player" onclick="openPlayer(${p.id})">${esc(p.name)}</a>`}
-function capUsed(){return squad.filter(Boolean).reduce((a,id)=>a+players[id].salary,0)}
-function chemistry(){let c={};squad.filter(x=>x!==null).forEach(id=>c[players[id].era]=(c[players[id].era]||0)+1);let e=Object.entries(c).find(x=>x[1]>=3);return e?e[0]+" +chemistry":null}
+function capUsed(){return squad.filter(x=>x!==null).reduce((a,id)=>a+players[id].salary,0)}
+function chemistry(){let c={};squad.filter(x=>x!==null).forEach(id=>c[players[id].era]=(c[players[id].era]||0)+1);let e=Object.entries(c).find(x=>x[1]>=3);return e?e[0]:null}
+function teamRating(){let ids=squad.filter(x=>x!==null);if(!ids.length)return null;let base=ids.reduce((a,id)=>a+players[id].rating,0)/ids.length;return Math.round(base+(chemistry()?4:0))}
+/* illustrated portrait, unique per legend */
+function portrait(p){
+ const [c1,c2]=eraColors[p.eraIdx],uid="g"+p.id;
+ let hair="";
+ if(p.hairStyle===0)hair=`<path d="M118 96 Q120 44 160 42 Q200 44 202 96 L190 78 Q160 62 130 78 Z" fill="${p.hair}"/>`;
+ else if(p.hairStyle===1)hair=`<circle cx="160" cy="52" r="26" fill="${p.hair}"/><path d="M116 100 Q112 48 160 44 Q208 48 204 100 L192 84 Q160 66 128 84 Z" fill="${p.hair}"/>`;
+ else if(p.hairStyle===2)hair=`<rect x="114" y="40" width="92" height="34" rx="16" fill="${c1}"/><rect x="104" y="68" width="112" height="10" rx="5" fill="${c2}"/>`;
+ else if(p.hairStyle===3)hair=`<path d="M112 118 Q104 40 160 38 Q216 40 208 118 L196 118 Q200 66 160 62 Q120 66 124 118 Z" fill="${p.hair}"/>`;
+ else hair=`<path d="M122 84 Q128 40 160 38 Q192 40 198 84 Q178 58 160 58 Q142 58 122 84Z" fill="${p.hair}"/><rect x="118" y="76" width="84" height="12" rx="6" fill="${c2}"/>`;
+ return `<svg class="art" viewBox="0 0 320 240" role="img" aria-label="${esc(p.name)} portrait" preserveAspectRatio="xMidYMid slice">
+ <defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="#0b1220"/></linearGradient></defs>
+ <rect width="320" height="240" fill="url(#${uid})"/>
+ ${Array.from({length:9},(_,i)=>`<path d="M160 250 L${-40+i*50} 0 L${-18+i*50} 0 Z" fill="rgba(255,255,255,.06)"/>`).join("")}
+ <circle cx="160" cy="118" r="86" fill="rgba(255,255,255,.10)"/>
+ <path d="M52 240 Q62 178 118 166 L202 166 Q258 178 268 240 Z" fill="${c1}" stroke="rgba(255,255,255,.35)" stroke-width="3"/>
+ <path d="M118 166 L160 206 L202 166 L188 160 L160 186 L132 160 Z" fill="${c2}"/>
+ <text x="160" y="238" text-anchor="middle" font-family="Arial Black,Arial" font-size="34" font-weight="900" fill="#fff" stroke="rgba(0,0,0,.35)">${p.num}</text>
+ <rect x="146" y="138" width="28" height="34" rx="10" fill="${p.skin}"/>
+ <ellipse cx="160" cy="102" rx="46" ry="52" fill="${p.skin}"/>
+ <circle cx="114" cy="104" r="9" fill="${p.skin}"/><circle cx="206" cy="104" r="9" fill="${p.skin}"/>
+ ${hair}
+ <circle cx="143" cy="104" r="4.5" fill="#17233b"/><circle cx="177" cy="104" r="4.5" fill="#17233b"/>
+ <path d="M132 92 Q143 86 154 92 M166 92 Q177 86 188 92" stroke="#17233b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <path d="M146 128 Q160 138 174 128" stroke="#7c3f2a" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <path d="M238 52 L262 96 L214 96 Z" fill="#fff" stroke="#17233b" stroke-width="3" stroke-linejoin="round"/>
+ <text x="238" y="90" text-anchor="middle" font-family="monospace" font-size="13" font-weight="900" fill="#c0392b">82</text>
+ <text x="18" y="228" font-family="monospace" font-size="12" font-weight="700" fill="rgba(255,255,255,.75)">${esc(p.era.split(" ")[0])} · ${esc(p.role.toUpperCase())}</text>
+ </svg>`;
+}
+function bars(p){return `<div class="bars">${[["POWER",p.power],["CONTROL",p.control],["NERVE",p.nerve],["KICK",p.kick]].map(x=>`<div class="bar"><span>${x[0]}</span><i><b style="width:${x[1]}%"></b></i><em>${x[1]}</em></div>`).join("")}</div>`}
+function playerCard(p,btn){
+ return `<div class="pcard tier-${p.tier}">${portrait(p)}
+ <div class="ovr-badge"><b>${p.rating}</b><span>OVR</span></div><div class="salary-badge">$${p.salary}</div>
+ <div class="body"><div class="name">${esc(p.name)}</div><div class="nick">“${esc(p.nick)}” · #${p.num}</div>
+ <div class="meta">${esc(p.role)}<br>${esc(p.era)} · ${p.thumb} thumb · ${esc(p.paper)}</div>
+ ${bars(p)}<span class="trait">✦ ${esc(p.trait)}</span>${btn||""}</div></div>`;
+}
+function renderHero(){$("#hsFlicks").textContent=flickStats.flicks;$("#hsTd").textContent=flickStats.td;$("#hsPts").textContent=flickStats.points}
+function renderMini(){
+ $("#miniSquad").innerHTML=roles.map((r,i)=>{let p=squad[i]!==null?players[squad[i]]:null;
+ return p?`<div class="mini">${portrait(p)}<div><b>${esc(p.name)}</b><span>${r} · ${esc(p.trait)}</span></div><div class="ovr">${p.rating}</div></div>`
+ :`<div class="mini"><div style="width:40px;text-align:center;font-size:20px">🪑</div><div><b>Empty chair</b><span>${r} · draft a legend</span></div></div>`}).join("");
+}
 function renderDraft(){
- $("#respins").textContent=respins; $("#cap").textContent=`$${capUsed()} / $15`; $("#chem").textContent=chemistry()||"none yet";
- $("#slots").innerHTML=roles.map((r,i)=>{let p=squad[i]!==null?players[squad[i]]:null;return `<div class="card slot"><h3>${r}</h3>${p?`${playerLink(p)}<br><span class="pill">${p.era}</span><span class="pill">$${p.salary}</span><span class="pill">OVR ${p.rating}</span><br>Power ${p.power} · Control ${p.control}<br>Nerve ${p.nerve} · Kick ${p.kick}`:'<p class="empty">Empty chair. Spin the wheel.</p>'}</div>`}).join("");
- $("#sim").disabled=squad.some(x=>x===null); $("#shareSeason").disabled=!season;
- if(season) renderSeason();
+ $("#rerolls").textContent=rerolls;
+ $("#kCap").textContent=`$${capUsed()}/$15`;
+ $("#capBar").style.width=Math.min(100,capUsed()/15*100)+"%";
+ let tr=teamRating();$("#kRating").textContent=tr??"—";
+ $("#kChem").textContent=chemistry()?chemistry().split(" ").slice(0,2).join(" "):"None";
+ $("#slots").innerHTML=roles.map((r,i)=>{let p=squad[i]!==null?players[squad[i]]:null;
+  if(p)return `<button class="slot filled ${i===selSlot?"sel":""}" onclick="selectSlot(${i})">${playerCard(p)}</button>`;
+  return `<button class="slot ${i===selSlot?"sel":""}" onclick="selectSlot(${i})"><h3>${r}</h3><div class="empty">🪑 Empty chair.<br>Tap to select, then deal 3 cards.</div></button>`}).join("");
+ $("#goSeason").disabled=squad.some(x=>x===null);
+ $("#redeal").disabled=rerolls<=0||!dealt.length;
+ renderMini();renderHero();
 }
-$("#spin").onclick=()=>{
- let pool=players.filter(p=>!squad.includes(p.id)); candidate=pool[Math.floor(Math.random()*pool.length)];
- $("#wheel").style.transform=`rotate(${720+Math.random()*720}deg)`;
- $("#wheel").innerHTML=`🎡<br>${esc(candidate.era)}<br>${esc(candidate.role)}`;
- $("#candidate").innerHTML=`<b>${playerLink(candidate)}</b> “${candidate.nick}” · ${candidate.role} · $${candidate.salary} · OVR ${candidate.rating}`;
- $("#draftBtn").disabled=false; $("#respin").disabled=respins<=0;
-};
-$("#respin").onclick=()=>{if(respins>0){respins--;save();$("#spin").click();renderDraft()}};
-$("#draftBtn").onclick=()=>{
- if(!candidate)return; let idx=roles.indexOf(candidate.role); if(squad[idx]!==null) idx=squad.indexOf(null);
- if(idx<0)return alert("Squad full.");
- if(capUsed()+candidate.salary>15)return alert("Over the $15 lunch-money cap. Respin for a cheaper legend.");
- squad[idx]=candidate.id; candidate=null; $("#draftBtn").disabled=true; $("#candidate").textContent="Drafted. The table applauds politely."; save(); renderDraft();
-};
-function teamRating(){let base=squad.reduce((a,id)=>a+players[id].rating,0)/4; return base+(chemistry()?4:0)}
-function simSeason(){
- let teams=[{name:"Your Cafeteria Dynasty",rating:teamRating(),w:0,l:0,pf:0,pa:0,streak:"-"},
- ...["Binder Bombers","Recess Royals","Hallpass Heroes","Tray Titans","Margin Marauders","Detention Dynasty","Spiral Squad"].map((n,i)=>({name:n,rating:68+i*2,w:0,l:0,pf:0,pa:0,streak:"-"}))];
- let games=[];
- for(let wk=1;wk<=16;wk++){let opp=teams[1+(wk%7)];let pf=Math.max(0,Math.round((teams[0].rating-62)/2+Math.random()*28));let pa=Math.max(0,Math.round((opp.rating-62)/2+Math.random()*28));if(pf===pa)pf+=3;
-  let win=pf>pa;teams[0].w+=win?1:0;teams[0].l+=win?0:1;teams[0].pf+=pf;teams[0].pa+=pa;teams[0].streak=win?"W":"L";
-  opp.w+=win?0:1;opp.l+=win?1:0;opp.pf+=pa;opp.pa+=pf;opp.streak=win?"L":"W";
-  games.push({wk,opp:opp.name,pf,pa,result:win?"W":"L"});}
- teams.slice(1).forEach(t=>{while(t.w+t.l<16){let win=Math.random()<t.rating/140;t.w+=win?1:0;t.l+=win?0:1;t.pf+=ri(80,180);t.pa+=ri(80,180)}});
- let playoffs=[];let alive=true;
- ["Quarterfinal","Semifinal","Cafeteria Final"].forEach(r=>{if(!alive)return;let pf=ri(14,38),pa=ri(7,35);if(pf===pa)pf+=3;let win=pf>pa;playoffs.push({round:r,pf,pa,result:win?"W":"L"});alive=win});
- season={teams,games,playoffs,champion:alive}; save(); renderDraft(); renderStandings();
+window.selectSlot=i=>{selSlot=i;dealt=[];$("#choices").innerHTML="";$("#dealMsg").textContent=`Chair selected: ${roles[i]}. Deal 3 cards.`;renderDraft()};
+function dealCards(){
+ let pool=players.filter(p=>p.role===roles[selSlot]&&!squad.includes(p.id));
+ dealt=[];let copy=[...pool];
+ while(dealt.length<3&&copy.length){dealt.push(copy.splice(Math.floor(Math.random()*copy.length),1)[0].id)}
+ $("#dealMsg").innerHTML=`Choose your <b>${roles[selSlot]}</b>. Cap room left: <b>$${15-capUsed()+(squad[selSlot]!==null?players[squad[selSlot]].salary:0)}</b>.`;
+ $("#choices").innerHTML=dealt.map(id=>{let p=players[id];
+  let afford=capUsed()-(squad[selSlot]!==null?players[squad[selSlot]].salary:0)+p.salary<=15;
+  return playerCard(p,`<button class="pick-btn ${afford?"gold":""}" ${afford?"":"disabled"} onclick="pickCard(${id})">${afford?"⭐ DRAFT "+esc(p.name.split(" ")[0].toUpperCase()):"OVER CAP"}</button>`)}).join("");
+ renderDraft();
 }
-$("#sim").onclick=simSeason;
+$("#deal").onclick=dealCards;
+$("#redeal").onclick=()=>{if(rerolls>0&&dealt.length){rerolls--;save();dealCards()}};
+window.pickCard=id=>{
+ squad[selSlot]=id;dealt=[];$("#choices").innerHTML="";
+ let next=squad.indexOf(null);
+ $("#dealMsg").innerHTML=`⭐ <b>${esc(players[id].name)}</b> drafted. ${next>=0?"Next chair: <b>"+roles[next]+"</b>.":"Squad complete. Take them to the season."}`;
+ if(next>=0)selSlot=next;
+ season=null;save();renderDraft();renderSeason();
+};
+$("#autoDraft").onclick=()=>{
+ for(let tries=0;tries<300;tries++){
+  let pick=roles.map(r=>{let pool=players.filter(p=>p.role===r);return pool[Math.floor(Math.random()*pool.length)].id});
+  if(pick.reduce((a,id)=>a+players[id].salary,0)<=15){squad=pick;break}
+ }
+ dealt=[];$("#choices").innerHTML="";season=null;save();renderDraft();renderSeason();
+ $("#dealMsg").innerHTML="⚡ Auto-drafted under the cap. Tap any chair to swap that legend.";
+};
+$("#clearDraft").onclick=()=>{squad=[null,null,null,null];rerolls=3;season=null;selSlot=0;dealt=[];$("#choices").innerHTML="";save();renderDraft();renderSeason()};
+$("#goSeason").onclick=()=>showTab("season");
+/* season sim */
+const oppTeams=[["Binder Bombers","#facc15"],["Recess Royals","#c084fc"],["Hallpass Heroes","#38bdf8"],["Tray Titans","#fb923c"],["Margin Marauders","#f87171"],["Detention Dynasty","#94a3b8"],["Spiral Squad","#4ade80"]];
+function newSeason(){
+ let teams=[{name:"Your Cafeteria Dynasty",color:"#ffc531",rating:teamRating()||70,w:0,l:0,pf:0,pa:0,streak:"—",me:true},
+ ...oppTeams.map((t,i)=>({name:t[0],color:t[1],rating:70+i*2+Math.floor(Math.random()*5),w:0,l:0,pf:0,pa:0,streak:"—"}))];
+ season={teams,week:0,games:[],playoffs:[],champion:null,feed:["🏟️ Season set. 16 weeks, then a 3-round playoff. Your squad rating: <b>"+teams[0].rating+"</b>."]};
+ save();
+}
+function driveCall(atk,def,isMe){
+ let stars=isMe?squad.filter(x=>x!==null).map(id=>players[id]):null;
+ let edge=(atk.rating-def.rating)/100;
+ let roll=Math.random()+edge;
+ if(roll>.86){let who=stars?stars[Math.floor(Math.random()*stars.length)]:null;
+  return{pts:7,cls:"big",txt:isMe?`🏈 <b>TOUCHDOWN.</b> ${esc(who.name)} hangs it over the edge, ${esc(players[squad[2]].name)} splits the fingers. +7`:`🏈 <b>${esc(atk.name)}</b> hang one over the edge. +7 against you.`}}
+ if(roll>.68)return{pts:3,cls:isMe?"good":"bad",txt:isMe?`🎯 Short drive, ${esc(players[squad[2]].name)} kicks it through the fingers. +3`:`🎯 ${esc(atk.name)} settle for the finger kick. +3`};
+ if(roll>.60)return{pts:0,cls:"",txt:isMe?`💨 Off the table. Turnover, no points.`:`🛡️ Your Table Defender forces it off the table. No points.`};
+ return{pts:0,cls:"",txt:isMe?`📐 Drive stalls short of the edge. No points.`:`📐 ${esc(atk.name)} stall short. Your defense holds.`};
+}
+function simGame(opp,label){
+ let me=season.teams[0],pf=0,pa=0,plays=[];
+ for(let q=1;q<=4;q++){
+  let a=driveCall(me,opp,true);pf+=a.pts;plays.push(`<b>${label} Q${q}</b> · ${a.txt}`);
+  let b=driveCall(opp,me,false);pa+=b.pts;plays.push(`<b>${label} Q${q}</b> · ${b.txt}`);
+ }
+ if(pf===pa){let a=driveCall(me,opp,true);pf+=a.pts||3;plays.push(`<b>${label} OT</b> · ${a.txt}`)}
+ let win=pf>pa;
+ me.w+=win?1:0;me.l+=win?0:1;me.pf+=pf;me.pa+=pa;me.streak=win?"W":"L";
+ opp.w+=win?0:1;opp.l+=win?1:0;opp.pf+=pa;opp.pa+=pf;opp.streak=win?"L":"W";
+ return{pf,pa,win,plays};
+}
+function simWeek(){
+ if(squad.some(x=>x===null))return;
+ if(!season)newSeason();
+ if(season.week>=16)return simPlayoffs();
+ season.week++;
+ let opp=season.teams[1+((season.week-1)%7)];
+ let g=simGame(opp,"Week "+season.week);
+ season.games.push({wk:season.week,opp:opp.name,pf:g.pf,pa:g.pa,result:g.win?"W":"L"});
+ season.feed=[`<b>Week ${season.week} final:</b> You <b>${g.pf}</b> · ${g.pa} ${esc(opp.name)} <span class="${g.win?"result-w":"result-l"}">${g.win?"WIN":"LOSS"}</span>`,...g.plays.reverse(),...season.feed];
+ // rest of league
+ season.teams.slice(1).forEach(t=>{if(t!==opp&&t.w+t.l<season.week){let win=Math.random()<t.rating/145;t.w+=win?1:0;t.l+=win?0:1;t.pf+=ri(7,28);t.pa+=ri(7,28);t.streak=win?"W":"L"}});
+ if(season.week>=16)season.feed.unshift("🏁 Regular season done. Sim once more for the playoffs.");
+ save();renderSeason(g,opp);
+}
+function simPlayoffs(){
+ if(!season||season.champion!==null)return;
+ let sorted=[...season.teams].sort((a,b)=>b.w-a.w||(b.pf-b.pa)-(a.pf-a.pa));
+ let seedNum=sorted.indexOf(season.teams[0])+1;
+ let alive=true;
+ ["Quarterfinal","Semifinal","Cafeteria Final"].forEach((round,i)=>{
+  if(!alive)return;
+  let opp=sorted.filter(t=>!t.me)[Math.min(i,5)];
+  let g=simGame(opp,round);
+  season.playoffs.push({round,opp:opp.name,pf:g.pf,pa:g.pa,result:g.win?"W":"L"});
+  season.feed=[`<b>${round} final:</b> You <b>${g.pf}</b> · ${g.pa} ${esc(opp.name)} <span class="${g.win?"result-w":"result-l"}">${g.win?"WIN":"LOSS"}</span>`,...g.plays.reverse(),...season.feed];
+  alive=g.win;
+ });
+ season.champion=alive;
+ season.feed.unshift(alive?`🏆 <b>CAFETERIA CHAMPIONS.</b> Seed #${seedNum} runs the table. The lunchroom erupts.`:`Season ends in the playoffs as seed #${seedNum}. The table remembers.`);
+ save();renderSeason();
+}
+$("#simWeek").onclick=simWeek;
+$("#simAll").onclick=()=>{let n=0;while(season===null||season.champion===null){simWeek();if(++n>25)break}};
+$("#resetSeason").onclick=()=>{season=null;save();renderSeason()};
+function crest(t){return `<span class="crest" style="background:${t.color}">${esc(t.name.split(" ").map(w=>w[0]).slice(0,2).join(""))}</span>`}
 function standingsTable(teams){let sorted=[...teams].sort((a,b)=>b.w-a.w||(b.pf-b.pa)-(a.pf-a.pa));
- return `<table><tr><th>Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Diff</th><th>Streak</th></tr>${sorted.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.w}</td><td>${t.l}</td><td>${t.pf}</td><td>${t.pa}</td><td>${t.pf-t.pa}</td><td>${t.streak}</td></tr>`).join("")}</table>`}
-function renderSeason(){
- let t=season.teams[0];
- $("#seasonOut").innerHTML=`<h3>${season.champion?"🏆 CAFETERIA CHAMPIONS":"Season complete"} · ${t.w}-${t.l}</h3>${standingsTable(season.teams)}
- <h3>Box Scores</h3><table><tr><th>Week</th><th>Opponent</th><th>PF</th><th>PA</th><th>Result</th></tr>${season.games.map(g=>`<tr><td>${g.wk}</td><td>${esc(g.opp)}</td><td>${g.pf}</td><td>${g.pa}</td><td>${g.result}</td></tr>`).join("")}</table>
- <h3>Playoffs</h3>${season.playoffs.map(p=>`<p>${p.round}: ${p.pf}-${p.pa} ${p.result}</p>`).join("")}`;
+ return `<table><tr><th>Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Diff</th><th>Strk</th></tr>${sorted.map(t=>`<tr class="${t.me?"me":""}"><td><span class="teamcell">${crest(t)}${esc(t.name)}</span></td><td>${t.w}</td><td>${t.l}</td><td>${t.pf}</td><td>${t.pa}</td><td>${t.pf-t.pa}</td><td>${t.streak}</td></tr>`).join("")}</table>`}
+function renderSeason(last,opp){
+ let ready=squad.every(x=>x!==null);
+ $("#simWeek").disabled=!ready||(season&&season.champion!==null);
+ $("#simAll").disabled=!ready||(season&&season.champion!==null);
+ $("#shareSeason").disabled=!season;
+ $("#simWeek").textContent=!season?"▶ SIM WEEK 1":season.week<16?`▶ SIM WEEK ${season.week+1}`:season.champion===null?"🏆 SIM PLAYOFFS":"SEASON COMPLETE";
+ $("#seasonMsg").innerHTML=!ready?"Draft a full squad first, then sim week by week. Every drive is called from your players' ratings."
+  :!season?`Squad ready, rating <b>${teamRating()}</b>${chemistry()?", chemistry bonus live":""}. Sim week 1 when ready.`
+  :season.champion===true?"🏆 Champions. Reset to run it back with a new draft."
+  :season.champion===false?"Season over. Reset, redraft, run it back."
+  :`Week ${season.week} of 16 played. Record <b>${season.teams[0].w}-${season.teams[0].l}</b>.`;
+ if(last&&opp){let sb=$("#scorebug");sb.hidden=false;
+  sb.innerHTML=`<div class="t"><div class="nm">Your Dynasty</div><div class="n">${last.pf}</div></div><div class="${last.win?"result-w":"result-l"}" style="font-size:20px">${last.win?"WIN":"LOSS"}</div><div class="t"><div class="nm">${esc(opp.name)}</div><div class="n">${last.pa}</div></div>`;}
+ if(!season){$("#standingsOut").innerHTML='<p class="sub">No season yet. The table is waiting.</p>';$("#scheduleOut").innerHTML="";$("#feed").innerHTML='<div class="play">The cafeteria lights buzz. Sim a week to hear the call.</div>';return}
+ $("#standingsOut").innerHTML=standingsTable(season.teams);
+ $("#scheduleOut").innerHTML=(season.games.length||season.playoffs.length)?`<table><tr><th>Game</th><th>Opponent</th><th>PF</th><th>PA</th><th></th></tr>
+ ${season.games.map(g=>`<tr><td>Week ${g.wk}</td><td>${esc(g.opp)}</td><td>${g.pf}</td><td>${g.pa}</td><td class="${g.result==="W"?"result-w":"result-l"}">${g.result}</td></tr>`).join("")}
+ ${season.playoffs.map(g=>`<tr><td>${g.round}</td><td>${esc(g.opp)}</td><td>${g.pf}</td><td>${g.pa}</td><td class="${g.result==="W"?"result-w":"result-l"}">${g.result}</td></tr>`).join("")}</table>`:'<p class="sub">No games played yet.</p>';
+ $("#feed").innerHTML=season.feed.slice(0,60).map(f=>`<div class="play ${f.includes("TOUCHDOWN")||f.includes("CHAMPIONS")?"big":f.includes("WIN")?"good":f.includes("LOSS")?"bad":""}">${f}</div>`).join("");
 }
-function renderStandings(){$("#standingsOut").innerHTML=season?standingsTable(season.teams):"<p>Sim a season first.</p>"}
-$("#shareSeason").onclick=async()=>{if(!season)return;let t=season.teams[0];let txt=`🏈 THE CAFETERIA LEAGUE\n${t.w}-${t.l} ${season.champion?"🏆 CHAMPIONS":""}\nSquad: ${squad.map(id=>players[id].name).join(", ")}\nPF ${t.pf} PA ${t.pa}`;await navigator.clipboard.writeText(txt);alert("Result card copied.")};
-$("#reset").onclick=()=>{squad=[null,null,null,null];respins=3;season=null;save();renderDraft();renderStandings();$("#seasonOut").innerHTML=""};
-
-// Player database
-let sortKey="rating",sortDir=-1;
+$("#shareSeason").onclick=async()=>{if(!season)return;let t=season.teams[0];
+ let txt=`🏈 THE CAFETERIA LEAGUE\n${t.w}-${t.l} ${season.champion?"🏆 CHAMPIONS":""}\nSquad: ${squad.map(id=>players[id].name+" "+players[id].rating).join(", ")}\nPF ${t.pf} PA ${t.pa}\nhttps://dogparkgames.github.io/dog-park/cafeteria-league.html`;
+ if(navigator.share){try{await navigator.share({title:"Cafeteria League",text:txt});return}catch(e){}}
+ await navigator.clipboard.writeText(txt);alert("Result copied.")};
+/* players grid */
+$("#pRole").innerHTML='<option value="">All roles</option>'+roles.map(r=>`<option>${r}</option>`).join("");
+function renderPlayers(){
+ let q=($("#pSearch").value||"").toLowerCase(),role=$("#pRole").value,key=$("#pSort").value;
+ let rows=players.filter(p=>(!role||p.role===role)&&(!q||(p.name+" "+p.nick+" "+p.trait+" "+p.era).toLowerCase().includes(q)));
+ rows.sort((a,b)=>b[key]-a[key]);
+ $("#pGrid").innerHTML=rows.map(p=>`<button class="pcard tier-${p.tier}" style="padding:0" onclick="openPlayer(${p.id})">${portrait(p)}
+ <div class="ovr-badge"><b>${p.rating}</b><span>OVR</span></div><div class="salary-badge">$${p.salary}</div>
+ <div class="body"><div class="name">${esc(p.name)}</div><div class="nick">“${esc(p.nick)}” · #${p.num}</div>
+ <div class="meta">${esc(p.role)} · ${esc(p.era)}</div>${bars(p)}<span class="trait">✦ ${esc(p.trait)}</span></div></button>`).join("")||'<p class="sub">No legends match.</p>';
+}
+["pSearch","pRole","pSort"].forEach(id=>$("#"+id).addEventListener("input",renderPlayers));
 function careerTotals(p){let c=p.career.reduce((a,s)=>({g:a.g+s.g,flk:a.flk+s.flk,td:a.td+s.td,oob:a.oob+s.oob,av:a.av+s.av}),{g:0,flk:0,td:0,oob:0,av:0});c.toh=Math.round(c.td/c.flk*1000)/10;c.fg=Math.round(p.career.reduce((a,s)=>a+s.fg,0)/p.career.length);return c}
-function renderDB(){
- let rows=players.map(p=>({...p,...careerTotals(p)}));
- rows.sort((a,b)=>(typeof a[sortKey]==="string"?a[sortKey].localeCompare(b[sortKey]):a[sortKey]-b[sortKey])*sortDir);
- let cols=[["name","Player"],["role","Role"],["era","Era"],["salary","$"],["rating","OVR"],["g","G"],["flk","FLK"],["td","TD"],["toh","TOH%"],["oob","OOB"],["fg","FG%"],["av","AV"],["hof","HOF%"]];
- $("#db").innerHTML=`<tr>${cols.map(c=>`<th onclick="sortDB('${c[0]}')">${c[1]} ↕</th>`).join("")}</tr>`+
- rows.map(p=>`<tr>${cols.map(c=>`<td>${c[0]==="name"?playerLink(p):esc(p[c[0]])}</td>`).join("")}</tr>`).join("");
-}
-window.sortDB=k=>{if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=-1}renderDB()};
 window.openPlayer=id=>{let p=players[id],c=careerTotals(p);
- $("#playerPage").innerHTML=`<h2>${esc(p.name)} “${esc(p.nick)}”</h2><p><span class="pill">${p.role}</span><span class="pill">${p.era}</span><span class="pill">$${p.salary}</span></p>
- <p>Dominant Thumb: <b>${p.thumb}</b> · Preferred Paper: <b>${p.paper}</b> · Hall of Fame Probability: <b>${p.hof}%</b></p>
- <p>Power ${p.power} · Friction Control ${p.control} · Overhang Nerve ${p.nerve} · Kick Arc ${p.kick}</p>
+ $("#playerPage").innerHTML=`<div style="max-width:420px;margin:auto">${playerCard(p)}</div>
+ <p class="sub" style="text-align:center">Dominant thumb <b>${p.thumb}</b> · Paper <b>${esc(p.paper)}</b> · Hall of Fame probability <b>${p.hof}%</b></p>
  <table><tr><th>Season</th><th>G</th><th>FLK</th><th>TD</th><th>TOH%</th><th>OOB</th><th>FG%</th><th>AV</th></tr>
  ${p.career.map(s=>`<tr><td>${s.season}</td><td>${s.g}</td><td>${s.flk}</td><td>${s.td}</td><td>${s.toh}</td><td>${s.oob}</td><td>${s.fg}</td><td>${s.av}</td></tr>`).join("")}
  <tr><td><b>Career</b></td><td>${c.g}</td><td>${c.flk}</td><td>${c.td}</td><td>${c.toh}</td><td>${c.oob}</td><td>${c.fg}</td><td>${c.av}</td></tr></table>`;
@@ -177,9 +409,12 @@ window.openPlayer=id=>{let p=players[id],c=careerTotals(p);
 };
 $("#closeModal").onclick=()=>$("#modal").classList.remove("open");
 $("#modal").onclick=e=>{if(e.target.id==="modal")e.target.classList.remove("open")};
-
-// Tabs
-$$("nav button").forEach(b=>b.onclick=()=>{$$("nav button").forEach(x=>x.classList.toggle("active",x===b));["draft","flick","standings","players"].forEach(t=>$("#tab-"+t).hidden=t!==b.dataset.tab);drawTable();});
+/* tabs */
+function showTab(t){$$("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===t));
+ ["flick","draft","season","players"].forEach(x=>$("#tab-"+x).hidden=x!==t);
+ if(t==="flick")drawTable();window.scrollTo({top:0,behavior:"smooth"})}
+$$("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$$("[data-goto]").forEach(b=>b.onclick=()=>showTab(b.dataset.goto));
 
 // Flick game CL5: portrait table, no exact prediction, tilt + wobble, narrow hang zone
 const cv=$("#table"),ctx=cv.getContext("2d");
@@ -284,7 +519,7 @@ function settle(){
    log.push(`📐 Flick ${flick} stops at the ${Math.max(0,Math.round((800-ball.y)/7.46))}-inch line.`);
    if(flick>=4){log.push("Drive stalls. Turnover on downs.");newDrive(false)}else{flick++;newTilt()}
  }
- save();$("#box").textContent=log.slice(-10).join("\n")+`\nCareer flick line: FLK ${flickStats.flicks} TD ${flickStats.td} OOB ${flickStats.oob} FG ${flickStats.fgMade}/${flickStats.fgAtt} PTS ${flickStats.points}`;
+ save();renderHero();$("#box").textContent=log.slice(-10).join("\n")+`\nCareer flick line: FLK ${flickStats.flicks} TD ${flickStats.td} OOB ${flickStats.oob} FG ${flickStats.fgMade}/${flickStats.fgAtt} PTS ${flickStats.points}`;
  drawTable();
 }
 function newDrive(reset=true){drive++;flick=1;kickMode=false;moving=false;drag=null;ball={x:300,y:720,z:0,vx:0,vy:0,vz:0,rot:0,rotVel:0,curve:0,trail:[]};newTilt();drawTable()}
@@ -292,5 +527,6 @@ $("#newDrive").onclick=()=>newDrive();
 $("#shareBox").onclick=async()=>{await navigator.clipboard.writeText("🏈 CAFETERIA LEAGUE BOX SCORE\n"+$("#box").textContent);alert("Box score copied.")};
 newTilt();
 
-renderDraft();renderDB();renderStandings();drawTable();
+
+renderDraft();renderPlayers();renderSeason();drawTable();
 </script></body></html>
