@@ -188,24 +188,8 @@ input[type=text]{width:100%; padding:11px; border-radius:10px; border:2px solid 
 .favpick .fsub{color:var(--mut); font-size:12px; font-weight:700; margin-top:2px}
 .shelfhead{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap}
 .shelfcount{color:var(--gold); font-weight:900; font-size:13px}
-.beltcard{text-align:center;box-sizing:border-box;overflow:hidden}
-.belt{box-sizing:border-box;max-width:680px;margin:12px auto 0;padding:10px;border-radius:18px;background:linear-gradient(180deg,#211a12,#120e09);border:1px solid #8a6a2f;box-shadow:0 8px 22px rgba(0,0,0,.35)}
-.belt .centerplate{box-sizing:border-box;width:100%;padding:18px 16px;border-radius:12px;background:linear-gradient(180deg,#fff8dc,#e9c766 58%,#c69a35);color:#211806;border:1px solid #7c5c14;box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
-.belt .sportline{font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
-.belt .champ{font-family:Oswald,sans-serif;font-size:clamp(26px,7vw,40px);font-weight:700;line-height:1.05;margin-top:5px;overflow-wrap:anywhere}
-.belt .title{font-size:12px;font-weight:900;letter-spacing:.14em;margin-top:6px;text-transform:uppercase}
-.belt .detail{font-size:13px;font-weight:800;line-height:1.45;margin-top:8px;color:#4a380d;overflow-wrap:break-word}
-.beltgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;margin-top:10px}
-.minibelt{box-sizing:border-box;padding:8px;border-radius:15px;background:linear-gradient(180deg,#211a12,#120e09);border:1px solid #8a6a2f;overflow:hidden}
-.minibelt .mplate{box-sizing:border-box;border-radius:10px;padding:14px 12px;text-align:center;background:linear-gradient(180deg,#fff8dc,#e9c766 58%,#c69a35);color:#211806;border:1px solid #7c5c14}
-.minibelt .msport{font-size:10.5px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
-.minibelt .mchamp{font-family:Oswald,sans-serif;font-weight:700;font-size:clamp(20px,5vw,26px);line-height:1.08;margin-top:4px;overflow-wrap:anywhere}
-.minibelt .mtitle{font-size:11px;font-weight:900;letter-spacing:.1em;margin-top:5px;text-transform:uppercase}
-.minibelt .mdetail{font-size:12.5px;font-weight:800;line-height:1.4;text-align:center;margin-top:7px;color:#4a380d;overflow-wrap:break-word}
-.ufcbelts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px;margin-top:12px;text-align:left}
-.ufcbelt{box-sizing:border-box;background:#12151a;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;overflow:hidden}
-.ufcbelt .div{color:var(--mut);font-size:10.5px;font-weight:900;letter-spacing:.1em;overflow-wrap:break-word}
-.ufcbelt .who{font-weight:900;font-size:15px;line-height:1.25;margin-top:3px;overflow-wrap:break-word}
+.champgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin-top:10px}.champcup{background:#12151a;border:1px solid var(--gold);border-radius:12px;padding:12px;text-align:center;overflow:hidden}.champcup .cup{font-size:30px;line-height:1}.champcup .csport{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}.champcup .cname{font-weight:900;font-size:18px;overflow-wrap:anywhere}.champcup .cdetail{color:var(--mut);font-size:12.5px;font-weight:800;line-height:1.4;margin-top:4px}
+.boardtrophy{display:inline-block;font-size:15px;line-height:1;vertical-align:-2px}.boardtrophy.platinum{filter:grayscale(1) brightness(1.65) contrast(.9)}.boardtrophy.gold{filter:none}.boardtrophy.silver{filter:grayscale(1) brightness(1.25)}.boardtrophy.bronze{filter:sepia(.85) saturate(1.4) hue-rotate(-12deg) brightness(.82)}
 .dogtagpill{display:inline-block; margin-top:9px; padding:7px 16px 7px 26px; position:relative; border-radius:999px; background:linear-gradient(180deg,#e6edf3,#a2aeba); color:#23272e; font-weight:900; font-size:12.5px; letter-spacing:.05em; border:2px solid #59636e; overflow-wrap:anywhere}
 .dogtagpill:before{content:""; position:absolute; left:9px; top:50%; width:9px; height:9px; margin-top:-6px; border-radius:50%; background:#23272e; border:2px solid var(--gold)}
 @media(max-width:560px){.badgegrid{grid-template-columns:repeat(3,1fr); gap:8px}.badge{padding:10px 5px}.badge .emo{font-size:28px}.badge .bdesc{display:none}}
@@ -319,7 +303,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S47 · December 13, 2026
+    Game build S49 · December 13, 2026
   </footer>
 </div>
 <script>
@@ -345,19 +329,11 @@ const SPORT_BRACKETS = {
   NCAAB:{active:false, title:"MARCH MADNESS BRACKET", note:"The college bracket opens here when March Madness arrives.", link:""},
   NHL:  {active:false, title:"NHL PLAYOFF BRACKET", note:"The NHL bracket opens here when the playoffs arrive in spring.", link:""}
 };
-/* Player championship belts (Shane, 2026-12-13): the belt belongs
+/* Player championship trophy cups (Shane, 2026-12-13): the cup belongs
    to the Dog Park player leading that sport, never a team. Holders
    come from member standings by sport; guests earn no stats and
-   cannot hold a belt. UFC division holders are players too and are
-   listed under the Park player belt on the UFC tab. */
-const UFC_BELTS = [
-  ["HEAVYWEIGHT","Ciryl Gane"],["LIGHT HEAVYWEIGHT","Carlos Ulberg"],
-  ["MIDDLEWEIGHT","Sean Strickland"],["WELTERWEIGHT","Islam Makhachev"],
-  ["LIGHTWEIGHT","Justin Gaethje"],["FEATHERWEIGHT","Alexander Volkanovski"],
-  ["BANTAMWEIGHT","Petr Yan"],["FLYWEIGHT","Joshua Van"],
-  ["WOMEN'S BANTAMWEIGHT","Kayla Harrison"],["WOMEN'S FLYWEIGHT","Natalia Silva"],
-  ["WOMEN'S STRAWWEIGHT","Mackenzie Dern"],["BMF BELT","Diego Lopes"]
-];
+   cannot hold a cup. The cup shows only on the champion
+   player's page; main boards get a small tier trophy. */
 function playerChampion(sport){
   const rows = (typeof standingsBySport !== "undefined" && standingsBySport && standingsBySport[sport]) || [];
   const m = rows.find(r => r && r.username && Number(r.picks) > 0);
@@ -370,44 +346,20 @@ function championDetail(c){
     c.dh + " Direct Hits · " + c.picks + " graded picks"
     : "First graded member picks crown the player champion.";
 }
-function championBeltHTML(sport){
-  if(!SPORTS[sport]) return "";
-  const c = playerChampion(sport);
-  let h = '<div class="card beltcard"><div style="font-weight:900;letter-spacing:.08em">🏆 PLAYER CHAMPIONSHIP BELT</div>' +
-    '<div class="belt"><div class="centerplate">' +
-    '<div class="sportline">' + esc(SPORTS[sport].label) + ' Player Champion</div>' +
-    '<div class="champ">' + esc(c ? c.name : "Belt Vacant") + '</div>' +
-    '<div class="title">Championship Dog Tag</div>' +
-    '<div class="detail">' + esc(championDetail(c)) + '</div>' +
-    '</div></div>';
-  if(sport === "UFC"){
-    h += '<div class="small mut" style="margin-top:12px;font-weight:900;letter-spacing:.08em">UFC DIVISION BELT HOLDERS</div>' +
-      '<div class="ufcbelts">' + UFC_BELTS.map(b =>
-      '<div class="ufcbelt"><div class="div">' + esc(b[0]) + '</div><div class="who">' + esc(b[1]) + '</div></div>').join("") + '</div>';
-  }
-  return h + '</div>';
+function boardTrophy(i){
+  const tiers=[["platinum","Platinum trophy, 1st"],["gold","Gold trophy, 2nd"],["silver","Silver trophy, 3rd"],["bronze","Bronze trophy, 4th"]];
+  if(i>=tiers.length) return String(i+1);
+  return '<span class="boardtrophy '+tiers[i][0]+'" title="'+tiers[i][1]+'" aria-label="'+tiers[i][1]+'">🏆</span>';
 }
-function championsBeltsHTML(){
-  let h = '<div class="card"><div class="rankline">🏆 PLAYER CHAMPIONSHIP BELTS</div>' +
-    '<div class="small mut" style="margin-top:4px">The Dog Park player leading each sport holds the belt and the Championship Dog Tag. Member stats only.</div>' +
-    '<div class="beltgrid">';
-  for(const k of Object.keys(SPORTS)){
-    const c = playerChampion(k);
-    h += '<div class="minibelt"><div class="mplate">' +
-      '<div class="msport">' + esc(SPORTS[k].label) + ' Player Champion</div>' +
-      '<div class="mchamp">' + esc(c ? c.name : "Belt Vacant") + '</div>' +
-      '<div class="mtitle">Championship Dog Tag</div>' +
-      '<div class="mdetail">' + esc(championDetail(c)) + '</div>' +
-      '</div></div>';
+function championCupsForPlayerHTML(username){
+  const uname=String(username||"").replace(/^@+/,"").toLowerCase();
+  const held=Object.keys(SPORTS).filter(k=>{const c=playerChampion(k);return c&&c.name.replace(/^@+/,"").toLowerCase()===uname;});
+  if(!held.length) return "";
+  let h='<div class="card"><div class="rankline">🏆 PLAYER CHAMPIONSHIP TROPHY CUP'+(held.length>1?"S":"")+'</div><div class="champgrid">';
+  for(const k of held){const c=playerChampion(k);
+    h+='<div class="champcup"><div class="cup">🏆</div><div class="csport">'+esc(SPORTS[k].label)+' Player Champion</div><div class="cname">'+esc(c.name)+'</div><div class="cdetail">'+esc(championDetail(c))+'</div></div>';
   }
-  return h + '</div></div>';
-}
-function championsBeltLine(){
-  const held = Object.keys(SPORTS).map(k => {
-    const c = playerChampion(k);
-    return c ? SPORTS[k].label + " " + c.name : "";
-  }).filter(Boolean);
-  return held.length ? held.join(" · ") : "Player belts up for grabs";
+  return h+'</div></div>';
 }
 function sportBracketHTML(sport){
   const cfg = SPORT_BRACKETS[sport];
@@ -1129,7 +1081,7 @@ function renderSport(sport){
     f = feed[sport];
     if(!f){ v.innerHTML = nav + sportBracketHTML(sport) + '<div class="card">Loading the ' + SPORTS[sport].label + ' games...</div>'; wireDayNav(v); return; }
     if(f.error && !f.events.length){ v.innerHTML = nav + '<div class="err">The score feed did not answer. Your picks are safe.<br><button class="btn small" onclick="refresh(true)">Try again</button></div>'; wireDayNav(v); return; }
-    if(!f.events.length){ v.innerHTML = nav + sportBracketHTML(sport) + championBeltHTML(sport) + '<div class="card">No games on the board right now for ' + SPORTS[sport].label + '. Tap a day above to pick ahead.</div>'; wireDayNav(v); return; }
+    if(!f.events.length){ v.innerHTML = nav + sportBracketHTML(sport) + '<div class="card">No games on the board right now for ' + SPORTS[sport].label + '. Tap a day above to pick ahead.</div>'; wireDayNav(v); return; }
   }
   const sorted = sport === "UFC" ? f.events.slice() : f.events.slice().sort((a, b) => new Date(a.date) - new Date(b.date));
   let cardsHtml = "";
@@ -1142,7 +1094,7 @@ function renderSport(sport){
   } else {
     cardsHtml = sorted.map(gameCard).join("");
   }
-  v.innerHTML = guestBrowserBanner() + nav + sportBracketHTML(sport) + championBeltHTML(sport) + aheadHead + picksStripHTML(sport, aheadOffset > 0 ? sorted : null) + parkLineHTML(sorted.map(e => e.id)) + cardsHtml;
+  v.innerHTML = guestBrowserBanner() + nav + sportBracketHTML(sport) + aheadHead + picksStripHTML(sport, aheadOffset > 0 ? sorted : null) + parkLineHTML(sorted.map(e => e.id)) + cardsHtml;
   wireDayNav(v); wirePickControls(v); wireInfo(v); wireOpenTalk(v);
 }
 function parkMeterHTML(){
@@ -1811,7 +1763,7 @@ function standingsCardHTML(){
   if(standings === null) return '<div class="card"><div class="rankline">\ud83c\udfc6 PARK STANDINGS</div><div class="small mut" style="margin-top:6px">Loading the standings...</div></div>';
   if(!standings.length) return '<div class="card"><div class="rankline">\ud83c\udfc6 PARK STANDINGS</div><div class="small mut" style="margin-top:6px">No verified members yet. Register your @name and be the first name on the board.</div></div>';
   let h = '<div class="card"><div class="rankline">\ud83c\udfc6 PARK STANDINGS</div><div class="small mut" style="margin-top:4px">Every verified member in the Park, in ranking order. Tap a name to open their page.</div><div class="tblwrap"><table><tr><th>RANK</th><th>FAN</th><th>POINTS</th><th>PICKS</th><th>WIN %</th><th>DIRECT HITS</th><th>DH %</th></tr>';
-  standings.forEach((m, i) => { const medal = i === 0 ? "\ud83c\udfc6" : i === 1 ? "\ud83e\udd48" : i === 2 ? "\ud83e\udd49" : String(i + 1);
+  standings.forEach((m, i) => { const medal = boardTrophy(i);
     const mine = !!(save.member && save.member.username.toLowerCase() === String(m.username).toLowerCase());
     h += '<tr' + (mine ? ' style="color:var(--gold);font-weight:800"' : '') + '><td>' + medal + '</td><td><button class="btn ghost small" data-page="' + esc(m.username) + '">@' + esc(m.username) + '</button>' + (m.supporter ? ' <span style="color:var(--gold)">\ud83d\udc3e</span>' : '') + (mine ? ' (you)' : '') + '</td><td>' + m.pts + '</td><td>' + m.picks + '</td><td>' + (m.picks ? pct(m.wins, m.picks) + '%' : '\u2013') + '</td><td>' + m.dh + '</td><td>' + (m.picks ? dhPct(m.dh, m.picks) + '%' : '\u2013') + '</td></tr>'; });
   h += '</table></div></div>';
@@ -1824,7 +1776,7 @@ function sportStandingsHTML(){
   let h = '<div class="card"><div class="rankline">\ud83c\udfaf STANDINGS BY SPORT</div>';
   keys.forEach(k => {
     h += '<div class="joinline" style="margin-top:10px;font-weight:800">' + esc(SPORTS[k].label) + '</div><div class="tblwrap"><table><tr><th>RANK</th><th>FAN</th><th>POINTS</th><th>PICKS</th><th>WIN %</th><th>DIRECT HITS</th><th>DH %</th></tr>';
-    standingsBySport[k].forEach((m, i) => { const medal = i === 0 ? "\ud83c\udfc6" : i === 1 ? "\ud83e\udd48" : i === 2 ? "\ud83e\udd49" : String(i + 1);
+    standingsBySport[k].forEach((m, i) => { const medal = boardTrophy(i);
       const mine = !!(save.member && save.member.username.toLowerCase() === String(m.username).toLowerCase());
       h += '<tr' + (mine ? ' style="color:var(--gold);font-weight:800"' : '') + '><td>' + medal + '</td><td><button class="btn ghost small" data-page="' + esc(m.username) + '">@' + esc(m.username) + '</button>' + (m.supporter ? ' <span style="color:var(--gold)">\ud83d\udc3e</span>' : '') + (mine ? ' (you)' : '') + '</td><td>' + m.pts + '</td><td>' + m.picks + '</td><td>' + pct(m.wins, m.picks) + '%</td><td>' + m.dh + '</td><td>' + dhPct(m.dh, m.picks) + '%</td></tr>'; });
     h += '</table></div>';
@@ -1838,7 +1790,7 @@ function parkBoardHTML(){
   const board = [card].concat((save.board || []).filter(b => b.name !== card.name)).slice().sort((a, b) => b.tot.points - a.tot.points);
   boardCache = board;
   h += '<div class="card"><div class="rankline">THE PARK BOARD</div><div class="tblwrap"><table><tr><th>RANK</th><th>FAN</th><th>TITLE</th><th>POINTS</th><th>PICKS</th><th>WIN %</th><th>DIRECT HITS</th><th>DH %</th></tr>';
-  board.forEach((c, i) => { const medal = i === 0 ? "🏆" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
+  board.forEach((c, i) => { const medal = boardTrophy(i);
     h += '<tr><td>' + medal + '</td><td>' + esc(c.name) + (c.sup ? ' <span style="color:var(--gold)">🐾</span>' : '') + (c.name === card.name ? " (you)" : "") + (c.name === card.name && isParkAdmin() ? ' <span style="color:var(--gold)">👑 TOP DOG ADMIN</span>' : "") + (c.name !== card.name && c.name.charAt(0) === "@" ? ' <button class="btn ghost small" data-callout="' + esc(c.name.replace(/^@+/, "")) + '">📣 CALL OUT</button> <button class="btn ghost small" data-page="' + esc(c.name.replace(/^@+/, "")) + '">📄 PAGE</button>' : "") + '</td><td>' + rankEmoji(c.tot.points) + ' ' + rankTitle(c.tot.points) + '</td><td>' + c.tot.points + '</td><td>' + c.tot.picks + '</td><td>' + pct(c.tot.wins, c.tot.picks) + '%</td><td>' + c.tot.dh + '</td><td>' + dhPct(c.tot.dh, c.tot.picks) + '%</td></tr>'; });
   if(save.invitedBy) h += '<div class="card"><div class="joinline">🐾 You came in on <b>' + esc(save.invitedBy) + '</b>\'s invite, so their card is already on your Park Board below. Make your picks, then send your own invite link and grow your board.</div></div>';
   h += '</table></div><div class="small mut" style="margin-top:8px">Send your invite link: one tap puts your card on a friend\'s Park Board and brings them into the game. Season codes still work too. The weekly leaderboard lives on Facebook, cards posted every Monday.</div>' +
@@ -1910,7 +1862,6 @@ function renderYard(){
   h += safeHTML(picksBySportHTML);
   h += safeHTML(standingsCardHTML);
   h += safeHTML(sportStandingsHTML);
-  h += safeHTML(championsBeltsHTML);
   h += safeHTML(trendsHTML);
 
   h += safeHTML(calloutsHTML);
@@ -2281,6 +2232,7 @@ function renderPage(){
     '<div style="font-family:Oswald,sans-serif;font-size:30px;font-weight:700;margin-top:6px">@' + esc(pageUser) + (pc && pc.sup ? ' <span style="color:var(--gold)">\ud83d\udc3e</span>' : '') + '</div>' +
     (pc ? '<div class="joinline" style="margin-top:4px">' + rankEmoji(pc.tot.points) + ' <b>' + rankTitle(pc.tot.points) + '</b> \u00b7 ' + pc.tot.points + ' points \u00b7 ' + pc.tot.picks + ' picks \u00b7 ' + pct(pc.tot.wins, pc.tot.picks) + '% wins \u00b7 ' + pc.tot.dh + ' Direct Hits</div>' : '<div class="joinline" style="margin-top:4px">A verified Park player.</div>') +
     colors + '<div style="margin-top:10px"><button class="btn ghost small" data-backyard="1">\u2190 BACK TO MY PARK</button>' + (mine ? ' <button class="btn small" id="shareProfileBtn">\ud83d\udce4 SHARE MY PROFILE</button>' : '') + '</div>' + (mine ? '<div class="sharebox" id="pageShareBox"></div>' : '') + '</div>';
+  h += safeHTML(() => championCupsForPlayerHTML(pageUser));
   h += safeHTML(() => badgeShelfHTML(mine, pc, prof));
   if(mine) h += scoreCardHTML();
   if(mine) h += lockedPicksHTML();
@@ -2741,7 +2693,6 @@ function drawCardImage(){
       x.fillStyle = s[0] === "DIRECT HITS" ? GOLD : INK; x.font = "700 40px Oswald, sans-serif"; x.fillText(s[1], bx + 18, by + 76);
     });
     x.fillStyle = GOLD; x.font = "900 15px Nunito, sans-serif"; x.textAlign = "center";
-    x.fillText("🏆 CHAMPIONSHIP DOG TAGS · " + championsBeltLine().toUpperCase(), W / 2, 512);
     const fg = x.createLinearGradient(0, 524, 0, 572); fg.addColorStop(0, "#2e9e5b"); fg.addColorStop(1, "#1d7a47");
     x.fillStyle = fg; rr(x, 24, 524, W - 48, 48, 12); x.fill();
     x.fillStyle = "#ffffff"; x.font = "900 20px Nunito, sans-serif"; x.textAlign = "center";
@@ -2859,18 +2810,9 @@ function dpShareImage(title, lines, fileBase, text, onMsg, trophies){
       fit(x,48,i===0?"800":"700","Nunito, sans-serif",ln,W-220);
       x.fillText(ln,W/2,y); y+=hasTrophies?28:32;
     });
-    /* Championship Dog Tag belt bar: player champions ride
-       on every Dog Tag share image. */
-    const beltY = y + 18;
-    x.fillStyle="#241407"; rr(x,70,beltY,W-140,86,20); x.fill();
-    x.strokeStyle=GOLD; x.lineWidth=4; rr(x,70,beltY,W-140,86,20); x.stroke();
-    x.fillStyle=GOLD; x.textAlign="center"; x.font="900 27px Nunito, sans-serif";
-    x.fillText("🏆 CHAMPIONSHIP DOG TAGS · PLAYER BELTS", W/2, beltY + 36);
-    x.fillStyle=INK; fit(x,34,"800","Nunito, sans-serif",championsBeltLine(),W-200);
-    x.fillText(championsBeltLine(), W/2, beltY + 72);
     if(hasTrophies){
       /* Trophy case: every earned icon, named, under the standings. */
-      const ty = beltY + 86 + 52;
+      const ty = y + 70;
       x.fillStyle=GOLD; x.font="900 36px Nunito, sans-serif"; x.textAlign="center";
       x.fillText("🏆 TROPHY CASE · " + trophies.length + " EARNED", W/2, ty);
       const cols = trophies.length <= 8 ? 4 : trophies.length <= 15 ? 5 : 7;
