@@ -59,7 +59,32 @@ details.how{color:var(--mut);line-height:1.55}details.how summary{font-weight:80
 .bar i{display:block;height:8px;border-radius:99px;background:#0a0e14;overflow:hidden}.bar i b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#4ade80)}
 .bar em{font-style:normal;text-align:right;color:var(--ink)}
 .trait{display:inline-block;background:rgba(255,197,49,.14);border:1px solid rgba(255,197,49,.5);color:var(--gold2);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin-top:10px}
-.pick-btn{width:100%;margin-top:12px;padding:12px}
+.pick-btn{width:min(100%,340px);margin:0 auto;padding:12px}
+/* CL7 regular trading cards, 2.5 by 3.5 ratio, flippable */
+.card-wrap{display:grid;gap:10px;justify-items:center;width:100%}
+.tcard{aspect-ratio:5/7;perspective:1200px;width:100%;max-width:340px;margin:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tcard-in{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.3,1.2);transform-style:preserve-3d}
+.tcard.flipped .tcard-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden;border:2px solid var(--line);display:flex;flex-direction:column;background:linear-gradient(180deg,var(--panel2),#101722);box-shadow:0 16px 34px rgba(0,0,0,.45)}
+.face.front .art{flex:0 0 46%;width:100%;height:46%}
+.face .body{flex:1;padding:12px 14px 10px;display:flex;flex-direction:column}
+.flip-hint{margin-top:auto;padding-top:8px;text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.16em}
+.face.back{transform:rotateY(180deg);color:#17233b;padding:16px;background:repeating-linear-gradient(180deg,#fff8e6 0 27px,#dbeafe 27px 28px);border-color:#b45309}
+.face.back h3{margin:0;font-size:21px;line-height:1.1}
+.face.back .back-sub{color:#92400e;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:4px 0 10px}
+.face.back .bar{color:#475569}.face.back .bar em{color:#17233b}.face.back .bar i{background:#e2e8f0}
+.back-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px;font-size:12px}
+.back-grid div{background:rgba(255,255,255,.72);border:1px solid #f59e0b;border-radius:10px;padding:7px 9px}
+.back-grid b{display:block;font-size:16px}
+.face.back .flip-hint{color:#92400e}
+.tier-legend .face{border-color:var(--gold)} .tier-star .face{border-color:#38bdf8} .tier-pro .face{border-color:#4ade80}
+.mini-squad{grid-template-columns:1fr 1fr}.mini-squad .tcard{max-width:180px}.mini-squad .pcard-name{font-size:15px}
+.slot.filled{padding:10px}.slot-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.slot-head button{padding:7px 11px;font-size:12px}
+.opponents{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0 18px}
+.opp{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px}.opp b{font-size:17px}.opp .style{color:var(--gold2);font-weight:800;margin:6px 0}.opp p{color:var(--mut);line-height:1.45;margin:6px 0}.opp .rating{font-size:28px;font-weight:900;color:var(--gold)}
+.rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.rule{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px}.rule h3{margin:0 0 8px;color:var(--gold2)}.rule li{color:var(--mut);line-height:1.5;margin:5px 0}.rule ul{padding-left:19px;margin:0}
+
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
 .slot{border:2px dashed var(--line);border-radius:20px;padding:16px;background:rgba(255,255,255,.02);cursor:pointer;text-align:left;color:var(--ink);width:100%}
@@ -88,7 +113,7 @@ tr.me td{background:rgba(255,197,49,.12);font-weight:800}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .tools input,.tools select{font:inherit;background:#0f1622;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:11px 16px}
 .tools input{flex:1;min-width:180px}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px;align-items:start}
 .modal{position:fixed;inset:0;background:rgba(4,7,11,.78);display:none;z-index:30;padding:18px}.modal.open{display:grid;place-items:center}
 .sheet{background:var(--panel);max-width:760px;width:100%;max-height:92vh;overflow:auto;border-radius:22px;padding:22px;border:1px solid var(--line)}
 .sponsor{display:flex;gap:14px;align-items:center;background:#0f1622;color:#fff;border:1px solid var(--gold);border-radius:16px;padding:14px 16px;margin:16px 0;text-decoration:none}
@@ -99,7 +124,7 @@ footer a{color:var(--gold2);font-weight:800}
 @media(max-width:640px){.wrap{padding:0 10px 30px}.topbar-in{padding:8px 10px;gap:8px}.brand b{font-size:14px}nav button{padding:8px 10px;font-size:12px}
 .hero-copy{padding:20px}.hero-stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{padding:12px}.stat b{font-size:21px}.stat span{font-size:10px}
 .panel{padding:14px;border-radius:18px}canvas{width:min(100%,calc((100dvh - 235px)*.714));border-width:3px}
-.slots{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr 1fr;gap:10px}.pcard .name{font-size:16px}.bar{grid-template-columns:56px 1fr 24px}
+.slots{grid-template-columns:1fr 1fr;gap:10px}.pgrid{grid-template-columns:1fr 1fr;gap:10px}.pcard .name,.tcard .name{font-size:15px}.tcard .meta{font-size:11px}.tcard .nick{font-size:11px}.ovr-badge{top:8px;left:8px;padding:4px 7px}.ovr-badge b{font-size:19px}.salary-badge{top:8px;right:8px;padding:4px 8px;font-size:12px}.face.back{padding:11px}.face.back h3{font-size:16px}.back-grid{gap:5px;font-size:10px}.back-grid b{font-size:13px}.bar{grid-template-columns:50px 1fr 22px;font-size:10px}.mini-squad{gap:8px}
 table{font-size:12px}th,td{padding:6px}}
 </style></head><body>
 <div class="topbar"><div class="topbar-in">
@@ -109,6 +134,7 @@ table{font-size:12px}th,td{padding:6px}}
 <button data-tab="draft">⭐ Draft</button>
 <button data-tab="season">🏆 Season</button>
 <button data-tab="players">🃏 Players</button>
+<button data-tab="rules">📏 Rules</button>
 </nav></div></div>
 <div class="wrap">
 <div class="hero">
@@ -139,7 +165,7 @@ table{font-size:12px}th,td{padding:6px}}
 
 <section id="tab-draft" hidden>
 <div class="panel"><div class="draft-head"><div><h2>⭐ Draft Your Dynasty</h2>
-<p class="sub">Pick a chair, choose 1 of 3 legend cards. Four starters under the <b>$15 lunch-money cap</b>. Three from one era earns chemistry. <b id="rerolls">3</b> redeals.</p></div>
+<p class="sub">Pick a chair, choose 1 of 3 legend cards. Tap any card to flip it and read the stats on the back. Four starters under the <b>$15 lunch-money cap</b>. Three from one era earns chemistry. <b id="rerolls">3</b> redeals.</p></div>
 <div class="kpis"><div class="kpi"><b id="kCap">$0/$15</b><span>Cap used</span></div><div class="kpi"><b id="kRating">—</b><span>Team rating</span></div><div class="kpi"><b id="kChem">None</b><span>Chemistry</span></div></div></div>
 <div class="capmeter"><b id="capBar" style="width:0%"></b></div>
 <div class="slots" id="slots"></div>
@@ -155,6 +181,7 @@ table{font-size:12px}th,td{padding:6px}}
 <p class="sub" id="seasonMsg">Draft a full squad first, then sim week by week. Every drive is called from your players' ratings.</p>
 <div class="scorebug" id="scorebug" hidden></div>
 <div class="btnrow"><button id="simWeek" class="primary" disabled>▶ SIM WEEK</button><button id="simAll" class="gold" disabled>⏩ SIM TO PLAYOFFS</button><button id="shareSeason" disabled>SHARE RESULT</button><button id="resetSeason">RESET SEASON</button></div>
+<h3>Opponents</h3><div class="opponents" id="opponentsOut"></div>
 <div class="season-grid"><div><h3>Standings</h3><div id="standingsOut"><p class="sub">No season yet. The table is waiting.</p></div>
 <h3 style="margin-top:18px">Schedule &amp; results</h3><div id="scheduleOut"></div></div>
 <div><h3>Play-by-play</h3><div class="feed" id="feed"><div class="play">The cafeteria lights buzz. Sim a week to hear the call.</div></div></div></div>
@@ -163,16 +190,29 @@ table{font-size:12px}th,td{padding:6px}}
 
 <section id="tab-players" hidden>
 <div class="panel"><h2>🃏 Player Cards</h2>
-<p class="sub">32 schoolyard legends. Every card is a real collectible face: era colors, jersey number, trait, and the four table ratings. Tap a card for the full page.</p>
+<p class="sub">32 schoolyard legends on regular trading cards. Front is the collectible face. Tap a card to flip it for Power, Control, Nerve, Kick, and career stats on the back.</p>
 <div class="tools"><input id="pSearch" placeholder="Search name, nickname, trait…">
 <select id="pRole"><option value="">All roles</option></select>
 <select id="pSort"><option value="rating">Sort: OVR</option><option value="power">Power</option><option value="control">Control</option><option value="nerve">Nerve</option><option value="kick">Kick</option><option value="salary">Salary</option><option value="hof">HOF %</option></select></div>
 <div class="pgrid" id="pGrid"></div></div>
 </section>
 
+<section id="tab-rules" hidden>
+<div class="panel"><h2>📏 Cafeteria League Rules, locked CL7</h2>
+<p class="sub">The table is the game. Draft and season are built around table play. Cards are regular trading card size, front face, stats on the back, tap to flip.</p>
+<div class="rules-grid">
+<div class="rule"><h3>Table play</h3><ul><li>Pull down like a slingshot, release to flick.</li><li>Four flicks per drive. No fresh set.</li><li>Dots show launch direction only, not the stop.</li><li>Table tilt drifts each flick. Hard pulls wobble.</li><li>Keyboard: arrows aim, Space flicks.</li></ul></div>
+<div class="rule"><h3>Scoring</h3><ul><li>Hang the triangle over the red edge for 6 points.</li><li>Then split the finger goalposts for 1 point.</li><li>Off the table is a turnover.</li><li>Four flicks with no score is turnover on downs.</li></ul></div>
+<div class="rule"><h3>Draft</h3><ul><li>Four chairs: Lead Flicker, Edge Specialist, Thumb Kicker, Table Defender.</li><li>Deal 3 cards for the chair, draft 1.</li><li>Stay under the $15 lunch money cap.</li><li>Three from one era earns chemistry, plus 4 team rating.</li><li>Three redeals. Tap a filled chair to swap.</li></ul></div>
+<div class="rule"><h3>Cards</h3><ul><li>Regular 2.5 by 3.5 trading card ratio everywhere.</li><li>Front: portrait, name, number, role, era, OVR, salary, trait.</li><li>Back: Power, Control, Nerve, Kick, career line, thumb, paper, Hall of Fame chance.</li><li>Tap any card to flip front to back.</li></ul></div>
+<div class="rule"><h3>Season and opponents</h3><ul><li>16 weeks against the 7 cafeteria opponents below in Season.</li><li>Each game is 4 quarters of drives from squad ratings.</li><li>Playoffs: Quarterfinal, Semifinal, Cafeteria Final.</li><li>Opponent rating and style are locked in the opponents list.</li></ul></div>
+<div class="rule"><h3>Stats</h3><ul><li>Power is flick distance. Control is accuracy.</li><li>Nerve is pressure play. Kick is finger goalpost accuracy.</li><li>OVR is the average of the four ratings.</li><li>Salary rises with OVR, so the cap forces choices.</li></ul></div>
+</div></div>
+</section>
+
 <a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow@gmail.com</span></a>
 </div>
-<footer>THE CAFETERIA LEAGUE build CL6 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
+<footer>THE CAFETERIA LEAGUE build CL7 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
 <div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -239,17 +279,25 @@ function portrait(p){
  </svg>`;
 }
 function bars(p){return `<div class="bars">${[["POWER",p.power],["CONTROL",p.control],["NERVE",p.nerve],["KICK",p.kick]].map(x=>`<div class="bar"><span>${x[0]}</span><i><b style="width:${x[1]}%"></b></i><em>${x[1]}</em></div>`).join("")}</div>`}
+window.flipCard=el=>{el.classList.toggle("flipped");el.setAttribute("aria-pressed",el.classList.contains("flipped"))};
 function playerCard(p,btn){
- return `<div class="pcard tier-${p.tier}">${portrait(p)}
+ let c=careerTotals(p);
+ return `<div class="card-wrap"><div class="tcard tier-${p.tier}" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(p.name)} card, tap to flip" onclick="flipCard(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipCard(this)}"><div class="tcard-in">
+ <div class="face front">${portrait(p)}
  <div class="ovr-badge"><b>${p.rating}</b><span>OVR</span></div><div class="salary-badge">$${p.salary}</div>
  <div class="body"><div class="name">${esc(p.name)}</div><div class="nick">“${esc(p.nick)}” · #${p.num}</div>
- <div class="meta">${esc(p.role)}<br>${esc(p.era)} · ${p.thumb} thumb · ${esc(p.paper)}</div>
- ${bars(p)}<span class="trait">✦ ${esc(p.trait)}</span>${btn||""}</div></div>`;
+ <div class="meta">${esc(p.role)}<br>${esc(p.era)}</div>
+ <span class="trait">✦ ${esc(p.trait)}</span><div class="flip-hint">TAP CARD, STATS ON BACK</div></div></div>
+ <div class="face back"><h3>${esc(p.name)}</h3><div class="back-sub">#${p.num} · ${esc(p.role)} · OVR ${p.rating} · $${p.salary}</div>
+ ${bars(p)}
+ <div class="back-grid"><div>Career TD<b>${c.td}</b></div><div>Hang rate<b>${c.toh}%</b></div><div>Kick rate<b>${c.fg}%</b></div><div>Hall of Fame<b>${p.hof}%</b></div><div>Thumb<b>${p.thumb}</b></div><div>Paper<b>${esc(p.paper)}</b></div></div>
+ <p style="margin:10px 0 0;font-weight:800">✦ ${esc(p.trait)} · ${esc(p.era)}</p><div class="flip-hint">TAP CARD, BACK TO FRONT</div></div>
+ </div></div>${btn||""}</div>`;
 }
 function renderHero(){$("#hsFlicks").textContent=flickStats.flicks;$("#hsTd").textContent=flickStats.td;$("#hsPts").textContent=flickStats.points}
 function renderMini(){
  $("#miniSquad").innerHTML=roles.map((r,i)=>{let p=squad[i]!==null?players[squad[i]]:null;
- return p?`<div class="mini">${portrait(p)}<div><b>${esc(p.name)}</b><span>${r} · ${esc(p.trait)}</span></div><div class="ovr">${p.rating}</div></div>`
+ return p?playerCard(p)
  :`<div class="mini"><div style="width:40px;text-align:center;font-size:20px">🪑</div><div><b>Empty chair</b><span>${r} · draft a legend</span></div></div>`}).join("");
 }
 function renderDraft(){
@@ -259,7 +307,7 @@ function renderDraft(){
  let tr=teamRating();$("#kRating").textContent=tr??"—";
  $("#kChem").textContent=chemistry()?chemistry().split(" ").slice(0,2).join(" "):"None";
  $("#slots").innerHTML=roles.map((r,i)=>{let p=squad[i]!==null?players[squad[i]]:null;
-  if(p)return `<button class="slot filled ${i===selSlot?"sel":""}" onclick="selectSlot(${i})">${playerCard(p)}</button>`;
+  if(p)return `<div class="slot filled ${i===selSlot?"sel":""}"><div class="slot-head"><h3>${r}</h3><button onclick="selectSlot(${i})">${i===selSlot?"SELECTED":"SWAP"}</button></div>${playerCard(p)}</div>`;
   return `<button class="slot ${i===selSlot?"sel":""}" onclick="selectSlot(${i})"><h3>${r}</h3><div class="empty">🪑 Empty chair.<br>Tap to select, then deal 3 cards.</div></button>`}).join("");
  $("#goSeason").disabled=squad.some(x=>x===null);
  $("#redeal").disabled=rerolls<=0||!dealt.length;
@@ -296,10 +344,17 @@ $("#autoDraft").onclick=()=>{
 $("#clearDraft").onclick=()=>{squad=[null,null,null,null];rerolls=3;season=null;selSlot=0;dealt=[];$("#choices").innerHTML="";save();renderDraft();renderSeason()};
 $("#goSeason").onclick=()=>showTab("season");
 /* season sim */
-const oppTeams=[["Binder Bombers","#facc15"],["Recess Royals","#c084fc"],["Hallpass Heroes","#38bdf8"],["Tray Titans","#fb923c"],["Margin Marauders","#f87171"],["Detention Dynasty","#94a3b8"],["Spiral Squad","#4ade80"]];
+const oppTeams=[
+{name:"Binder Bombers",color:"#facc15",rating:78,style:"Power flicks",note:"Hard pulls, big hangs, wobble risk late."},
+{name:"Recess Royals",color:"#c084fc",rating:84,style:"Control artists",note:"Soft touch, edge placement, low turnovers."},
+{name:"Hallpass Heroes",color:"#38bdf8",rating:74,style:"Kick first",note:"Settle for finger kicks, steady points."},
+{name:"Tray Titans",color:"#fb923c",rating:81,style:"Table bullies",note:"Physical defense, forces off table chances."},
+{name:"Margin Marauders",color:"#f87171",rating:76,style:"Tilt readers",note:"Play the drift, dangerous on angled flicks."},
+{name:"Detention Dynasty",color:"#94a3b8",rating:87,style:"Nerve and patience",note:"Best late game team in the cafeteria."},
+{name:"Spiral Squad",color:"#4ade80",rating:72,style:"Fast and loose",note:"Quick drives, streaky, can steal a week."}];
 function newSeason(){
  let teams=[{name:"Your Cafeteria Dynasty",color:"#ffc531",rating:teamRating()||70,w:0,l:0,pf:0,pa:0,streak:"—",me:true},
- ...oppTeams.map((t,i)=>({name:t[0],color:t[1],rating:70+i*2+Math.floor(Math.random()*5),w:0,l:0,pf:0,pa:0,streak:"—"}))];
+ ...oppTeams.map(t=>({name:t.name,color:t.color,rating:t.rating,style:t.style,w:0,l:0,pf:0,pa:0,streak:"—"}))];
  season={teams,week:0,games:[],playoffs:[],champion:null,feed:["🏟️ Season set. 16 weeks, then a 3-round playoff. Your squad rating: <b>"+teams[0].rating+"</b>."]};
  save();
 }
@@ -362,7 +417,11 @@ $("#resetSeason").onclick=()=>{season=null;save();renderSeason()};
 function crest(t){return `<span class="crest" style="background:${t.color}">${esc(t.name.split(" ").map(w=>w[0]).slice(0,2).join(""))}</span>`}
 function standingsTable(teams){let sorted=[...teams].sort((a,b)=>b.w-a.w||(b.pf-b.pa)-(a.pf-a.pa));
  return `<table><tr><th>Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Diff</th><th>Strk</th></tr>${sorted.map(t=>`<tr class="${t.me?"me":""}"><td><span class="teamcell">${crest(t)}${esc(t.name)}</span></td><td>${t.w}</td><td>${t.l}</td><td>${t.pf}</td><td>${t.pa}</td><td>${t.pf-t.pa}</td><td>${t.streak}</td></tr>`).join("")}</table>`}
-function renderSeason(last,opp){
+function renderOpponents(){
+ $("#opponentsOut").innerHTML=oppTeams.map(t=>{let live=season?season.teams.find(x=>x.name===t.name):null;
+ return `<div class="opp"><span class="crest" style="background:${t.color}">${esc(t.name.split(" ").map(w=>w[0]).slice(0,2).join(""))}</span> <b>${esc(t.name)}</b><div class="rating">${t.rating} <span style="font-size:12px;color:var(--mut)">RATING</span></div><div class="style">${esc(t.style)}</div><p>${esc(t.note)}</p>${live?`<p><b>${live.w}-${live.l}</b> this season</p>`:""}</div>`}).join("");
+}
+function renderSeason(last,opp){renderOpponents();
  let ready=squad.every(x=>x!==null);
  $("#simWeek").disabled=!ready||(season&&season.champion!==null);
  $("#simAll").disabled=!ready||(season&&season.champion!==null);
@@ -392,15 +451,12 @@ function renderPlayers(){
  let q=($("#pSearch").value||"").toLowerCase(),role=$("#pRole").value,key=$("#pSort").value;
  let rows=players.filter(p=>(!role||p.role===role)&&(!q||(p.name+" "+p.nick+" "+p.trait+" "+p.era).toLowerCase().includes(q)));
  rows.sort((a,b)=>b[key]-a[key]);
- $("#pGrid").innerHTML=rows.map(p=>`<button class="pcard tier-${p.tier}" style="padding:0" onclick="openPlayer(${p.id})">${portrait(p)}
- <div class="ovr-badge"><b>${p.rating}</b><span>OVR</span></div><div class="salary-badge">$${p.salary}</div>
- <div class="body"><div class="name">${esc(p.name)}</div><div class="nick">“${esc(p.nick)}” · #${p.num}</div>
- <div class="meta">${esc(p.role)} · ${esc(p.era)}</div>${bars(p)}<span class="trait">✦ ${esc(p.trait)}</span></div></button>`).join("")||'<p class="sub">No legends match.</p>';
+ $("#pGrid").innerHTML=rows.map(p=>playerCard(p,`<button class="pick-btn" onclick="openPlayer(${p.id})">FULL PAGE</button>`)).join("")||'<p class="sub">No legends match.</p>';
 }
 ["pSearch","pRole","pSort"].forEach(id=>$("#"+id).addEventListener("input",renderPlayers));
 function careerTotals(p){let c=p.career.reduce((a,s)=>({g:a.g+s.g,flk:a.flk+s.flk,td:a.td+s.td,oob:a.oob+s.oob,av:a.av+s.av}),{g:0,flk:0,td:0,oob:0,av:0});c.toh=Math.round(c.td/c.flk*1000)/10;c.fg=Math.round(p.career.reduce((a,s)=>a+s.fg,0)/p.career.length);return c}
 window.openPlayer=id=>{let p=players[id],c=careerTotals(p);
- $("#playerPage").innerHTML=`<div style="max-width:420px;margin:auto">${playerCard(p)}</div>
+ $("#playerPage").innerHTML=`<div style="max-width:340px;margin:auto">${playerCard(p)}</div>
  <p class="sub" style="text-align:center">Dominant thumb <b>${p.thumb}</b> · Paper <b>${esc(p.paper)}</b> · Hall of Fame probability <b>${p.hof}%</b></p>
  <table><tr><th>Season</th><th>G</th><th>FLK</th><th>TD</th><th>TOH%</th><th>OOB</th><th>FG%</th><th>AV</th></tr>
  ${p.career.map(s=>`<tr><td>${s.season}</td><td>${s.g}</td><td>${s.flk}</td><td>${s.td}</td><td>${s.toh}</td><td>${s.oob}</td><td>${s.fg}</td><td>${s.av}</td></tr>`).join("")}
@@ -411,7 +467,7 @@ $("#closeModal").onclick=()=>$("#modal").classList.remove("open");
 $("#modal").onclick=e=>{if(e.target.id==="modal")e.target.classList.remove("open")};
 /* tabs */
 function showTab(t){$$("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===t));
- ["flick","draft","season","players"].forEach(x=>$("#tab-"+x).hidden=x!==t);
+ ["flick","draft","season","players","rules"].forEach(x=>$("#tab-"+x).hidden=x!==t);
  if(t==="flick")drawTable();window.scrollTo({top:0,behavior:"smooth"})}
 $$("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 $$("[data-goto]").forEach(b=>b.onclick=()=>showTab(b.dataset.goto));
