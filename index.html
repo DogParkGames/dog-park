@@ -188,23 +188,24 @@ input[type=text]{width:100%; padding:11px; border-radius:10px; border:2px solid 
 .favpick .fsub{color:var(--mut); font-size:12px; font-weight:700; margin-top:2px}
 .shelfhead{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap}
 .shelfcount{color:var(--gold); font-weight:900; font-size:13px}
-.beltcard{text-align:center}
-.belt{display:flex; align-items:center; gap:8px; margin-top:10px; padding:12px 10px; border-radius:16px; background:linear-gradient(180deg,#3a2417,#241407 55%,#170d04); border:2px solid #6b4a1f; box-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,220,150,.25)}
-.belt .plate{flex:0 0 auto; min-width:64px; padding:9px 6px; border-radius:12px; background:radial-gradient(circle at 50% 32%,#ffe9a8,#f2c14e 55%,#b8860b); color:#2a1c02; font-family:Oswald,sans-serif; font-weight:700; font-size:13px; letter-spacing:.06em; border:2px solid #8a6408; overflow-wrap:anywhere}
-.belt .centerplate{flex:1 1 auto; min-width:0; padding:12px 8px; border-radius:50% / 58%; background:radial-gradient(circle at 50% 30%,#fff3c4,#f2c14e 52%,#c9971c 82%,#8a6408); color:#241a02; border:3px solid #8a6408; box-shadow:0 0 0 3px rgba(242,193,78,.25), inset 0 2px 6px rgba(255,255,255,.7)}
-.belt .champ{font-family:Oswald,sans-serif; font-size:clamp(19px,5.4vw,30px); font-weight:700; line-height:1.08; overflow-wrap:anywhere}
-.belt .title{font-size:11px; font-weight:900; letter-spacing:.14em; margin-top:3px}
-.belt .detail{color:#e8d9b0; font-size:12.5px; font-weight:800; margin-top:8px}
-.beltgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:10px; text-align:left}
-.minibelt{padding:10px; border-radius:14px; background:linear-gradient(180deg,#3a2417,#1c1005); border:1px solid #6b4a1f}
-.minibelt .mplate{border-radius:12px; padding:9px; text-align:center; background:radial-gradient(circle at 50% 30%,#fff3c4,#f2c14e 55%,#b8860b); color:#241a02; border:2px solid #8a6408}
-.minibelt .mchamp{font-family:Oswald,sans-serif; font-weight:700; font-size:17px; line-height:1.1; overflow-wrap:anywhere}
-.minibelt .mtitle{font-size:10.5px; font-weight:900; letter-spacing:.1em; margin-top:2px}
-.minibelt .mdetail{color:#e8d9b0; font-size:12px; font-weight:700; text-align:center; margin-top:7px}
-.ufcbelts{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:10px; text-align:left}
-.ufcbelt{background:#12151a; border:1px solid var(--gold); border-radius:12px; padding:9px; text-align:center}
-.ufcbelt .div{color:var(--mut); font-size:10.5px; font-weight:900; letter-spacing:.1em}
-.ufcbelt .who{font-weight:900; font-size:14.5px; margin-top:2px; overflow-wrap:anywhere}
+.beltcard{text-align:center;box-sizing:border-box;overflow:hidden}
+.belt{box-sizing:border-box;max-width:680px;margin:12px auto 0;padding:10px;border-radius:18px;background:linear-gradient(180deg,#211a12,#120e09);border:1px solid #8a6a2f;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.belt .centerplate{box-sizing:border-box;width:100%;padding:18px 16px;border-radius:12px;background:linear-gradient(180deg,#fff8dc,#e9c766 58%,#c69a35);color:#211806;border:1px solid #7c5c14;box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+.belt .sportline{font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
+.belt .champ{font-family:Oswald,sans-serif;font-size:clamp(26px,7vw,40px);font-weight:700;line-height:1.05;margin-top:5px;overflow-wrap:anywhere}
+.belt .title{font-size:12px;font-weight:900;letter-spacing:.14em;margin-top:6px;text-transform:uppercase}
+.belt .detail{font-size:13px;font-weight:800;line-height:1.45;margin-top:8px;color:#4a380d;overflow-wrap:break-word}
+.beltgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;margin-top:10px}
+.minibelt{box-sizing:border-box;padding:8px;border-radius:15px;background:linear-gradient(180deg,#211a12,#120e09);border:1px solid #8a6a2f;overflow:hidden}
+.minibelt .mplate{box-sizing:border-box;border-radius:10px;padding:14px 12px;text-align:center;background:linear-gradient(180deg,#fff8dc,#e9c766 58%,#c69a35);color:#211806;border:1px solid #7c5c14}
+.minibelt .msport{font-size:10.5px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+.minibelt .mchamp{font-family:Oswald,sans-serif;font-weight:700;font-size:clamp(20px,5vw,26px);line-height:1.08;margin-top:4px;overflow-wrap:anywhere}
+.minibelt .mtitle{font-size:11px;font-weight:900;letter-spacing:.1em;margin-top:5px;text-transform:uppercase}
+.minibelt .mdetail{font-size:12.5px;font-weight:800;line-height:1.4;text-align:center;margin-top:7px;color:#4a380d;overflow-wrap:break-word}
+.ufcbelts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px;margin-top:12px;text-align:left}
+.ufcbelt{box-sizing:border-box;background:#12151a;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;overflow:hidden}
+.ufcbelt .div{color:var(--mut);font-size:10.5px;font-weight:900;letter-spacing:.1em;overflow-wrap:break-word}
+.ufcbelt .who{font-weight:900;font-size:15px;line-height:1.25;margin-top:3px;overflow-wrap:break-word}
 .dogtagpill{display:inline-block; margin-top:9px; padding:7px 16px 7px 26px; position:relative; border-radius:999px; background:linear-gradient(180deg,#e6edf3,#a2aeba); color:#23272e; font-weight:900; font-size:12.5px; letter-spacing:.05em; border:2px solid #59636e; overflow-wrap:anywhere}
 .dogtagpill:before{content:""; position:absolute; left:9px; top:50%; width:9px; height:9px; margin-top:-6px; border-radius:50%; background:#23272e; border:2px solid var(--gold)}
 @media(max-width:560px){.badgegrid{grid-template-columns:repeat(3,1fr); gap:8px}.badge{padding:10px 5px}.badge .emo{font-size:28px}.badge .bdesc{display:none}}
@@ -318,7 +319,7 @@ input,textarea,select,button{max-width:100%}
     <div class="footlinks"><a href="https://dogparkgames.blogspot.com/p/sites.html" target="_blank" rel="noopener">SITES</a><a href="https://dogparkgames.blogspot.com/p/contact.html" target="_blank" rel="noopener">CONTACT</a><a href="https://dogparkgames.blogspot.com/p/support.html" target="_blank" rel="noopener">SUPPORT</a><a href="https://dogparkgames.blogspot.com/p/supporters.html" target="_blank" rel="noopener">SUPPORTERS</a><a href="https://dogparkgames.blogspot.com/p/faq.html" target="_blank" rel="noopener">FAQ</a><a href="https://dogparkgames.blogspot.com/p/rights-and-responsibilities.html" target="_blank" rel="noopener">RIGHTS</a><a href="https://dogparkgames.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener">PRIVACY</a><a href="https://dogparkgames.blogspot.com/p/information-we-collect.html" target="_blank" rel="noopener">DATA</a><a href="https://dogparkgames.blogspot.com/" target="_blank" rel="noopener">BLOG</a></div>
     Dog Park, a revival of the classic pick'em yard, rebuilt for today's fan.<br>
     Free to play, bragging rights only. Scores and schedules update live from the ESPN feed.<br>
-    Game build S46 · December 13, 2026
+    Game build S47 · December 13, 2026
   </footer>
 </div>
 <script>
@@ -344,18 +345,11 @@ const SPORT_BRACKETS = {
   NCAAB:{active:false, title:"MARCH MADNESS BRACKET", note:"The college bracket opens here when March Madness arrives.", link:""},
   NHL:  {active:false, title:"NHL PLAYOFF BRACKET", note:"The NHL bracket opens here when the playoffs arrive in spring.", link:""}
 };
-/* Champions belts (Shane, 2026-12-13): last season's champion in
-   every sport wears the belt at the top of its tab, and the whole
-   belt case hangs in MY PARK. Update each line when a new champion
-   is crowned. UFC belts are the current division champions. */
-const CHAMPIONS = {
-  NFL:  {season:"2025 SEASON", title:"SUPER BOWL LX CHAMPIONS", champ:"Seattle Seahawks", detail:"Beat the New England Patriots 29-13"},
-  NBA:  {season:"2025-26 SEASON", title:"NBA FINALS CHAMPIONS", champ:"New York Knicks", detail:"Beat the San Antonio Spurs 4-1"},
-  NCAAF:{season:"2025 SEASON", title:"COLLEGE FOOTBALL PLAYOFF CHAMPIONS", champ:"Indiana Hoosiers", detail:"Beat Miami 27-21 for the program's first national title"},
-  NCAAB:{season:"2025-26 SEASON", title:"NCAA MEN'S CHAMPIONS", champ:"Michigan Wolverines", detail:"Beat UConn 69-63"},
-  NHL:  {season:"2025-26 SEASON", title:"STANLEY CUP CHAMPIONS", champ:"Carolina Hurricanes", detail:"Beat the Vegas Golden Knights 4-2"},
-  UFC:  {season:"CURRENT BELTS", title:"UFC CHAMPIONS", champ:"11 Division Champions", detail:"Every belt holder in the Octagon, plus the BMF belt"}
-};
+/* Player championship belts (Shane, 2026-12-13): the belt belongs
+   to the Dog Park player leading that sport, never a team. Holders
+   come from member standings by sport; guests earn no stats and
+   cannot hold a belt. UFC division holders are players too and are
+   listed under the Park player belt on the UFC tab. */
 const UFC_BELTS = [
   ["HEAVYWEIGHT","Ciryl Gane"],["LIGHT HEAVYWEIGHT","Carlos Ulberg"],
   ["MIDDLEWEIGHT","Sean Strickland"],["WELTERWEIGHT","Islam Makhachev"],
@@ -364,36 +358,56 @@ const UFC_BELTS = [
   ["WOMEN'S BANTAMWEIGHT","Kayla Harrison"],["WOMEN'S FLYWEIGHT","Natalia Silva"],
   ["WOMEN'S STRAWWEIGHT","Mackenzie Dern"],["BMF BELT","Diego Lopes"]
 ];
+function playerChampion(sport){
+  const rows = (typeof standingsBySport !== "undefined" && standingsBySport && standingsBySport[sport]) || [];
+  const m = rows.find(r => r && r.username && Number(r.picks) > 0);
+  if(!m) return null;
+  return {name:"@" + String(m.username).replace(/^@+/,""), pts:Number(m.pts)||0,
+    picks:Number(m.picks)||0, wins:Number(m.wins)||0, dh:Number(m.dh)||0};
+}
+function championDetail(c){
+  return c ? c.pts.toLocaleString("en-US") + " points · " + c.wins + " wins · " +
+    c.dh + " Direct Hits · " + c.picks + " graded picks"
+    : "First graded member picks crown the player champion.";
+}
 function championBeltHTML(sport){
-  const c = CHAMPIONS[sport];
-  if(!c) return "";
-  let h = '<div class="card beltcard"><div style="font-weight:900;letter-spacing:.08em">🏆 CHAMPIONS BELT · LAST SEASON</div>' +
-    '<div class="belt"><div class="plate">' + esc(SPORTS[sport].label) + '</div>' +
-    '<div class="centerplate"><div class="champ">' + esc(c.champ) + '</div><div class="title">' + esc(c.title) + '</div></div>' +
-    '<div class="plate">' + esc(c.season) + '</div></div>' +
-    '<div class="belt detail" style="display:block;background:none;border:none;box-shadow:none;padding:0;margin-top:8px;color:var(--mut)">' + esc(c.detail) + ' · The belt is theirs to defend this season.</div>' +
-    '<div><span class="dogtagpill">CHAMPIONSHIP DOG TAG · ' + esc(c.champ.toUpperCase()) + '</span></div>';
+  if(!SPORTS[sport]) return "";
+  const c = playerChampion(sport);
+  let h = '<div class="card beltcard"><div style="font-weight:900;letter-spacing:.08em">🏆 PLAYER CHAMPIONSHIP BELT</div>' +
+    '<div class="belt"><div class="centerplate">' +
+    '<div class="sportline">' + esc(SPORTS[sport].label) + ' Player Champion</div>' +
+    '<div class="champ">' + esc(c ? c.name : "Belt Vacant") + '</div>' +
+    '<div class="title">Championship Dog Tag</div>' +
+    '<div class="detail">' + esc(championDetail(c)) + '</div>' +
+    '</div></div>';
   if(sport === "UFC"){
-    h += '<div class="ufcbelts">' + UFC_BELTS.map(b =>
-      '<div class="ufcbelt"><div class="div">🥇 ' + esc(b[0]) + '</div><div class="who">' + esc(b[1]) + '</div></div>').join("") + '</div>';
+    h += '<div class="small mut" style="margin-top:12px;font-weight:900;letter-spacing:.08em">UFC DIVISION BELT HOLDERS</div>' +
+      '<div class="ufcbelts">' + UFC_BELTS.map(b =>
+      '<div class="ufcbelt"><div class="div">' + esc(b[0]) + '</div><div class="who">' + esc(b[1]) + '</div></div>').join("") + '</div>';
   }
   return h + '</div>';
 }
 function championsBeltsHTML(){
-  let h = '<div class="card"><div class="rankline">🏆 CHAMPIONS BELTS</div>' +
-    '<div class="small mut" style="margin-top:4px">Last season champion in every sport in the Park. Each belt hangs at the top of its sport tab too.</div>' +
+  let h = '<div class="card"><div class="rankline">🏆 PLAYER CHAMPIONSHIP BELTS</div>' +
+    '<div class="small mut" style="margin-top:4px">The Dog Park player leading each sport holds the belt and the Championship Dog Tag. Member stats only.</div>' +
     '<div class="beltgrid">';
   for(const k of Object.keys(SPORTS)){
-    const c = CHAMPIONS[k]; if(!c) continue;
-    h += '<div class="minibelt"><div class="mplate"><div class="mchamp">' + esc(c.champ) + '</div>' +
-      '<div class="mtitle">' + esc(SPORTS[k].label) + ' · ' + esc(c.title) + '</div></div>' +
-      '<div class="mdetail">' + esc(c.season) + ' · ' + esc(c.detail) + '</div>' +
-      '<div style="text-align:center"><span class="dogtagpill">CHAMPIONSHIP DOG TAG</span></div></div>';
+    const c = playerChampion(k);
+    h += '<div class="minibelt"><div class="mplate">' +
+      '<div class="msport">' + esc(SPORTS[k].label) + ' Player Champion</div>' +
+      '<div class="mchamp">' + esc(c ? c.name : "Belt Vacant") + '</div>' +
+      '<div class="mtitle">Championship Dog Tag</div>' +
+      '<div class="mdetail">' + esc(championDetail(c)) + '</div>' +
+      '</div></div>';
   }
   return h + '</div></div>';
 }
 function championsBeltLine(){
-  return "Seahawks · Knicks · Indiana · Michigan · Hurricanes";
+  const held = Object.keys(SPORTS).map(k => {
+    const c = playerChampion(k);
+    return c ? SPORTS[k].label + " " + c.name : "";
+  }).filter(Boolean);
+  return held.length ? held.join(" · ") : "Player belts up for grabs";
 }
 function sportBracketHTML(sport){
   const cfg = SPORT_BRACKETS[sport];
@@ -1791,7 +1805,7 @@ function scoreCardHTML(){
   return h;
 }
 async function fetchStandings(){
-  try{ const r = await fetch(PARK_API + "?standings=1"); const res = await r.json(); if(res && res.ok){ standings = res.standings || []; standingsBySport = res.bySport || {}; if(view === "YARD") render(); } }catch(e){}
+  try{ const r = await fetch(PARK_API + "?standings=1"); const res = await r.json(); if(res && res.ok){ standings = res.standings || []; standingsBySport = res.bySport || {}; if(view === "YARD" || SPORTS[view]) render(); } }catch(e){}
 }
 function standingsCardHTML(){
   if(standings === null) return '<div class="card"><div class="rankline">\ud83c\udfc6 PARK STANDINGS</div><div class="small mut" style="margin-top:6px">Loading the standings...</div></div>';
@@ -2006,9 +2020,9 @@ let rvDraft = {email: "", code: ""};
 async function parkSyncCard(){
   if(!save.member) return;
   const res = await parkPost({action: "getMyCard", username: save.member.username, token: save.member.token});
-  if(res && !res.ok){ if(!brainAuthFailed){ brainAuthFailed = true; if(view === "YARD") render(); } }
+  if(res && !res.ok){ if(!brainAuthFailed){ brainAuthFailed = true; render(); } }
   if(!res || !res.ok || !Array.isArray(res.picks)) return;
-  if(brainAuthFailed){ brainAuthFailed = false; if(view === "YARD") render(); }
+  if(brainAuthFailed){ brainAuthFailed = false; render(); }
   try{
   let changed = false;
   if(res.hometown !== undefined || res.favs !== undefined){
@@ -2845,13 +2859,13 @@ function dpShareImage(title, lines, fileBase, text, onMsg, trophies){
       fit(x,48,i===0?"800":"700","Nunito, sans-serif",ln,W-220);
       x.fillText(ln,W/2,y); y+=hasTrophies?28:32;
     });
-    /* Championship Dog Tag belt bar: last season champions ride
+    /* Championship Dog Tag belt bar: player champions ride
        on every Dog Tag share image. */
     const beltY = y + 18;
     x.fillStyle="#241407"; rr(x,70,beltY,W-140,86,20); x.fill();
     x.strokeStyle=GOLD; x.lineWidth=4; rr(x,70,beltY,W-140,86,20); x.stroke();
     x.fillStyle=GOLD; x.textAlign="center"; x.font="900 27px Nunito, sans-serif";
-    x.fillText("🏆 CHAMPIONSHIP DOG TAGS · LAST SEASON BELTS", W/2, beltY + 36);
+    x.fillText("🏆 CHAMPIONSHIP DOG TAGS · PLAYER BELTS", W/2, beltY + 36);
     x.fillStyle=INK; fit(x,34,"800","Nunito, sans-serif",championsBeltLine(),W-200);
     x.fillText(championsBeltLine(), W/2, beltY + 72);
     if(hasTrophies){
