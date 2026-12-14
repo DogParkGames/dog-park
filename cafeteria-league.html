@@ -147,6 +147,7 @@ tr.me td{background:rgba(255,197,49,.12);font-weight:800}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px;align-items:start}
 .modal{position:fixed;inset:0;background:rgba(4,7,11,.78);display:none;z-index:30;padding:18px}.modal.open{display:grid;place-items:center}
 .sheet{background:var(--panel);max-width:760px;width:100%;max-height:92vh;overflow:auto;border-radius:22px;padding:22px;border:1px solid var(--line)}
+.schedule-week{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:9px 0;background:#0f1622}.schedule-week summary{cursor:pointer;font-weight:900;color:var(--gold2)}.schedule-game{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--line);line-height:1.4}.schedule-game.me{background:rgba(255,197,49,.10);border-radius:10px;padding:8px}.schedule-game small{color:var(--mut);display:block}.schedule-score{font-weight:900;white-space:nowrap}
 /* CL15: information layer. Match center, scouting, leaders, draft fit, season picture. */
 .match-center{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
 .info-card{background:#0a0e14;border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
@@ -267,7 +268,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 
 <section id="tab-season" hidden>
 <div class="panel"><h2>🏆 Season</h2>
-<p class="sub" id="seasonMsg">Draft a full squad first, then sim week by week. Every drive is called from your players' ratings.</p>
+<p class="sub" id="seasonMsg">Draft a full squad first. The schedule is fixed and justified: every opponent once, return fixtures with tables swapped, then rivalry home and away. All four league games sim every week.</p>
 <div class="season-info" id="seasonInfo"></div><div class="scorebug" id="scorebug" hidden></div>
 <div class="btnrow"><button id="simWeek" class="primary" disabled>▶ SIM WEEK</button><button id="simAll" class="gold" disabled>⏩ SIM TO PLAYOFFS</button><button id="shareSeason" disabled>SHARE RESULT</button><button id="resetSeason">RESET SEASON</button></div>
 <h3>Opponents</h3><div class="opponents" id="opponentsOut"></div>
@@ -287,7 +288,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 </section>
 
 <section id="tab-rules" hidden>
-<div class="panel"><h2>📏 Cafeteria League Rules, locked CL17</h2>
+<div class="panel"><h2>📏 Cafeteria League Rules, locked CL18</h2>
 <p class="sub">The table is the game. Draft and season are built around table play. Cards are regular trading card size, front face, stats on the back, tap to flip.</p>
 <div class="rules-grid">
 <div class="rule"><h3>Turn ownership, strict</h3><ul><li>YOUR TURN means only you can move the football. The computer is waiting and cannot flick, reset, or move the ball.</li><li>CPU TURN means your table input is locked while the computer flicks its own drive.</li><li>A scheduled computer flick is cancelled by Start Match, team change, or mode change. It can never fire late on your turn.</li><li>Reset Drive is locked during the computer turn and while the ball is moving.</li><li>Pass and Play possession: Player 1 attacks up, Player 2 attacks down. Possession switches only when a drive ends by score, kick result, off table, or turnover on downs. A touchdown keeps possession for the extra point kick, then possession switches after the kick.</li></ul></div>
@@ -300,7 +301,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 <div class="rule"><h3>Swapping players</h3><ul><li>Every team has 4 starters and 4 bench, one bench player for each chair.</li><li>Swap starter and bench in the same chair before a drive or between drives.</li><li>No swaps mid drive, during a kick, while the ball moves, or on the computer turn.</li><li>The swapped in Lead Flicker or Thumb Kicker takes the next flick or kick for that team.</li></ul></div>
 <div class="rule"><h3>Cards, grades, value, energy</h3><ul><li>Regular 2.5 by 3.5 trading card ratio everywhere. On a phone, cards show one per row so every number stays legible.</li><li>Front ratings: live OVR, primary position rating, form grade, live value, salary, and a big energy bar.</li><li>Back old stats: Power, Control, Nerve, Kick, career touchdowns, flicks, hang rate, kick rate, off table count, season lines, thumb, paper, Hall of Fame chance.</li><li>Form grade runs D to A plus. Touchdowns, made kicks, wins, and close stops raise form. Misses, off table turnovers, stalls, and losses lower it.</li><li>Live stats and value move with form, like real life. Hot players gain rating and value. Cold players lose both. Draft salary stays fixed so the cap never breaks mid draft.</li><li>Energy drains on flicks, kicks, and drives. Bench players recover between drives. Under 35 energy is low, under 20 is critical, and tired players lose live rating.</li><li>When a starter is low and the bench player is fresher, the lineup says SWAP RECOMMENDED. Swap between drives.</li><li>Tap any card to flip front to back.</li></ul></div>
 <div class="rule"><h3>Teams and match play</h3><ul><li>8 established teams, 8 players each, 64 carded players.</li><li>Solo: you flick a full drive up, then the computer flicks its full drive down on the same table physics.</li><li>Pass and Play: two players alternate drives on one phone.</li><li>Match code is ready for a future online room.</li><li>Most points after equal drives wins. Tie goes to one extra drive each.</li></ul></div>
-<div class="rule"><h3>Season and opponents</h3><ul><li>16 weeks against the other 7 established teams in Season.</li><li>Each game is 4 quarters of drives from squad ratings.</li><li>Playoffs: Quarterfinal, Semifinal, Cafeteria Final.</li><li>Opponent rating and style are locked in the opponents list.</li></ul></div>
+<div class="rule"><h3>Season and opponents</h3><ul><li>Weeks 1 to 7: first leg, every team plays every other team once.</li><li>Weeks 8 to 14: return leg, same matchups with home table swapped.</li><li>Week 15: Rivalry Week. Week 16: reverse rivalry at the other table.</li><li>Every team plays 16 games, 8 home and 8 away. All four games each week are simulated, so standings come from actual results, never invented records.</li><li>Home table gives a small edge. Tiebreakers: wins, point difference, points for.</li><li>Playoffs are seeded from final standings: 1 vs 8, 2 vs 7, 3 vs 6, 4 vs 5, then semifinals and Cafeteria Final. Every playoff game sims.</li></ul></div>
 <div class="rule"><h3>Reading the information</h3><ul><li>Match Center names the active chair, the stat being used, energy, form, table tilt, drive state, and the next decision.</li><li>Control steadies wobble. Nerve fights table drift. Kick steadies the finger goalpost shot. Power adds a small launch boost. Opposing Table Defender Power adds pressure wobble.</li><li>CL16 rating physics: a 75 Control or Kick player is near neutral. Elite 92 cuts wobble about 25 percent before pressure. Weak 45 adds about 19 percent wobble. Elite Nerve and Edge Specialist play cuts drift about 18 percent. Power changes launch speed only about 1 to 3 percent, so your pull still decides the shot.</li><li>Team cards show strongest chair, weakest chair, average form, and average energy, so a swap has a reason.</li><li>Draft cards show cap after the pick, cheapest finish, chemistry progress, and chair rank before you commit.</li><li>Season shows seed, next opponent, scoring edge, and playoff picture before every sim.</li></ul></div><div class="rule"><h3>Sponsor advertising</h3><ul><li>Sponsor image and text stay neatly inside the sponsor box on phone and desktop. Long words and email addresses wrap inside the box, nothing runs out.</li></ul></div>
 <div class="rule"><h3>Reset my game statistics</h3><ul><li>Tap RESET MY GAME STATISTICS and confirm to clear your career flick line, player form and energy, season, draft squad and redeals, and lineup swaps on this device.</li><li>The 8 teams and 64 players stay established. Original starters return, energy goes back to 100, form goes back to even, and a fresh match starts.</li><li>Cancel on the confirm keeps everything as it is.</li></ul></div>
 <div class="rule"><h3>Stats</h3><ul><li>Power is flick distance. Control is accuracy.</li><li>Nerve is pressure play. Kick is finger goalpost accuracy.</li><li>OVR is the average of the four ratings.</li><li>Salary rises with OVR, so the cap forces choices.</li></ul></div>
@@ -309,7 +310,7 @@ canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 
 <a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><img class="sponsor-img" src="dog-park-logo.webp" alt="Sponsor logo space"><span class="sponsor-copy"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow<wbr>@gmail.com</span></span></a>
 </div>
-<footer>THE CAFETERIA LEAGUE build CL17 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
+<footer>THE CAFETERIA LEAGUE build CL18 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
 <div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -484,7 +485,7 @@ function renderLeagueSnapshot(){let el=$("#leagueSnapshot");if(!el)return;TEAMS.
  <button class="leader-card" onclick="openPlayer(${tired.id})"><span>Most tired</span><b>${esc(tired.name)} ${Math.round(tired.energy)}%</b><small>${esc(energyText(tired))}. Bench recovery matters.</small></button>`}
 function draftFit(p){let current=squad[selSlot]!==null?players[squad[selSlot]].salary:0;let after=capUsed()-current+p.salary;let emptyAfter=squad.filter((x,i)=>x===null&&i!==selSlot).length;let cheapest=emptyAfter*2;let eraCount=squad.filter((x,i)=>x!==null&&i!==selSlot&&players[x].era===p.era).length+1;let pool=players.filter(x=>x.id<32&&x.role===p.role).sort((a,b)=>effRating(b)-effRating(a));let rank=pool.findIndex(x=>x.id===p.id)+1;let fits=after+cheapest<=15;return{after,emptyAfter,cheapest,eraCount,rank,fits}}
 function renderDraftInfo(){let el=$("#draftInfo");if(!el)return;let picked=squad.filter(x=>x!==null).length;let eraCounts={};squad.filter(x=>x!==null).forEach(id=>eraCounts[players[id].era]=(eraCounts[players[id].era]||0)+1);let bestEra=Object.entries(eraCounts).sort((a,b)=>b[1]-a[1])[0];let room=15-capUsed();let empty=4-picked;el.innerHTML=`<b>Draft picture:</b> ${picked} of 4 chairs filled. Cap $${capUsed()} of $15, $${room} left. Empty chairs need at least $${empty*2} total. Chemistry ${chemistry()?esc(chemistry())+" live, plus 4 rating":bestEra?bestEra[1]+" from "+esc(bestEra[0])+", need 3":"none yet, 3 from one era earns plus 4"}. Selected chair: <b>${esc(roles[selSlot])}</b>. ${esc(roleJobs[roles[selSlot]])}`}
-function renderSeasonInfo(){let el=$("#seasonInfo");if(!el)return;let ready=squad.every(x=>x!==null);if(!ready){el.innerHTML=`<div class="info-card info-wide"><span>Season locked</span><b>Draft all 4 chairs first</b><small>Season drives use your drafted squad ratings, form, and energy.</small></div>`;return}let rating=teamRating();if(!season){let next=oppTeams()[0],prof=teamProfile(next);el.innerHTML=`<div class="info-card"><span>Your squad</span><b>${rating} rating</b><small>${chemistry()?"Chemistry live, plus 4.":"No chemistry bonus yet."}</small></div><div class="info-card"><span>Week 1 opponent</span><b>${esc(next.name)}</b><small>Starters ${next.starterRating} · ${esc(next.style)}</small></div><div class="info-card"><span>Scout</span><b>Watch ${esc(prof.best.p.name)}</b><small>${esc(prof.best.p.role)} ${prof.best.ovr}. Weak chair ${esc(prof.weak.p.role)} ${prof.weak.ovr}.</small></div>`;return}let me=season.teams.find(t=>t.me);let sorted=[...season.teams].sort((a,b)=>b.w-a.w||(b.pf-b.pa)-(a.pf-a.pa));let seed=sorted.indexOf(me)+1;let nextOpp=season.week<16?season.teams.filter(t=>!t.me)[season.week%7]:null;let nextTeam=nextOpp?TEAMS[nextOpp.teamIdx]:null;let prof=nextTeam?teamProfile(nextTeam):null;let diff=me.pf-me.pa;
+function renderSeasonInfo(){let el=$("#seasonInfo");if(!el)return;let ready=squad.every(x=>x!==null);if(!ready){el.innerHTML=`<div class="info-card info-wide"><span>Season locked</span><b>Draft all 4 chairs first</b><small>Season drives use your drafted squad ratings, form, and energy.</small></div>`;return}let rating=teamRating();if(!season){let previewSchedule=buildSchedule().find(g=>g.wk===1&&(g.home===myTeamIdx||g.away===myTeamIdx));let next=TEAMS[previewSchedule.home===myTeamIdx?previewSchedule.away:previewSchedule.home],prof=teamProfile(next);el.innerHTML=`<div class="info-card"><span>Your squad</span><b>${rating} rating</b><small>${chemistry()?"Chemistry live, plus 4.":"No chemistry bonus yet."}</small></div><div class="info-card"><span>Week 1 scheduled opponent</span><b>${esc(next.name)}</b><small>Starters ${next.starterRating} · ${esc(next.style)}</small></div><div class="info-card"><span>Scout</span><b>Watch ${esc(prof.best.p.name)}</b><small>${esc(prof.best.p.role)} ${prof.best.ovr}. Weak chair ${esc(prof.weak.p.role)} ${prof.weak.ovr}.</small></div>`;return}let me=season.teams.find(t=>t.me);let sorted=[...season.teams].sort((a,b)=>b.w-a.w||(b.pf-b.pa)-(a.pf-a.pa));let seed=sorted.indexOf(me)+1;let nextFixture=nextScheduledGame();let nextTeam=nextFixture?TEAMS[nextFixture.home===myTeamIdx?nextFixture.away:nextFixture.home]:null;let prof=nextTeam?teamProfile(nextTeam):null;let diff=me.pf-me.pa;
  el.innerHTML=`<div class="info-card"><span>Playoff picture</span><b>Seed #${seed} · ${me.w}-${me.l}</b><small>Week ${season.week} of 16. Point diff ${diff>0?"+":""}${diff}.</small></div>
  <div class="info-card"><span>${nextTeam?"Next opponent":"Next step"}</span><b>${nextTeam?esc(nextTeam.name):season.champion===null?"Playoffs":"Season complete"}</b><small>${nextTeam?"Starters "+nextTeam.starterRating+" · "+esc(nextTeam.style):season.champion===true?"Champions. Reset to run it back.":season.champion===false?"Reset and redraft.":"Quarterfinal, Semifinal, Cafeteria Final."}</small></div>
  <div class="info-card"><span>Scout note</span><b>${prof?"Watch "+esc(prof.best.p.name):"Squad rating "+rating}</b><small>${prof?esc(prof.best.p.role)+" "+prof.best.ovr+". Weak chair "+esc(prof.weak.p.role)+" "+prof.weak.ovr+".":"Form and energy carry into every sim."}</small></div>`}
@@ -604,99 +605,148 @@ $("#autoDraft").onclick=()=>{
 };
 $("#clearDraft").onclick=()=>{squad=[null,null,null,null];rerolls=3;season=null;selSlot=0;dealt=[];$("#choices").innerHTML="";save();renderDraft();renderSeason()};
 $("#goSeason").onclick=()=>showTab("season");
-/* season sim */
+/* CL18 justified season schedule: double round robin plus rivalry home and away.
+   Weeks 1-7 first leg, 8-14 return leg tables swapped, 15 rivalry, 16 reverse rivalry.
+   Every team: 16 games, 8 home, 8 away. All league games sim, standings are earned. */
 function oppTeams(){return TEAMS.filter((t,i)=>i!==myTeamIdx)}
+function buildSchedule(){
+ let ids=[0,1,2,3,4,5,6,7],rounds=[];
+ for(let r=0;r<7;r++){
+  let games=[];
+  for(let i=0;i<4;i++){let a=ids[i],b=ids[7-i];let home=(r+i)%2===0?a:b,away=home===a?b:a;games.push({wk:r+1,home,away,type:"First leg",pf:null,pa:null})}
+  rounds.push(games);ids=[ids[0],ids[7],...ids.slice(1,7)];
+ }
+ let schedule=rounds.flat();
+ rounds.forEach((games,r)=>games.forEach(g=>schedule.push({wk:r+8,home:g.away,away:g.home,type:"Return leg",pf:null,pa:null})));
+ let rivals=[[0,4],[1,5],[2,6],[3,7]];
+ rivals.forEach(pair=>schedule.push({wk:15,home:pair[0],away:pair[1],type:"Rivalry Week",pf:null,pa:null}));
+ rivals.forEach(pair=>schedule.push({wk:16,home:pair[1],away:pair[0],type:"Reverse Rivalry",pf:null,pa:null}));
+ return schedule;
+}
 function newSeason(){
  TEAMS.forEach(refreshTeam);
  let teams=TEAMS.map((t,i)=>({name:t.name,color:t.color,teamIdx:i,rating:i===myTeamIdx?(teamRating()||t.rating):t.rating,style:t.style,w:0,l:0,pf:0,pa:0,streak:"—",me:i===myTeamIdx}));
- season={teams,week:0,games:[],playoffs:[],champion:null,feed:["🏟️ Season set. 16 weeks, then a 3-round playoff. Your squad rating: <b>"+teams[0].rating+"</b>."]};
+ season={teams,week:0,schedule:buildSchedule(),games:[],playoffs:[],champion:null,championName:null,feed:["🏟️ Schedule set. Weeks 1 to 7 first leg, 8 to 14 return leg, 15 Rivalry Week, 16 reverse rivalry. Every team plays 16 games, 8 home and 8 away. Your squad rating: <b>"+(teams.find(t=>t.me).rating)+"</b>."]};
  save();
 }
-function driveCall(atk,def,isMe){
+function ensureSeasonSchedule(){if(season&&!Array.isArray(season.schedule)){season=null;save()}}
+function seasonTeam(idx){return season.teams.find(t=>t.teamIdx===idx)}
+function nextScheduledGame(){ensureSeasonSchedule();if(!season)return null;return season.schedule.find(g=>g.pf===null&&(g.home===myTeamIdx||g.away===myTeamIdx))||null}
+function driveCall(atk,def,isMe,homeEdge){
  let stars=isMe?squad.filter(x=>x!==null).map(id=>players[id]):null;
- let edge=(atk.rating-def.rating)/100;
+ let edge=(atk.rating-def.rating)/100+(homeEdge?.01:0);
  let roll=Math.random()+edge;
- if(roll>.86){let who=stars?stars[Math.floor(Math.random()*stars.length)]:null;
-  return{pts:7,cls:"big",txt:isMe?`🏈 <b>TOUCHDOWN.</b> ${esc(who.name)} hangs it over the edge, ${esc(players[squad[2]].name)} splits the fingers. +7`:`🏈 <b>${esc(atk.name)}</b> hang one over the edge, ${esc(TEAMS[atk.teamIdx].starters[0].name)} with the flick. +7 against you.`}}
- if(roll>.68)return{pts:3,cls:isMe?"good":"bad",txt:isMe?`🎯 Short drive, ${esc(players[squad[2]].name)} kicks it through the fingers. +3`:`🎯 ${esc(atk.name)} settle for the finger kick. +3`};
- if(roll>.60)return{pts:0,cls:"",txt:isMe?`💨 Off the table. Turnover, no points.`:`🛡️ Your Table Defender forces it off the table. No points.`};
- return{pts:0,cls:"",txt:isMe?`📐 Drive stalls short of the edge. No points.`:`📐 ${esc(atk.name)} stall short. Your defense holds.`};
+ if(roll>.86){let who=stars?stars[Math.floor(Math.random()*stars.length)]:TEAMS[atk.teamIdx].starters[0];
+  return{pts:7,cls:"big",txt:`🏈 <b>TOUCHDOWN.</b> ${esc(who.name)} hangs it over the edge for ${esc(atk.name)}. +7`}}
+ if(roll>.68)return{pts:3,cls:isMe?"good":"bad",txt:`🎯 ${esc(atk.name)} settle for the finger kick. +3`};
+ if(roll>.60)return{pts:0,cls:"",txt:`💨 ${esc(atk.name)} off the table. Turnover, no points.`};
+ return{pts:0,cls:"",txt:`📐 ${esc(atk.name)} stall short. ${esc(def.name)} defense holds.`};
 }
-function simGame(opp,label){
- let me=season.teams.find(t=>t.me),pf=0,pa=0,plays=[];
+function updateStreak(t,win){let kind=win?"W":"L";if(t.streak&&t.streak[0]===kind){let n=parseInt(t.streak.slice(1))||1;t.streak=kind+(n+1)}else t.streak=kind+"1"}
+function applySeasonFatigue(team,win){
+ if(team.me){squad.filter(x=>x!==null).forEach(id=>{let p=players[id];drainEnergy(p,14);applyForm(p,win?.45:-.35)})}
+ else TEAMS[team.teamIdx].starters.forEach(p=>{drainEnergy(p,14);applyForm(p,win?-.35:.45)});
+}
+function simLeagueGame(home,away,label,detail,countStats=true){
+ let pf=0,pa=0,plays=[];
  for(let q=1;q<=4;q++){
-  let a=driveCall(me,opp,true);pf+=a.pts;plays.push(`<b>${label} Q${q}</b> · ${a.txt}`);
-  let b=driveCall(opp,me,false);pa+=b.pts;plays.push(`<b>${label} Q${q}</b> · ${b.txt}`);
+  let a=driveCall(home,away,home.me,true);pf+=a.pts;if(detail)plays.push(`<b>${label} Q${q}</b> · ${a.txt}`);
+  let b=driveCall(away,home,away.me,false);pa+=b.pts;if(detail)plays.push(`<b>${label} Q${q}</b> · ${b.txt}`);
  }
- if(pf===pa){let a=driveCall(me,opp,true);pf+=a.pts||3;plays.push(`<b>${label} OT</b> · ${a.txt}`)}
- let win=pf>pa;
- me.w+=win?1:0;me.l+=win?0:1;me.pf+=pf;me.pa+=pa;me.streak=win?"W":"L";
- opp.w+=win?0:1;opp.l+=win?1:0;opp.pf+=pa;opp.pa+=pf;opp.streak=win?"L":"W";
- squad.filter(x=>x!==null).forEach(id=>{let p=players[id];drainEnergy(p,14);applyForm(p,win?.45:-.35)});
- TEAMS[opp.teamIdx].starters.forEach(p=>{drainEnergy(p,14);applyForm(p,win?-.35:.45)});
- players.forEach(p=>{if(!p.starter)recoverEnergy(p,22)});
- save();
- return{pf,pa,win,plays};
+ if(pf===pa){let a=driveCall(home,away,home.me,true);pf+=a.pts||3;if(detail)plays.push(`<b>${label} OT</b> · ${a.txt}`)}
+ let homeWin=pf>pa;
+ if(countStats){home.w+=homeWin?1:0;home.l+=homeWin?0:1;home.pf+=pf;home.pa+=pa;updateStreak(home,homeWin);
+ away.w+=homeWin?0:1;away.l+=homeWin?1:0;away.pf+=pa;away.pa+=pf;updateStreak(away,!homeWin)}
+ applySeasonFatigue(home,homeWin);applySeasonFatigue(away,!homeWin);
+ return{pf,pa,homeWin,plays};
+}
+function simGame(opp,label){ // playoff helper, your team home for rating continuity
+ let me=season.teams.find(t=>t.me),g=simLeagueGame(me,opp,label,true);players.forEach(p=>{if(!p.starter)recoverEnergy(p,22)});save();return{pf:g.pf,pa:g.pa,win:g.homeWin,plays:g.plays};
 }
 function simWeek(){
  if(squad.some(x=>x===null))return;
+ ensureSeasonSchedule();
  if(!season)newSeason();
  if(season.week>=16)return simPlayoffs();
  season.week++;
- let opps=season.teams.filter(t=>!t.me);let opp=opps[(season.week-1)%7];
- let g=simGame(opp,"Week "+season.week);
- season.games.push({wk:season.week,opp:opp.name,pf:g.pf,pa:g.pa,result:g.win?"W":"L"});
- season.feed=[`<b>Week ${season.week} final:</b> You <b>${g.pf}</b> · ${g.pa} ${esc(opp.name)} <span class="${g.win?"result-w":"result-l"}">${g.win?"WIN":"LOSS"}</span>`,...g.plays.reverse(),...season.feed];
- // rest of league
- season.teams.filter(t=>!t.me).forEach(t=>{if(t!==opp&&t.w+t.l<season.week){let win=Math.random()<t.rating/145;t.w+=win?1:0;t.l+=win?0:1;t.pf+=ri(7,28);t.pa+=ri(7,28);t.streak=win?"W":"L"}});
- if(season.week>=16)season.feed.unshift("🏁 Regular season done. Sim once more for the playoffs.");
- save();renderSeason(g,opp);
+ let fixtures=season.schedule.filter(g=>g.wk===season.week);
+ let myGame=null,myOpp=null,results=[];
+ fixtures.forEach(g=>{
+  let home=seasonTeam(g.home),away=seasonTeam(g.away),detail=home.me||away.me;
+  let r=simLeagueGame(home,away,"Week "+season.week,detail);
+  g.pf=r.pf;g.pa=r.pa;g.winner=r.homeWin?g.home:g.away;
+  results.push(`<b>${esc(home.name)} ${r.pf} · ${r.pa} ${esc(away.name)}</b>`);
+  if(detail){
+   myOpp=home.me?away:home;
+   let pf=home.me?r.pf:r.pa,pa=home.me?r.pa:r.pf,win=home.me?r.homeWin:!r.homeWin;
+   myGame={pf,pa,win,plays:r.plays};
+   season.games.push({wk:season.week,opp:myOpp.name,home:home.me,venue:TEAMS[g.home].home,type:g.type,pf,pa,result:win?"W":"L"});
+   season.feed=[`<b>Week ${season.week} ${esc(g.type)} final:</b> ${esc(home.name)} <b>${r.pf}</b> · ${r.pa} ${esc(away.name)} at ${esc(TEAMS[g.home].home)} <span class="${win?"result-w":"result-l"}">${win?"WIN":"LOSS"}</span>`,...r.plays.reverse(),...season.feed];
+  }
+ });
+ players.forEach(p=>{if(!p.starter)recoverEnergy(p,22)});
+ season.feed.unshift(`<b>Week ${season.week} league results:</b> `+results.join(" · "));
+ if(season.week>=16)season.feed.unshift("🏁 Regular season done. Final standings seed the playoffs: 1 vs 8, 2 vs 7, 3 vs 6, 4 vs 5.");
+ save();renderSeason(myGame,myOpp);
 }
+function sortedStandings(){return [...season.teams].sort((a,b)=>b.w-a.w||(b.pf-b.pa)-(a.pf-a.pa)||b.pf-a.pf)}
 function simPlayoffs(){
  if(!season||season.champion!==null)return;
- let sorted=[...season.teams].sort((a,b)=>b.w-a.w||(b.pf-b.pa)-(a.pf-a.pa));
- let seedNum=sorted.indexOf(season.teams.find(t=>t.me))+1;
- let alive=true;
- ["Quarterfinal","Semifinal","Cafeteria Final"].forEach((round,i)=>{
-  if(!alive)return;
-  let opp=sorted.filter(t=>!t.me)[Math.min(i,5)];
-  let g=simGame(opp,round);
-  season.playoffs.push({round,opp:opp.name,pf:g.pf,pa:g.pa,result:g.win?"W":"L"});
-  season.feed=[`<b>${round} final:</b> You <b>${g.pf}</b> · ${g.pa} ${esc(opp.name)} <span class="${g.win?"result-w":"result-l"}">${g.win?"WIN":"LOSS"}</span>`,...g.plays.reverse(),...season.feed];
-  alive=g.win;
+ let sorted=sortedStandings(),seedNum=sorted.indexOf(season.teams.find(t=>t.me))+1;
+ let pairs=[[0,7],[1,6],[2,5],[3,4]].map(x=>[sorted[x[0]],sorted[x[1]]]);
+ let winners=[];
+ pairs.forEach((pair,i)=>{
+  let detail=pair[0].me||pair[1].me,g=simLeagueGame(pair[0],pair[1],"Quarterfinal",detail,false),winTeam=g.homeWin?pair[0]:pair[1];winners.push(winTeam);
+  season.playoffs.push({round:"Quarterfinal",home:pair[0].name,away:pair[1].name,pf:g.pf,pa:g.pa,winner:winTeam.name});
+  season.feed.unshift(`<b>Quarterfinal:</b> ${esc(pair[0].name)} ${g.pf} · ${g.pa} ${esc(pair[1].name)}. ${esc(winTeam.name)} advance.`);
+  if(detail)season.feed=[...g.plays.reverse(),...season.feed];
  });
- season.champion=alive;
- season.feed.unshift(alive?`🏆 <b>CAFETERIA CHAMPIONS.</b> Seed #${seedNum} runs the table. The lunchroom erupts.`:`Season ends in the playoffs as seed #${seedNum}. The table remembers.`);
- save();renderSeason();
+ let finalists=[];
+ [[winners[0],winners[3]],[winners[1],winners[2]]].forEach(pair=>{
+  let detail=pair[0].me||pair[1].me,g=simLeagueGame(pair[0],pair[1],"Semifinal",detail,false),winTeam=g.homeWin?pair[0]:pair[1];finalists.push(winTeam);
+  season.playoffs.push({round:"Semifinal",home:pair[0].name,away:pair[1].name,pf:g.pf,pa:g.pa,winner:winTeam.name});
+  season.feed.unshift(`<b>Semifinal:</b> ${esc(pair[0].name)} ${g.pf} · ${g.pa} ${esc(pair[1].name)}. ${esc(winTeam.name)} advance.`);
+  if(detail)season.feed=[...g.plays.reverse(),...season.feed];
+ });
+ let detail=finalists[0].me||finalists[1].me,g=simLeagueGame(finalists[0],finalists[1],"Cafeteria Final",detail,false),champ=g.homeWin?finalists[0]:finalists[1];
+ season.playoffs.push({round:"Cafeteria Final",home:finalists[0].name,away:finalists[1].name,pf:g.pf,pa:g.pa,winner:champ.name});
+ if(detail)season.feed=[...g.plays.reverse(),...season.feed];
+ season.champion=champ.me;season.championName=champ.name;
+ season.feed.unshift(champ.me?`🏆 <b>CAFETERIA CHAMPIONS.</b> Seed #${seedNum} runs the table. The lunchroom erupts.`:`🏆 <b>${esc(champ.name)} are Cafeteria Champions.</b> Your season ends as seed #${seedNum}. The table remembers.`);
+ players.forEach(p=>{if(!p.starter)recoverEnergy(p,22)});save();renderSeason();
 }
 $("#simWeek").onclick=simWeek;
 $("#simAll").onclick=()=>{let n=0;while(season===null||season.champion===null){simWeek();if(++n>25)break}};
 $("#resetSeason").onclick=()=>{season=null;save();renderSeason()};
 function crest(t){return `<span class="crest" style="background:${t.color}">${esc(t.name.split(" ").map(w=>w[0]).slice(0,2).join(""))}</span>`}
-function standingsTable(teams){let sorted=[...teams].sort((a,b)=>b.w-a.w||(b.pf-b.pa)-(a.pf-a.pa));
- return `<table><tr><th>Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Diff</th><th>Strk</th></tr>${sorted.map(t=>`<tr class="${t.me?"me":""}"><td><span class="teamcell">${crest(t)}${esc(t.name)}</span></td><td>${t.w}</td><td>${t.l}</td><td>${t.pf}</td><td>${t.pa}</td><td>${t.pf-t.pa}</td><td>${t.streak}</td></tr>`).join("")}</table>`}
+function standingsTable(teams){let sorted=[...teams].sort((a,b)=>b.w-a.w||(b.pf-b.pa)-(a.pf-a.pa)||b.pf-a.pf);
+ return `<table><tr><th>#</th><th>Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Diff</th><th>Strk</th></tr>${sorted.map((t,i)=>`<tr class="${t.me?"me":""}"><td>${i+1}</td><td><span class="teamcell">${crest(t)}${esc(t.name)}</span></td><td>${t.w}</td><td>${t.l}</td><td>${t.pf}</td><td>${t.pa}</td><td>${t.pf-t.pa}</td><td>${t.streak}</td></tr>`).join("")}</table>`}
 function renderOpponents(){
  $("#opponentsOut").innerHTML=oppTeams().map(t=>{let live=season?season.teams.find(x=>x.name===t.name):null;
  return `<div class="opp"><span class="crest" style="background:${t.color}">${t.short}</span> <b>${esc(t.name)}</b><div class="rating">${t.rating} <span style="font-size:12px;color:var(--mut)">RATING</span></div><div class="style">${esc(t.style)}</div><p>${esc(t.identity)}</p><p>Starters: ${t.starters.map(p=>esc(p.name)+" "+effRating(p)+" "+gradeFor(p)+" "+Math.round(p.energy)+"%").join(", ")}</p>${live?`<p><b>${live.w}-${live.l}</b> this season</p>`:""}<button onclick="challengeTeam(${TEAMS.indexOf(t)})">CHALLENGE AT TABLE</button></div>`}).join("");
 }
-function renderSeason(last,opp){renderOpponents();renderSeasonInfo();
+function renderSeason(last,opp){ensureSeasonSchedule();renderOpponents();renderSeasonInfo();
  let ready=squad.every(x=>x!==null);
  $("#simWeek").disabled=!ready||(season&&season.champion!==null);
  $("#simAll").disabled=!ready||(season&&season.champion!==null);
  $("#shareSeason").disabled=!season;
  $("#simWeek").textContent=!season?"▶ SIM WEEK 1":season.week<16?`▶ SIM WEEK ${season.week+1}`:season.champion===null?"🏆 SIM PLAYOFFS":"SEASON COMPLETE";
- $("#seasonMsg").innerHTML=!ready?"Draft a full squad first, then sim week by week. Every drive is called from your players' ratings."
+ $("#seasonMsg").innerHTML=!ready?"Draft a full squad first. The schedule is fixed and justified: every opponent once, return fixtures with tables swapped, then rivalry home and away. All four league games sim every week."
   :!season?`Squad ready, rating <b>${teamRating()}</b>${chemistry()?", chemistry bonus live":""}. Sim week 1 when ready.`
   :season.champion===true?"🏆 Champions. Reset to run it back with a new draft."
   :season.champion===false?"Season over. Reset, redraft, run it back."
   :`Week ${season.week} of 16 played. Record <b>${season.teams.find(t=>t.me).w}-${season.teams.find(t=>t.me).l}</b>.`;
  if(last&&opp){let sb=$("#scorebug");sb.hidden=false;
   sb.innerHTML=`<div class="t"><div class="nm">${esc(TEAMS[myTeamIdx].name)}</div><div class="n">${last.pf}</div></div><div class="${last.win?"result-w":"result-l"}" style="font-size:20px">${last.win?"WIN":"LOSS"}</div><div class="t"><div class="nm">${esc(opp.name)}</div><div class="n">${last.pa}</div></div>`;}
- if(!season){$("#standingsOut").innerHTML='<p class="sub">No season yet. The table is waiting.</p>';$("#scheduleOut").innerHTML="";$("#feed").innerHTML='<div class="play">The cafeteria lights buzz. Sim a week to hear the call.</div>';return}
+ if(!season){$("#standingsOut").innerHTML='<p class="sub">No season yet. Standings start when Week 1 sims.</p>';let preview=buildSchedule();$("#scheduleOut").innerHTML="<p class=\"sub\">Your justified 16 game schedule. Sim Week 1 to lock the season.</p>"+preview.filter(g=>g.home===myTeamIdx||g.away===myTeamIdx).map(g=>`<div class="schedule-game me"><div><b>Week ${g.wk} · ${esc(g.type)}</b><small>${esc(TEAMS[g.home].name)} vs ${esc(TEAMS[g.away].name)} at ${esc(TEAMS[g.home].home)}</small></div><div class="schedule-score">${g.home===myTeamIdx?"HOME":"AWAY"}</div></div>`).join("");$("#feed").innerHTML='<div class="play">The cafeteria lights buzz. Sim a week to hear the call.</div>';return}
  $("#standingsOut").innerHTML=standingsTable(season.teams);
- $("#scheduleOut").innerHTML=(season.games.length||season.playoffs.length)?`<table><tr><th>Game</th><th>Opponent</th><th>PF</th><th>PA</th><th></th></tr>
- ${season.games.map(g=>`<tr><td>Week ${g.wk}</td><td>${esc(g.opp)}</td><td>${g.pf}</td><td>${g.pa}</td><td class="${g.result==="W"?"result-w":"result-l"}">${g.result}</td></tr>`).join("")}
- ${season.playoffs.map(g=>`<tr><td>${g.round}</td><td>${esc(g.opp)}</td><td>${g.pf}</td><td>${g.pa}</td><td class="${g.result==="W"?"result-w":"result-l"}">${g.result}</td></tr>`).join("")}</table>`:'<p class="sub">No games played yet.</p>';
+ let weekHtml="";
+ for(let wk=1;wk<=16;wk++){
+  let games=season.schedule.filter(g=>g.wk===wk),type=games[0].type,open=wk===Math.min(16,season.week+1)||wk===season.week;
+  weekHtml+=`<details class="schedule-week" ${open?"open":""}><summary>Week ${wk} · ${esc(type)}</summary>${games.map(g=>{let home=TEAMS[g.home],away=TEAMS[g.away],mine=g.home===myTeamIdx||g.away===myTeamIdx;return `<div class="schedule-game ${mine?"me":""}"><div><b>${esc(home.name)}</b> vs ${esc(away.name)}<small>${esc(home.home)} · ${mine?(g.home===myTeamIdx?"Your home table":"Your away game"):"League game"}</small></div><div class="schedule-score">${g.pf===null?"Upcoming":g.pf+" · "+g.pa}</div></div>`}).join("")}</details>`;
+ }
+ if(season.playoffs.length)weekHtml+=`<details class="schedule-week" open><summary>Playoffs · seeded bracket</summary>${season.playoffs.map(g=>`<div class="schedule-game"><div><b>${esc(g.round)}:</b> ${esc(g.home)} vs ${esc(g.away)}<small>Winner: ${esc(g.winner)}</small></div><div class="schedule-score">${g.pf} · ${g.pa}</div></div>`).join("")}</details>`;
+ $("#scheduleOut").innerHTML=`<p class="sub">Justified schedule: first leg, return leg with tables swapped, rivalry home and away. Every result below feeds the standings.</p>`+weekHtml;
  $("#feed").innerHTML=season.feed.slice(0,60).map(f=>`<div class="play ${f.includes("TOUCHDOWN")||f.includes("CHAMPIONS")?"big":f.includes("WIN")?"good":f.includes("LOSS")?"bad":""}">${f}</div>`).join("");
 }
 $("#shareSeason").onclick=async()=>{if(!season)return;let t=season.teams.find(x=>x.me);
@@ -751,7 +801,7 @@ function renderBalanceAudit(){
  let tr=TEAMS.map(t=>t.rating);
  el.innerHTML=`<table class="audit"><tr><th>Chair</th><th>Players</th><th>OVR</th><th>Legends</th><th>Bench</th><th>Primary avg</th><th>Draft $ avg</th></tr>${rows}</table><p style="color:var(--mut);line-height:1.5">Team rating range: <b>${Math.min(...tr)} to ${Math.max(...tr)}</b>. Starter rating range: <b>${Math.min(...TEAMS.map(t=>t.starterRating))} to ${Math.max(...TEAMS.map(t=>t.starterRating))}</b>.</p>`;
 }
-function matchCode(){return "CL17-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
+function matchCode(){return "CL18-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
 function renderTeams(){renderLeagueSnapshot();
  $("#teamGrid").innerHTML=TEAMS.map((t,i)=>`<div class="team-card ${i===myTeamIdx?"me":""}">
  <div class="team-head"><span class="team-crest" style="background:${t.color}">${t.short}</span><div><b style="font-size:19px">${esc(t.name)}</b><div class="sub">${esc(t.style)} · Rating <b>${t.rating}</b> · Starters ${t.starterRating}</div></div></div>
@@ -1030,5 +1080,5 @@ newTilt();
 
 
 renderTeams();renderDraft();renderPlayers();renderSeason();renderBalanceAudit();startMatch();drawTable();
-window.CafeteriaLeague={build:"CL17",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,resetGameStatistics:resetGameStatistics,renderMatchCenter:renderMatchCenter,teamProfile:teamProfile,draftFit:draftFit,scoutReport:scoutReport,shotModifiers:shotModifiers,launchState:launchState,releaseFlick:releaseFlick,settle:settle,currentOwner:currentOwner,stats:()=>({squad:[...squad],rerolls,season,flickStats:{...flickStats},lineupSwaps:lineupSwaps.map(x=>[...x])}),attackDir:attackDir,ballFacing:ballFacing,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer,facing:ballFacing()})} ;
+window.CafeteriaLeague={build:"CL18",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,resetGameStatistics:resetGameStatistics,renderMatchCenter:renderMatchCenter,teamProfile:teamProfile,draftFit:draftFit,scoutReport:scoutReport,shotModifiers:shotModifiers,launchState:launchState,releaseFlick:releaseFlick,settle:settle,currentOwner:currentOwner,buildSchedule:buildSchedule,simWeek:simWeek,newSeason:newSeason,stats:()=>({squad:[...squad],rerolls,season,flickStats:{...flickStats},lineupSwaps:lineupSwaps.map(x=>[...x])}),attackDir:attackDir,ballFacing:ballFacing,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer,facing:ballFacing()})} ;
 </script></body></html>
