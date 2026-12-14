@@ -16,6 +16,7 @@ button:hover{filter:brightness(1.14)}button:active{transform:translateY(1px)}
 button.active{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231a00;border-color:#8a6500}
 button.primary{background:linear-gradient(180deg,#4ade80,#16a34a);color:#04160a;border-color:#22c55e}
 button.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231a00;border-color:#8a6500}
+button.danger{background:linear-gradient(180deg,#f87171,#dc2626);color:#fff;border-color:#991b1b}
 button:disabled{opacity:.4;cursor:not-allowed}
 .hero{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin:22px 0 18px;align-items:stretch}
 .hero-copy{background:linear-gradient(140deg,rgba(20,83,45,.85),rgba(20,28,40,.95) 62%);border:1px solid var(--line);border-radius:24px;padding:28px;position:relative;overflow:hidden}
@@ -94,8 +95,15 @@ details.how{color:var(--mut);line-height:1.55}details.how summary{font-weight:80
 .turn-banner{background:rgba(255,197,49,.12);border:2px solid var(--gold);border-radius:14px;padding:12px 14px;font-weight:900;margin:8px 0 0;font-size:18px;text-align:center}
 .turn-banner.yours{background:rgba(34,197,94,.22);border-color:#22c55e;color:#dcfce7}
 .turn-banner.cpu{background:rgba(56,189,248,.18);border-color:#38bdf8;color:#e0f2fe}
-.sticky-score{position:sticky;top:64px;z-index:15;background:rgba(10,14,20,.96);border:2px solid var(--gold);border-radius:18px;padding:8px;margin:12px 0;box-shadow:0 14px 34px rgba(0,0,0,.55)}
-.sticky-score .scorebug{margin:0;border:0;padding:4px 6px;background:transparent}
+.sticky-score{position:static;background:rgba(10,14,20,.96);border:1.5px solid var(--gold);border-radius:14px;padding:6px 8px;margin:8px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.score-strip .scorebug{flex:1 1 auto;min-width:0}
+.sb-line{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;white-space:nowrap}
+.sb-team{font-size:13px;letter-spacing:.03em}.sb-team .poss{color:var(--gold)}
+.sb-score{font-size:26px;line-height:1;color:#fff}.sb-drives{font-size:11px;color:var(--mut);font-weight:800}
+#scoreToggle{flex:0 0 auto;padding:7px 12px;font-size:11px;letter-spacing:.08em}
+.score-details{flex:1 1 100%}
+.score-details[hidden]{display:none}
+.sticky-score .scorebug{margin:0;border:0;padding:2px 4px;background:transparent}
 .direction-bar{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-weight:900;font-size:13px}
 .direction-bar span{flex:1;text-align:center;border-radius:999px;padding:8px 6px;background:#14532d;color:#dcfce7;border:1px solid #22c55e}
 .direction-bar span.cpu{background:#082f49;color:#e0f2fe;border-color:#38bdf8}
@@ -149,7 +157,21 @@ footer a{color:var(--gold2);font-weight:800}
 .hero-copy{padding:20px}.hero-stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{padding:12px}.stat b{font-size:21px}.stat span{font-size:10px}
 .panel{padding:14px;border-radius:18px}canvas{width:min(100%,calc((100dvh - 235px)*.714));border-width:3px}
 .slots{grid-template-columns:1fr;gap:12px}.pgrid{grid-template-columns:1fr;gap:14px}.mini-squad{grid-template-columns:1fr;gap:12px}.mini-squad .tcard{max-width:340px}.pcard .name,.tcard .name{font-size:20px}.tcard .meta{font-size:13px}.tcard .nick{font-size:13px}.ovr-badge{top:8px;left:8px;padding:5px 8px}.ovr-badge b{font-size:24px}.salary-badge{top:8px;right:8px;padding:6px 10px;font-size:14px}.face.back{padding:14px}.face.back h3{font-size:20px}.back-grid{gap:7px;font-size:12px}.back-grid b{font-size:19px}.face.back .bar{grid-template-columns:76px 1fr 40px;font-size:13px}.rating-strip b{font-size:19px}
-table{font-size:12px}th,td{padding:6px}.sticky-score{top:58px;padding:6px}.scorebug .n{font-size:46px!important;line-height:1}.scorebug .nm{font-size:11px}.turn-banner{font-size:17px;padding:10px}.direction-bar{font-size:11px}.direction-bar span{padding:7px 3px}}
+table{font-size:12px}th,td{padding:6px}.turn-banner{font-size:15px;padding:9px}.direction-bar{font-size:11px}.direction-bar span{padding:7px 3px}
+.topbar{position:static}.topbar-in{flex-wrap:wrap}.mark{width:34px;height:34px;flex-basis:34px;font-size:17px}
+nav{order:3;flex:1 1 100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:2px}nav button{flex:0 0 auto}
+.wrap{display:flex;flex-direction:column}.hero{order:2;margin:14px 0}.wrap>section{order:1}.wrap>footer{order:3}
+section[hidden]{display:none!important}
+#tab-flick .panel{display:flex;flex-direction:column;margin:8px 0;padding:8px}
+#tab-flick .panel>h2{order:0;font-size:21px;margin:0}
+#tab-flick .table-status{display:none}
+#tab-flick .sticky-score{order:1;margin:6px 0}
+#tab-flick .table-grid{order:2}
+#tab-flick .matchbar{order:3}
+#tab-flick .match-actions{order:4}
+#tab-flick .match-note{order:5}
+.sb-score{font-size:24px}.sb-team{font-size:12px}
+canvas{width:min(100%,calc((100dvh - 205px)*.714))}}
 </style></head><body>
 <div class="topbar"><div class="topbar-in">
 <div class="mark">🏈</div><div class="brand"><b>THE CAFETERIA LEAGUE</b><span>PAPER FOOTBALL</span></div>
@@ -166,7 +188,7 @@ table{font-size:12px}th,td{padding:6px}.sticky-score{top:58px;padding:6px}.score
 <div class="hero-copy"><div class="eyebrow">EST. LUNCH PERIOD · NO REFUNDS ON LUNCH MONEY</div>
 <h1>Hang it over<br>the <span class="gold">edge.</span></h1>
 <p>The table is the game. Flick the paper triangle, hang it over the red edge, split the finger goalposts. Eight established teams, 64 carded players. Play solo against the computer, pass and play with a friend, draft four legends, and sim a 16-week season.</p>
-<div class="cta"><button class="primary" data-goto="flick">▶ PLAY THE TABLE</button><button class="gold" data-goto="teams">🛡️ MEET THE 8 TEAMS</button><button data-goto="draft">⭐ DRAFT YOUR SQUAD</button></div></div>
+<div class="cta"><button class="primary" data-goto="flick">▶ PLAY THE TABLE</button><button class="gold" data-goto="teams">🛡️ MEET THE 8 TEAMS</button><button data-goto="draft">⭐ DRAFT YOUR SQUAD</button><button class="danger reset-stats" id="resetStatsHero">↺ RESET MY GAME STATISTICS</button></div></div>
 <div class="hero-stats">
 <div class="stat"><b id="hsFlicks">0</b><span>Career flicks</span></div>
 <div class="stat"><b id="hsTd">0</b><span>Table touchdowns</span></div>
@@ -175,19 +197,19 @@ table{font-size:12px}th,td{padding:6px}.sticky-score{top:58px;padding:6px}.score
 
 <section id="tab-flick">
 <div class="panel"><h2>🏈 The Table</h2>
-<p class="sub" style="margin:2px 0 10px"><b id="flickStatus">Drive 1 · Flick 1 of 4 · Score 0</b></p>
+<p class="sub table-status" style="margin:2px 0 10px"><b id="flickStatus">Drive 1 · Flick 1 of 4 · Score 0</b></p>
 <div class="matchbar">
 <label>Match mode<select id="matchMode"><option value="solo">Solo vs Computer</option><option value="pass">Pass and Play, 2 players</option><option value="practice">Practice, endless drives</option></select></label>
 <label>Your team<select id="myTeamSel"></select></label>
 <label>Opponent<select id="oppTeamSel"></select></label>
 <label>Match length<select id="matchLen"><option value="2">2 drives each</option><option value="4" selected>4 drives each</option><option value="6">6 drives each</option></select></label>
 </div>
-<div class="sticky-score" id="stickyScore"><div class="scorebug" id="matchBug"></div><div class="turn-banner yours" id="turnBanner">YOUR TURN. Computer is waiting.</div><div class="direction-bar"><span id="dirYou">YOU ATTACK UP ↑</span><span class="cpu" id="dirCpu">CPU ATTACKS DOWN ↓</span></div></div>
-<div class="btnrow"><button id="startMatch" class="primary">▶ START MATCH</button><button id="copyRoom">COPY MATCH CODE</button></div>
-<p class="sub">Multiplayer ready: pass and play works on this phone now. The match code carries mode, teams, score, and turn for a future online room, no account needed yet.</p>
+<div class="sticky-score score-strip" id="stickyScore"><div class="scorebug" id="matchBug"></div><button id="scoreToggle" aria-expanded="false" aria-controls="scoreDetails">DETAILS ▾</button><div class="score-details" id="scoreDetails" hidden><div class="turn-banner yours" id="turnBanner">YOUR TURN. Computer is waiting.</div><div class="direction-bar"><span id="dirYou">YOU ATTACK UP ↑</span><span class="cpu" id="dirCpu">CPU ATTACKS DOWN ↓</span></div></div></div>
+<div class="btnrow match-actions"><button id="startMatch" class="primary">▶ START MATCH</button><button id="copyRoom">COPY MATCH CODE</button></div>
+<p class="sub match-note">Multiplayer ready: pass and play works on this phone now. The match code carries mode, teams, score, and turn for a future online room, no account needed yet.</p>
 <div class="table-grid"><div><canvas id="table" width="1200" height="1680"></canvas></div>
 <div>
-<div class="btnrow"><button id="newDrive" class="primary">RESET DRIVE</button><button id="shareBox">SHARE BOX SCORE</button></div>
+<div class="btnrow"><button id="newDrive" class="primary">RESET DRIVE</button><button id="shareBox">SHARE BOX SCORE</button><button class="danger reset-stats" id="resetStatsTable">↺ RESET MY GAME STATISTICS</button></div>
 <details class="how" open><summary>How to play</summary>
 <p><b>Direction:</b> you attack <b>UP</b> to the top red edge. The computer attacks <b>DOWN</b> to the bottom red edge. In Pass and Play, Player 2 attacks down and pulls up to flick. <b>Pull DOWN</b> on your turn like a slingshot, release to flick. The dots only show launch direction, not where it stops. Every flick the <b>table tilt</b> drifts the triangle sideways (watch the arrows), and hard pulls wobble. Hang the triangle over the red edge, not off it, for <b>6 pts</b>, then split the finger goalposts for 1. Off the table is a turnover. <b>Four flicks per drive, no fresh set.</b> Keyboard: arrows aim, Space flicks.</p></details>
 <h3 style="margin:14px 0 4px">Lineup, swap starters and bench</h3><p class="sub" id="swapNote">Swaps are open before a drive. Locked once a drive starts.</p><div class="lineup" id="lineupOut"></div><h3 style="margin:14px 0 4px">Your draft squad</h3>
@@ -238,11 +260,11 @@ table{font-size:12px}th,td{padding:6px}.sticky-score{top:58px;padding:6px}.score
 </section>
 
 <section id="tab-rules" hidden>
-<div class="panel"><h2>📏 Cafeteria League Rules, locked CL11</h2>
+<div class="panel"><h2>📏 Cafeteria League Rules, locked CL13</h2>
 <p class="sub">The table is the game. Draft and season are built around table play. Cards are regular trading card size, front face, stats on the back, tap to flip.</p>
 <div class="rules-grid">
 <div class="rule"><h3>Turn ownership, strict</h3><ul><li>YOUR TURN means only you can move the football. The computer is waiting and cannot flick, reset, or move the ball.</li><li>CPU TURN means your table input is locked while the computer flicks its own drive.</li><li>A scheduled computer flick is cancelled by Start Match, team change, or mode change. It can never fire late on your turn.</li><li>Reset Drive is locked during the computer turn and while the ball is moving.</li></ul></div>
-<div class="rule"><h3>Field direction</h3><ul><li>You attack UP, bottom to top red edge. Pull down, release up.</li><li>Computer attacks DOWN, top to bottom red edge.</li><li>Pass and Play: Player 1 attacks up, Player 2 attacks down and pulls up to flick.</li><li>The sticky scoreboard and the table arrows always show who attacks which way.</li></ul></div>
+<div class="rule"><h3>Field direction</h3><ul><li>You attack UP, bottom to top red edge. Pull down, release up.</li><li>Computer attacks DOWN, top to bottom red edge.</li><li>Pass and Play: Player 1 attacks up, Player 2 attacks down and pulls up to flick.</li><li>The compact score strip above the table never covers the table. Tap DETAILS for the turn banner and direction bar. The paper football point always faces the goal being attacked: up on your turn, down toward your goal on the computer turn.</li></ul></div>
 <div class="rule"><h3>Table play</h3><ul><li>Pull down like a slingshot on your turn, release to flick up.</li><li>Four flicks per drive. No fresh set.</li><li>Dots show launch direction only, not the stop.</li><li>Table tilt drifts each flick. Hard pulls wobble.</li><li>Keyboard: arrows aim, Space flicks.</li></ul></div>
 <div class="rule"><h3>Scoring</h3><ul><li>Hang the triangle over the red edge for 6 points.</li><li>Then split the finger goalposts for 1 point.</li><li>Off the table is a turnover.</li><li>Four flicks with no score is turnover on downs.</li></ul></div>
 <div class="rule"><h3>Drafting rules and balance</h3><ul><li>Four chairs, one player each: Lead Flicker, Edge Specialist, Thumb Kicker, Table Defender. No chair can be doubled.</li><li>Draft pool is the 32 legends, exactly 8 per chair. Deal 3 cards for the chair, draft 1. A drafted legend leaves the pool.</li><li>Salary by OVR: 88 plus costs $5, 80 to 87 costs $4, 72 to 79 costs $3, under 72 costs $2.</li><li>Cap is $15 for 4 chairs, average $3.75 a chair. Four stars at $4 each is $16 and does not fit, so one chair must be a value pick.</li><li>Three redeals per draft. Redeal only changes the 3 cards shown, never a drafted chair.</li><li>Three from one era earns chemistry, plus 4 team rating. Chemistry is the only draft bonus.</li><li>Tap a filled chair, then deal again to swap that legend before the season.</li></ul></div>
@@ -252,13 +274,14 @@ table{font-size:12px}th,td{padding:6px}.sticky-score{top:58px;padding:6px}.score
 <div class="rule"><h3>Cards, grades, value, energy</h3><ul><li>Regular 2.5 by 3.5 trading card ratio everywhere. On a phone, cards show one per row so every number stays legible.</li><li>Front ratings: live OVR, primary position rating, form grade, live value, salary, and a big energy bar.</li><li>Back old stats: Power, Control, Nerve, Kick, career touchdowns, flicks, hang rate, kick rate, off table count, season lines, thumb, paper, Hall of Fame chance.</li><li>Form grade runs D to A plus. Touchdowns, made kicks, wins, and close stops raise form. Misses, off table turnovers, stalls, and losses lower it.</li><li>Live stats and value move with form, like real life. Hot players gain rating and value. Cold players lose both. Draft salary stays fixed so the cap never breaks mid draft.</li><li>Energy drains on flicks, kicks, and drives. Bench players recover between drives. Under 35 energy is low, under 20 is critical, and tired players lose live rating.</li><li>When a starter is low and the bench player is fresher, the lineup says SWAP RECOMMENDED. Swap between drives.</li><li>Tap any card to flip front to back.</li></ul></div>
 <div class="rule"><h3>Teams and match play</h3><ul><li>8 established teams, 8 players each, 64 carded players.</li><li>Solo: you flick a full drive up, then the computer flicks its full drive down on the same table physics.</li><li>Pass and Play: two players alternate drives on one phone.</li><li>Match code is ready for a future online room.</li><li>Most points after equal drives wins. Tie goes to one extra drive each.</li></ul></div>
 <div class="rule"><h3>Season and opponents</h3><ul><li>16 weeks against the other 7 established teams in Season.</li><li>Each game is 4 quarters of drives from squad ratings.</li><li>Playoffs: Quarterfinal, Semifinal, Cafeteria Final.</li><li>Opponent rating and style are locked in the opponents list.</li></ul></div>
+<div class="rule"><h3>Reset my game statistics</h3><ul><li>Tap RESET MY GAME STATISTICS and confirm to clear your career flick line, player form and energy, season, draft squad and redeals, and lineup swaps on this device.</li><li>The 8 teams and 64 players stay established. Original starters return, energy goes back to 100, form goes back to even, and a fresh match starts.</li><li>Cancel on the confirm keeps everything as it is.</li></ul></div>
 <div class="rule"><h3>Stats</h3><ul><li>Power is flick distance. Control is accuracy.</li><li>Nerve is pressure play. Kick is finger goalpost accuracy.</li><li>OVR is the average of the four ratings.</li><li>Salary rises with OVR, so the cap forces choices.</li></ul></div>
 </div></div>
 </section>
 
 <a class="sponsor" href="mailto:strongmindgrow@gmail.com?subject=Cafeteria%20League%20sponsor%20space"><b>SPONSOR</b><span>Sponsor space available. Your logo and your message here at the table. Contact strongmindgrow@gmail.com</span></a>
 </div>
-<footer>THE CAFETERIA LEAGUE build CL11 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
+<footer>THE CAFETERIA LEAGUE build CL13 · <a href="https://dogparkgames.github.io/dog-park/">Play Dog Park</a> · <a href="https://dogparkgames.blogspot.com/">Dog Park Blog</a></footer>
 <div class="modal" id="modal"><div class="sheet"><button id="closeModal" style="float:right">✕ CLOSE</button><div id="playerPage"></div></div></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -610,6 +633,7 @@ let cpuTimer=null,turnToken=0,movingOwner=null;
 function clearCpu(){if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null}}
 function isCpuTurn(){return match.mode==="solo"&&match.turn==="cpu"&&!match.over}
 function attackDir(){return (match.turn==="you"||match.mode==="practice")?-1:1}
+function ballFacing(){return attackDir()<0?0:Math.PI}
 function scheduleCpu(delay){clearCpu();let tok=turnToken;cpuTimer=setTimeout(()=>{cpuTimer=null;if(tok!==turnToken)return;cpuFlick()},delay||900)}
 function refreshTeam(t){t.roster=players.filter(p=>p.teamIdx===TEAMS.indexOf(t)).sort((a,b)=>(b.starter-a.starter)||(roles.indexOf(a.role)-roles.indexOf(b.role)));t.starters=t.roster.filter(p=>p.starter);t.bench=t.roster.filter(p=>!p.starter);t.rating=t.roster.length?Math.round(t.roster.reduce((a,p)=>a+effRating(p),0)/t.roster.length):0;t.starterRating=t.starters.length?Math.round(t.starters.reduce((a,p)=>a+effRating(p),0)/t.starters.length):t.rating}
 function toggleStarter(teamIdx,roleIdx,record){
@@ -649,7 +673,7 @@ function renderBalanceAudit(){
  let tr=TEAMS.map(t=>t.rating);
  el.innerHTML=`<table class="audit"><tr><th>Chair</th><th>Players</th><th>OVR</th><th>Legends</th><th>Bench</th><th>Primary avg</th><th>Draft $ avg</th></tr>${rows}</table><p style="color:var(--mut);line-height:1.5">Team rating range: <b>${Math.min(...tr)} to ${Math.max(...tr)}</b>. Starter rating range: <b>${Math.min(...TEAMS.map(t=>t.starterRating))} to ${Math.max(...TEAMS.map(t=>t.starterRating))}</b>.</p>`;
 }
-function matchCode(){return "CL11-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
+function matchCode(){return "CL13-"+match.mode.toUpperCase()+"-"+TEAMS[myTeamIdx].short+"-"+TEAMS[oppTeamIdx].short+"-"+match.you+"-"+match.opp+"-"+match.turn.toUpperCase()}
 function renderTeams(){
  $("#teamGrid").innerHTML=TEAMS.map((t,i)=>`<div class="team-card ${i===myTeamIdx?"me":""}">
  <div class="team-head"><span class="team-crest" style="background:${t.color}">${t.short}</span><div><b style="font-size:19px">${esc(t.name)}</b><div class="sub">${esc(t.style)} · Rating <b>${t.rating}</b> · Starters ${t.starterRating}</div></div></div>
@@ -669,7 +693,7 @@ function turnName(){return match.mode==="practice"?"Practice":match.turn==="you"
 function renderMatch(){
  let me=TEAMS[myTeamIdx],op=TEAMS[oppTeamIdx];
  let cpu=isCpuTurn(),p2=match.mode==="pass"&&match.turn==="opp";
- $("#matchBug").innerHTML=`<div class="t"><div class="nm">${match.turn==="you"?"🏈 ":""}${esc(me.name)} · YOU ↑</div><div class="n">${match.you}</div><div class="sub">${match.youDrives}/${match.maxDrives} drives</div></div><div style="font-weight:900;color:var(--gold)">${match.mode==="practice"?"PRACTICE":match.over?"FINAL":"VS"}</div><div class="t"><div class="nm">${match.turn!=="you"&&!match.over?"🏈 ":""}${esc(op.name)}${match.mode==="solo"?" · CPU ↓":match.mode==="pass"?" · Player 2 ↓":""}</div><div class="n">${match.opp}</div><div class="sub">${match.oppDrives}/${match.maxDrives} drives</div></div>`;
+ $("#matchBug").innerHTML=`<div class="sb-line" title="${esc(me.name)} vs ${esc(op.name)}"><span class="sb-team">${match.turn==="you"&&!match.over?'<span class="poss">🏈</span> ':""}${esc(me.short)} YOU ↑</span><span class="sb-score">${match.you}–${match.opp}</span><span class="sb-team">${match.turn!=="you"&&!match.over?'<span class="poss">🏈</span> ':""}${esc(op.short)}${match.mode==="solo"?" CPU ↓":match.mode==="pass"?" P2 ↓":""}</span><span class="sb-drives">${match.mode==="practice"?"PRACTICE":match.over?"FINAL":"drives "+match.youDrives+"/"+match.maxDrives+" · "+match.oppDrives+"/"+match.maxDrives}</span></div>`;
  let banner=$("#turnBanner");
  banner.className="turn-banner "+(cpu?"cpu":"yours");
  banner.textContent=match.over?(match.you===match.opp?"FINAL. Match tied. Start a rematch.":(match.you>match.opp?"FINAL. "+me.name+" win the match.":"FINAL. "+op.name+" win the match.")):cpu?"CPU TURN. Computer attacks DOWN ↓. Your input is locked.":p2?"PLAYER 2 TURN. Attack DOWN ↓, pull up to flick.":"YOUR TURN. Attack UP ↑. Computer is waiting and cannot move your ball.";
@@ -684,6 +708,7 @@ function startMatch(){
  players.forEach(p=>recoverEnergy(p,30));save();score=0;drive=0;log=[`🏈 Match start. ${TEAMS[myTeamIdx].name} attack UP. ${TEAMS[oppTeamIdx].name} attack DOWN. YOUR TURN first, computer waiting.`];
  $("#box").textContent=log.join("\n");newDrive();renderMatch();
 }
+$("#scoreToggle").onclick=()=>{let d=$("#scoreDetails"),open=d.hidden;d.hidden=!open;$("#scoreToggle").setAttribute("aria-expanded",String(open));$("#scoreToggle").textContent=open?"HIDE ▴":"DETAILS ▾"};
 $("#startMatch").onclick=startMatch;
 $("#matchMode").onchange=startMatch;$("#matchLen").onchange=startMatch;
 $("#myTeamSel").onchange=e=>pickMyTeam(+e.target.value);
@@ -780,15 +805,15 @@ function drawTable(){
    for(let i=1;i<=7;i++){let d=i*17;ctx.globalAlpha=1-i*.13;ctx.fillStyle="#ffd166";ctx.beginPath();ctx.arc(ball.x+Math.sin(a.angle)*d,ball.y+a.dir*Math.cos(a.angle)*d,5.2-i*.45,0,7);ctx.fill()}ctx.globalAlpha=1;
    ctx.fillStyle="rgba(0,0,0,.72)";rr(150,792,300,30,15);ctx.fill();ctx.fillStyle=a.pw>.85?"#ef4444":a.pw>.58?"#f5b301":"#22c55e";rr(156,798,288*a.pw,18,9);ctx.fill();ctx.fillStyle="#fff";ctx.font="900 13px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText(a.pw>.85?"MAX: WOBBLE!":a.pw>.58?"FIRM":"SOFT",300,812)}}
  const lift=ball.z*.55,scale=1+ball.z/260;
- ctx.save();ctx.translate(ball.x+8+ball.z*.18,ball.y+12);ctx.rotate(ball.rot);ctx.scale(scale,scale*.42);ctx.fillStyle="rgba(0,0,0,.38)";ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(26,22);ctx.lineTo(-26,22);ctx.closePath();ctx.fill();ctx.restore();
- ctx.save();ctx.translate(ball.x,ball.y-lift);ctx.rotate(ball.rot);ctx.scale(scale,scale);
+ ctx.save();ctx.translate(ball.x+8+ball.z*.18,ball.y+12);ctx.rotate(ball.rot+ballFacing());ctx.scale(scale,scale*.42);ctx.fillStyle="rgba(0,0,0,.38)";ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(26,22);ctx.lineTo(-26,22);ctx.closePath();ctx.fill();ctx.restore();
+ ctx.save();ctx.translate(ball.x,ball.y-lift);ctx.rotate(ball.rot+ballFacing());ctx.scale(scale,scale);
  let pg=ctx.createLinearGradient(-26,-30,26,22);pg.addColorStop(0,"#ffffff");pg.addColorStop(.55,"#eef6ff");pg.addColorStop(1,"#bcd7f5");ctx.fillStyle=pg;ctx.strokeStyle="#17233b";ctx.lineWidth=2.6;ctx.lineJoin="round";
  ctx.beginPath();ctx.moveTo(0,-31);ctx.lineTo(26,22);ctx.lineTo(-26,22);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle="rgba(59,130,246,.18)";ctx.beginPath();ctx.moveTo(0,-31);ctx.lineTo(26,22);ctx.lineTo(0,22);ctx.closePath();ctx.fill();
  ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.moveTo(0,-31);ctx.lineTo(0,22);ctx.lineTo(-26,22);ctx.closePath();ctx.fill();
  ctx.strokeStyle="rgba(37,99,235,.75)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-31);ctx.lineTo(0,22);ctx.moveTo(-26,22);ctx.lineTo(10,-10);ctx.moveTo(26,22);ctx.lineTo(-10,-10);ctx.stroke();
  ctx.strokeStyle="rgba(239,68,68,.65)";ctx.beginPath();ctx.moveTo(-15,13);ctx.lineTo(15,13);ctx.stroke();
- ctx.fillStyle="#c0392b";ctx.font="900 12px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText("82",0,11);ctx.restore();
+ ctx.save();ctx.translate(0,ballFacing()? -2:11);ctx.rotate(-ballFacing());ctx.fillStyle="#c0392b";ctx.font="900 12px ui-monospace,monospace";ctx.textAlign="center";ctx.fillText("82",0,0);ctx.restore();ctx.restore();
  let v=ctx.createRadialGradient(300,427,300,300,427,620);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.34)");ctx.fillStyle=v;ctx.fillRect(0,0,600,840);
  $("#flickStatus").textContent=`${turnName()} · Drive ${drive} · ${kickMode?"Extra point kick":"Flick "+flick+" of 4"} · ${TEAMS[myTeamIdx].short} ${match.you} · ${TEAMS[oppTeamIdx].short} ${match.opp} · ${tiltLabel()}`;
 }
@@ -896,9 +921,33 @@ function newDrive(reset=true){
 }
 $("#newDrive").onclick=()=>newDrive();
 $("#shareBox").onclick=async()=>{await navigator.clipboard.writeText("🏈 CAFETERIA LEAGUE BOX SCORE\n"+$("#box").textContent);alert("Box score copied.")};
+
+/* CL13: reset Shane game statistics on this device. Teams and players stay. */
+function resetGameStatistics(ask){
+ if(ask!==false&&!confirm("Reset my game statistics?\n\nThis clears career flicks, touchdowns and points, player form and energy, season, draft squad and redeals, and lineup swaps on this device.\n\nThe 8 teams and 64 players stay. Original starters return."))return false;
+ clearCpu();turnToken++;
+ squad=[null,null,null,null];rerolls=3;season=null;selSlot=0;dealt=[];
+ flickStats={flicks:0,td:0,oob:0,fgAtt:0,fgMade:0,points:0};
+ lineupSwaps=[];liveState={};
+ players.forEach(p=>{p.starter=p.id<32;p.energy=100;p.form=0});
+ TEAMS.forEach(t=>refreshTeam(t));
+ try{localStorage.removeItem("cafeteriaLeague");localStorage.removeItem("cafeteriaLeague6")}catch(e){}
+ $("#choices").innerHTML="";
+ $("#dealMsg").textContent="Statistics reset. Tap a chair above, then deal 3 cards.";
+ let sb=$("#scorebug");if(sb){sb.hidden=true;sb.innerHTML=""}
+ $("#modal").classList.remove("open");
+ save();
+ renderHero();renderDraft();renderPlayers();renderTeams();renderSeason();renderBalanceAudit();
+ startMatch();
+ log.push("↺ Game statistics reset. Career, form, energy, season, draft, and swaps cleared. Teams and players kept.");
+ $("#box").textContent=log.slice(-12).join("\n");
+ renderHero();renderDraft();renderPlayers();renderTeams();renderSeason();renderMatch();drawTable();
+ return true;
+}
+$$(".reset-stats").forEach(b=>b.onclick=()=>resetGameStatistics(true));
 newTilt();
 
 
 renderTeams();renderDraft();renderPlayers();renderSeason();renderBalanceAudit();startMatch();drawTable();
-window.CafeteriaLeague={build:"CL11",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,attackDir:attackDir,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer})} ;
+window.CafeteriaLeague={build:"CL13",lineupSwaps:()=>lineupSwaps,teamRating:teamRating,refreshTeam:refreshTeam,teams:TEAMS,players:players,effRating:effRating,effStat:effStat,gradeFor:gradeFor,valueFor:valueFor,applyForm:applyForm,drainEnergy:drainEnergy,recoverEnergy:recoverEnergy,afterDriveFatigue:afterDriveFatigue,playerCard:playerCard,match:()=>match,startMatch:startMatch,cpuFlick:cpuFlick,scheduleCpu:scheduleCpu,clearCpu:clearCpu,swapLineup:window.swapLineup,canSwap:canSwap,resetGameStatistics:resetGameStatistics,stats:()=>({squad:[...squad],rerolls,season,flickStats:{...flickStats},lineupSwaps:lineupSwaps.map(x=>[...x])}),attackDir:attackDir,ballFacing:ballFacing,state:()=>({ball,flick,kickMode,moving,movingOwner,drive,score,myTeamIdx,oppTeamIdx,turnToken,cpuTimer:!!cpuTimer,facing:ballFacing()})} ;
 </script></body></html>
