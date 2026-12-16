@@ -1,46 +1,110 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CODE READER</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#101418;color:#f2f5f7}main{max-width:760px;margin:auto;padding:16px}h1{margin:8px 0 2px;font-size:34px;letter-spacing:1px}.sub{color:#b9c4cc;margin-bottom:14px}.card{background:#1a222a;border:1px solid #34424e;border-radius:14px;padding:14px;margin:12px 0}textarea,input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #465663;background:#0d1216;color:#fff;font-size:16px;margin:6px 0}button{background:#f5c542;color:#111;border:0;border-radius:10px;padding:13px 16px;font-weight:700;font-size:16px;width:100%;margin:6px 0}button.alt{background:#26333e;color:#fff}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pill{display:inline-block;background:#26333e;border-radius:999px;padding:5px 10px;margin:3px}.hit{color:#7ee787;font-weight:700}.big{font-size:28px;font-weight:800}.small{color:#b9c4cc;font-size:14px}.pred{border-top:1px solid #34424e;padding:10px 0}.sponsor{overflow:hidden;border:1px solid #f5c542;border-radius:12px;padding:12px;text-align:center}.sponsor img{max-width:90px;display:block;margin:auto}@media(max-width:560px){.row{grid-template-columns:1fr}h1{font-size:30px}}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0e1318;color:#f2f5f7}main{max-width:820px;margin:auto;padding:14px}h1{font-size:34px;margin:6px 0 2px}.sub{color:#b9c4cc}.tabs{display:flex;gap:6px;overflow:auto;padding:10px 0}.tabs button{width:auto;white-space:nowrap;padding:10px 12px}.card{background:#1a222a;border:1px solid #34424e;border-radius:14px;padding:14px;margin:12px 0}textarea,input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #465663;background:#0d1216;color:#fff;font-size:16px;margin:6px 0}button{background:#f5c542;color:#111;border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:15px;width:100%;margin:5px 0}button.alt{background:#26333e;color:#fff}button.sel{background:#7ee787}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{background:#10171d;border:1px solid #34424e;border-radius:12px;padding:12px;text-align:center}.big{font-size:30px;font-weight:800}.hit{color:#7ee787;font-weight:700}.small{color:#b9c4cc;font-size:14px}.barwrap{margin:8px 0}.bar{height:18px;background:#26333e;border-radius:99px;overflow:hidden}.fill{height:100%;background:#f5c542}.fill.green{background:#7ee787}.letter{display:inline-block;text-align:center;background:#10171d;border:1px solid #34424e;border-radius:8px;padding:6px 8px;margin:2px}.letter b{display:block;font-size:18px}.page{display:none}.page.on{display:block}.pred{border-top:1px solid #34424e;padding:10px 0}.sponsor{overflow:hidden;border:1px solid #f5c542;border-radius:12px;padding:12px;text-align:center}.sponsor img{max-width:84px;display:block;margin:auto}@media(max-width:560px){.row{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><main>
-<h1>CODE READER</h1><div class="sub">Locked chart. Sealed predictions. Score beats random, or it is noise. CR1</div>
-<div class="card"><div class="big" id="rank">Reader</div><div id="stats">0 points. 0 sealed. 0 settled.</div><div class="small" id="badges">Badges: none yet</div></div>
-<div class="card"><h2>Decode text</h2><textarea id="text" rows="4" placeholder="Paste a headline, name, date, price, or phrase">FIVE SEVEN GENOCIDE EYE OF PROVIDENCE</textarea><button onclick="decode()">DECODE</button><div id="out"></div></div>
-<div class="card"><h2>Seal a prediction</h2>
-<input id="ptext" placeholder="Prediction, exact words. Example: Headline number 44 appears in Bloomberg story">
-<div class="row"><select id="spec"><option value="100">Exact number + exact source, 100</option><option value="60">Exact number, any source, 60</option><option value="25">Root only, 25</option><option value="10">Vague theme, 10</option></select>
-<select id="conf"><option value="1">Confidence 1</option><option value="2">Confidence 2</option><option value="3" selected>Confidence 3</option><option value="4">Confidence 4</option><option value="5">Confidence 5</option></select></div>
-<input id="deadline" type="datetime-local"><button onclick="seal()">SEAL PREDICTION</button><div class="small">Sealed predictions cannot be edited. Settle with a source note. Miss loses confidence x 10.</div></div>
+<h1>CODE READER</h1><div class="sub">Decode numbers. Read propaganda. Seal predictions. Beat random. CR2</div>
+<nav class="tabs">
+<button onclick="show('home',this)" class="sel">HOME</button><button onclick="show('decode',this)" class="alt">DECODE LAB</button><button onclick="show('select',this)" class="alt">SELECTIONS</button><button onclick="show('arena',this)" class="alt">PREDICTIONS</button><button onclick="show('player',this)" class="alt">PLAYER</button><button onclick="show('lens',this)" class="alt">PROPAGANDA LENS</button>
+</nav>
+
+<section id="home" class="page on">
+<div class="card"><div class="big" id="rank">Reader</div><div id="stats"></div><div class="small" id="badges"></div></div>
+<div class="grid"><div class="tile"><div class="big" id="tPoints">0</div>Points</div><div class="tile"><div class="big" id="tHit">0%</div>Hit rate</div><div class="tile"><div class="big" id="tStreak">0</div>Streak</div></div>
+<div class="card"><h2>How to read a code</h2><p>1. Letters become numbers on the locked chart.</p><p>2. Word total and root both count, shown every time.</p><p>3. Target hit is a clue, not proof.</p><p>4. Prediction sealed before deadline is the test.</p><p>5. Beat random baseline, or call it noise.</p></div>
+<div class="card"><h2>Target map</h2><div id="targetMap"></div></div>
+</section>
+
+<section id="decode" class="page">
+<div class="card"><h2>Decode Lab</h2><textarea id="text" rows="4">FIVE SEVEN GENOCIDE EYE OF PROVIDENCE</textarea><button onclick="decode()">DECODE</button><div id="out"></div></div>
+<div class="card"><h2>Conversion chart</h2><div id="chart"></div><p class="small">1 AJS · 2 BKT · 3 CLU · 4 DMV · 5 ENW · 6 FOX · 7 GPY · 8 HQZ · 9 IR</p></div>
+<div class="card"><h2>Compare two phrases</h2><input id="cmpA" value="DOG PARK"><input id="cmpB" value="CALL IT"><button class="alt" onclick="compare()">COMPARE</button><div id="cmpOut"></div></div>
+</section>
+
+<section id="select" class="page">
+<div class="card"><h2>Daily Selections</h2><p class="small">Pick the target you think appears in today's signal phrase. Reveal scores it. One scored pick per day.</p><div id="dailyPhrase" class="big"></div><div id="dailyOpts" class="grid"></div><div id="dailyOut"></div></div>
+<div class="card"><h2>Selection graph</h2><div id="selGraph"></div></div>
+</section>
+
+<section id="arena" class="page">
+<div class="card"><h2>Seal a prediction</h2><input id="ptext" placeholder="Exact prediction">
+<div class="row"><select id="spec"><option value="100">Exact number + source, 100</option><option value="60">Exact number, 60</option><option value="25">Root only, 25</option><option value="10">Vague theme, 10</option></select>
+<select id="conf"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+<input id="deadline" type="datetime-local"><button onclick="seal()">SEAL PREDICTION</button>
+<p class="small">Hit: base x confidence + early bonus + streak bonus. Miss: minus confidence x 10.</p></div>
 <div class="card"><h2>Prediction ledger</h2><div id="ledger"></div></div>
-<div class="card"><h2>Random baseline</h2><button class="alt" onclick="baseline()">RUN 1000 RANDOM TOTALS</button><div id="base" class="small">Targets: 5, 7, 8, 20, 24, 37, 42, 44, 57, 75, 86. Baseline tells you how often noise hits.</div></div>
-<div class="card"><h2>Locked chart</h2><div>1 AJS · 2 BKT · 3 CLU · 4 DMV · 5 ENW · 6 FOX · 7 GPY · 8 HQZ · 9 IR</div><p class="small">Targets: 5 interruptor, 7 G/compass, 8 flow, 20 SEVEN, 24 FIVE, 37 Palantir/Thrive, 42 Freemason, 44 Genocide, 57 five-seven, 75 reverse pair, 86 Eye of Providence.</p></div>
-<div class="sponsor"><img src="dog-park-logo.webp" alt="Dog Park"><div><b>Sponsor space</b><br>Image plus text, contained.<br>strongmindgrow@gmail.com</div></div>
-<p class="small">Build CR1. Practice decodes earn no points. Only sealed, settled predictions score.</p>
+<div class="card"><h2>Random baseline</h2><button class="alt" onclick="baseline()">RUN 1000 RANDOM TOTALS</button><div id="base" class="small"></div></div>
+</section>
+
+<section id="player" class="page">
+<div class="card"><h2>Player page</h2><div id="playerStats"></div></div>
+<div class="card"><h2>Confidence calibration</h2><div id="calGraph"></div><p class="small">Confidence 5 should hit near 90 percent. Confidence 1 near 55 percent. If not, lower your stakes.</p></div>
+<div class="card"><h2>Points history</h2><div id="histGraph"></div></div>
+<button class="alt" onclick="exportLedger()">EXPORT LEDGER</button>
+</section>
+
+<section id="lens" class="page">
+<div class="card"><h2>Propaganda Lens</h2><textarea id="lensText" rows="5" placeholder="Paste headline or article text">Officials warn deadly crisis could kill 44 as experts demand immediate action</textarea>
+<input id="lensSource" placeholder="Source name"><button onclick="lens()">READ THE PROPAGANDA</button><div id="lensOut"></div></div>
+<div class="card"><h2>Lens rules</h2><p>Numbers: what number leads, is it exact, rounded, or scary?</p><p>Emotion: fear, anger, shame, urgency words.</p><p>Authority: officials, experts, studies, unnamed sources.</p><p>Missing: base rate, other side, date, place, proof.</p><p>Code: target hits shown, never treated as proof alone.</p></div>
+</section>
+
+<div class="sponsor"><img src="dog-park-logo.webp" alt="Dog Park"><b>Sponsor space</b><br>Image plus text, contained.<br>strongmindgrow@gmail.com</div>
+<p class="small">Build CR2. Guest play local. Stats on this device.</p>
 </main><script>
 const vals={}; "AJS BKT CLU DMV ENW FOX GPY HQZ IR".split(" ").forEach((g,i)=>{for(const c of g)vals[c]=i+1});
 const targets={5:"interruptor",7:"G/compass",8:"flow",20:"SEVEN",24:"FIVE",37:"Palantir/Thrive",42:"Freemason",44:"Genocide",57:"five-seven",75:"reverse pair",86:"Eye of Providence"};
-let S=JSON.parse(localStorage.getItem("codeReaderCR1")||'{"points":0,"preds":[],"streak":0}');
-function save(){localStorage.setItem("codeReaderCR1",JSON.stringify(S));render()}
+let S=JSON.parse(localStorage.getItem("codeReaderCR2")||localStorage.getItem("codeReaderCR1")||'{"points":0,"preds":[],"streak":0,"daily":{}}'); if(!S.daily)S.daily={};
+function save(){localStorage.setItem("codeReaderCR2",JSON.stringify(S));render()}
 function root(n){while(n>9)n=String(n).split("").reduce((a,b)=>a+ +b,0);return n}
-function word(w){let s=0,d=[];for(const c of w.toUpperCase())if(vals[c]){s+=vals[c];d.push(c+vals[c])}return{s,d:d.join(" ")}}
+function word(w){let s=0,d=[];for(const c of w.toUpperCase())if(vals[c]){s+=vals[c];d.push([c,vals[c]])}return{s,d}}
+function phrase(t){return (t.toUpperCase().match(/[A-Z]+/g)||[]).reduce((a,w)=>a+word(w).s,0)}
+function show(id,btn){document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));document.getElementById(id).classList.add("on");document.querySelectorAll(".tabs button").forEach(b=>b.className="alt");btn.className="sel";window.scrollTo(0,0)}
 function decode(){const t=document.getElementById("text").value;const words=t.toUpperCase().match(/[A-Z]+/g)||[];const nums=t.match(/\d+(?:\.\d+)?/g)||[];let total=0,html="";
-for(const w of words){const r=word(w);total+=r.s;const hit=targets[r.s]||targets[root(r.s)];html+=`<div><b>${w}</b> ${r.d} = <span class="${hit?'hit':''}">${r.s}</span> root ${root(r.s)} ${hit?'TARGET '+hit:''}</div>`}
-html+=`<p class="big">Phrase total ${total} · root ${root(total)} ${targets[total]?'· TARGET '+targets[total]:''}</p>`;
-if(nums.length)html+=`<p>Numbers found: ${nums.map(n=>`<span class="pill ${targets[Math.round(+n)]?'hit':''}">${n}</span>`).join("")}</p>`;
+for(const w of words){const r=word(w);total+=r.s;const hit=targets[r.s]||targets[root(r.s)];
+html+=`<div class="card"><b>${w}</b><br>${r.d.map(x=>`<span class="letter"><b>${x[0]}</b>${x[1]}</span>`).join("")}<br>Total <span class="${hit?'hit':''}">${r.s}</span> · root ${root(r.s)} ${hit?'· TARGET '+hit:''}<div class="bar"><div class="fill ${hit?'green':''}" style="width:${Math.min(100,r.s)}%"></div></div></div>`}
+html+=`<p class="big">Phrase ${total} · root ${root(total)} ${targets[total]?'· TARGET '+targets[total]:''}</p>`;
+if(nums.length)html+=`<p>Numbers: ${nums.map(n=>`<span class="${targets[Math.round(+n)]?'hit':''}">${n}</span>`).join(" · ")}</p>`;
 document.getElementById("out").innerHTML=html}
-function seal(){const text=document.getElementById("ptext").value.trim();const dl=document.getElementById("deadline").value;if(!text||!dl){alert("Write prediction and deadline.");return}
-if(new Date(dl)<=new Date()){alert("Deadline must be future. No sealing after the fact.");return}
-if(S.preds.some(p=>p.text.toLowerCase()===text.toLowerCase()&&p.deadline===dl)){alert("Duplicate prediction blocked.");return}
-const days=(new Date(dl)-new Date())/864e5;const early=days>=7?20:days>=2?10:0;
-S.preds.unshift({id:Date.now(),text,spec:+document.getElementById("spec").value,conf:+document.getElementById("conf").value,deadline:dl,sealed:new Date().toISOString(),early,status:"sealed",note:"",points:0});save()}
-function settle(id,hit){const p=S.preds.find(x=>x.id===id);const note=prompt("Source note for settlement:");if(note===null)return;p.note=note;p.status=hit?"hit":"miss";
-if(hit){S.streak++;p.points=p.spec*p.conf+p.early+(S.streak===3?30:S.streak===5?75:0)}else{S.streak=0;p.points=-(p.conf*10)}
-S.points+=p.points;save()}
+function compare(){const a=document.getElementById("cmpA").value,b=document.getElementById("cmpB").value;const x=phrase(a),y=phrase(b);
+document.getElementById("cmpOut").innerHTML=`<p><b>${a}</b> ${x} root ${root(x)}</p><div class="bar"><div class="fill" style="width:${Math.min(100,x)}%"></div></div><p><b>${b}</b> ${y} root ${root(y)}</p><div class="bar"><div class="fill green" style="width:${Math.min(100,y)}%"></div></div><p>${x===y?"Exact match.":root(x)===root(y)?"Root match only.":"No match."}</p>`}
+const dailyPhrases=["SECRET SOCIETY SIGNAL","EYE OF PROVIDENCE","FIVE SEVEN","GENOCIDE WARNING","FLOW STATE","SQUARE COMPASS","DOG PARK CALL IT","NUMBER LANGUAGE"];
+function daily(){const day=new Date().toISOString().slice(0,10);let seed=0;for(const c of day)seed+=c.charCodeAt(0);
+const ph=dailyPhrases[seed%dailyPhrases.length];document.getElementById("dailyPhrase").textContent=ph;
+const opts=[5,7,8,20,24,37,42,44,57,75,86];
+document.getElementById("dailyOpts").innerHTML=opts.map(n=>`<button class="alt" onclick="pickDaily(${n},'${ph}')">${n}<br><span class="small">${targets[n]}</span></button>`).join("");
+if(S.daily[day])document.getElementById("dailyOut").innerHTML=`<p>Today scored: picked ${S.daily[day].pick}, phrase total ${S.daily[day].total}, root ${S.daily[day].root}, ${S.daily[day].points} points.</p>`}
+function pickDaily(n,ph){const day=new Date().toISOString().slice(0,10);if(S.daily[day]){alert("Already scored today.");return}
+const total=phrase(ph),r=root(total);let pts=n===total?100:n===r?40:0;S.daily[day]={pick:n,total,root:r,points:pts};S.points+=pts;save();daily();
+document.getElementById("dailyOut").innerHTML=`<p class="big">${pts?pts+" points":"No hit"}</p><p>${ph} = ${total}, root ${r}. You picked ${n}.</p>`}
+function seal(){const text=document.getElementById("ptext").value.trim(),dl=document.getElementById("deadline").value;if(!text||!dl)return alert("Write prediction and deadline.");
+if(new Date(dl)<=new Date())return alert("Deadline must be future.");
+if(S.preds.some(p=>p.text.toLowerCase()===text.toLowerCase()&&p.deadline===dl))return alert("Duplicate blocked.");
+const days=(new Date(dl)-new Date())/864e5;S.preds.unshift({id:Date.now(),text,spec:+spec.value,conf:+conf.value,deadline:dl,sealed:new Date().toISOString(),early:days>=7?20:days>=2?10:0,status:"sealed",note:"",points:0});save()}
+function settle(id,hit){const p=S.preds.find(x=>x.id===id);const note=prompt("Source note:");if(note===null)return;p.note=note;p.status=hit?"hit":"miss";
+if(hit){S.streak++;p.points=p.spec*p.conf+p.early+(S.streak===3?30:S.streak===5?75:0)}else{S.streak=0;p.points=-(p.conf*10)}S.points+=p.points;save()}
 function baseline(){let hits=0;const keys=Object.keys(targets).map(Number);for(let i=0;i<1000;i++){const n=1+Math.floor(Math.random()*99);if(keys.includes(n)||keys.includes(root(n)))hits++}
-document.getElementById("base").textContent=`Random totals hit a target ${hits} of 1000 times, ${(hits/10).toFixed(1)} percent. Your settled hit rate must beat that, with specificity, to claim signal.`}
-function render(){const settled=S.preds.filter(p=>p.status!=="sealed");const hits=settled.filter(p=>p.status==="hit").length;
-document.getElementById("stats").textContent=`${S.points} points. ${S.preds.length} sealed. ${settled.length} settled. ${hits} hits. Streak ${S.streak}.`;
-document.getElementById("rank").textContent=S.points>=3000?"Code Keeper":S.points>=1500?"Signal Caller":S.points>=750?"Pattern Hunter":S.points>=250?"Decoder":"Reader";
-let b=[];if(S.preds.length)b.push("First Seal");if(hits)b.push("First Hit");if(S.streak>=3)b.push("Triple Streak");if(settled.length>=10)b.push("Honest Ledger");if(S.preds.some(p=>p.status==="hit"&&p.spec===100))b.push("Exact Call");
-document.getElementById("badges").textContent="Badges: "+(b.join(", ")||"none yet");
-document.getElementById("ledger").innerHTML=S.preds.length?S.preds.map(p=>`<div class="pred"><b>${p.status.toUpperCase()}</b> ${p.text}<br><span class="small">Base ${p.spec} · confidence ${p.conf} · early bonus ${p.early} · deadline ${new Date(p.deadline).toLocaleString()} · sealed ${new Date(p.sealed).toLocaleString()} ${p.points?'· '+p.points+' pts':''} ${p.note?'· '+p.note:''}</span>${p.status==="sealed"?`<div class="row"><button onclick="settle(${p.id},true)">SETTLE HIT</button><button class="alt" onclick="settle(${p.id},false)">SETTLE MISS</button></div>`:""}</div>`).join(""):"No predictions sealed yet."}
-decode();render();
+base.textContent=`Random hit ${hits}/1000, ${(hits/10).toFixed(1)} percent. Beat that with specificity to claim signal.`}
+function lens(){const t=lensText.value,src=lensSource.value||"Unknown source";const nums=t.match(/\d+(?:\.\d+)?%?/g)||[];
+const fear=(t.match(/\b(deadly|kill|crisis|warn|warning|danger|threat|attack|fear|panic|urgent|immediate|must|now|secret|exposed|shocking)\b/gi)||[]);
+const auth=(t.match(/\b(officials|experts|study|studies|scientists|police|government|sources|report)\b/gi)||[]);
+const total=phrase(t);const codeHits=Object.keys(targets).filter(n=>+n===total||+n===root(total)||nums.map(x=>Math.round(parseFloat(x))).includes(+n));
+let score=Math.min(100,fear.length*18+auth.length*12+(nums.length?15:0)+(codeHits.length?10:0));
+lensOut.innerHTML=`<p><b>Source:</b> ${src}</p><p><b>Numbers:</b> ${nums.join(", ")||"none"}</p><p><b>Fear/urgency words:</b> ${fear.join(", ")||"none"} (${fear.length})</p><p><b>Authority words:</b> ${auth.join(", ")||"none"} (${auth.length})</p><p><b>Code:</b> phrase ${total}, root ${root(total)}, target hits ${codeHits.join(", ")||"none"}</p><div class="barwrap">Propaganda pressure ${score}/100<div class="bar"><div class="fill" style="width:${score}%"></div></div></div><p class="small">Ask: exact source, base rate, date, place, other side, proof. Code hit alone proves nothing.</p>`}
+function exportLedger(){const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="code-reader-ledger.json";a.click()}
+function bars(el,rows){document.getElementById(el).innerHTML=rows.map(r=>`<div class="barwrap">${r[0]} ${r[1]}<div class="bar"><div class="fill ${r[2]?'green':''}" style="width:${Math.max(0,Math.min(100,r[1]))}%"></div></div></div>`).join("")||"No data yet."}
+function render(){const settled=S.preds.filter(p=>p.status!=="sealed"),hits=settled.filter(p=>p.status==="hit").length;
+const rate=settled.length?Math.round(hits/settled.length*100):0;
+rank.textContent=S.points>=3000?"Code Keeper":S.points>=1500?"Signal Caller":S.points>=750?"Pattern Hunter":S.points>=250?"Decoder":"Reader";
+stats.textContent=`${S.points} points · ${S.preds.length} sealed · ${settled.length} settled · ${hits} hits`;
+tPoints.textContent=S.points;tHit.textContent=rate+"%";tStreak.textContent=S.streak;
+let b=[];if(S.preds.length)b.push("First Seal");if(hits)b.push("First Hit");if(S.streak>=3)b.push("Triple Streak");if(settled.length>=10)b.push("Honest Ledger");
+badges.textContent="Badges: "+(b.join(", ")||"none yet");
+targetMap.innerHTML=Object.entries(targets).map(([n,m])=>`<div class="barwrap">${n} ${m}<div class="bar"><div class="fill" style="width:${Math.min(100,n)}%"></div></div></div>`).join("");
+chart.innerHTML="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(c=>`<span class="letter"><b>${c}</b>${vals[c]}</span>`).join("");
+ledger.innerHTML=S.preds.length?S.preds.map(p=>`<div class="pred"><b>${p.status.toUpperCase()}</b> ${p.text}<br><span class="small">Base ${p.spec} conf ${p.conf} early ${p.early} deadline ${new Date(p.deadline).toLocaleString()} ${p.points?p.points+" pts":""} ${p.note}</span>${p.status==="sealed"?`<div class="row"><button onclick="settle(${p.id},true)">HIT</button><button class="alt" onclick="settle(${p.id},false)">MISS</button></div>`:""}</div>`).join(""):"No predictions yet.";
+playerStats.innerHTML=`<div class="grid"><div class="tile"><div class="big">${S.points}</div>Points</div><div class="tile"><div class="big">${rate}%</div>Hit rate</div><div class="tile"><div class="big">${settled.length}</div>Settled</div><div class="tile"><div class="big">${hits}</div>Hits</div><div class="tile"><div class="big">${settled.length-hits}</div>Misses</div><div class="tile"><div class="big">${S.streak}</div>Streak</div></div>`;
+bars("calGraph",[1,2,3,4,5].map(c=>{const a=settled.filter(p=>p.conf===c);const h=a.filter(p=>p.status==="hit").length;return["Confidence "+c+" hit %",a.length?Math.round(h/a.length*100):0,1]}));
+let run=0;bars("histGraph",[...S.preds].reverse().filter(p=>p.status!=="sealed").map((p,i)=>{run+=p.points;return["Settled "+(i+1),run,run>0]}));
+const dvals=Object.values(S.daily);bars("selGraph",[["Daily picks",dvals.length*10,0],["Daily points",dvals.reduce((a,x)=>a+x.points,0),1],["Daily hits",dvals.filter(x=>x.points).length*20,1]]);
+daily()}
+decode();compare();render();
 </script></body></html>
