@@ -1,20 +1,18 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYMBOL GRADE CR10</title>
-<style>body{margin:0;font-family:Arial,sans-serif;background:#111;color:#eee}main{max-width:760px;margin:auto;padding:18px}h1{color:#ffd24d;text-align:center}.card{background:#1c1c22;border:1px solid #333;border-radius:14px;padding:16px;margin:14px 0}button{background:#ffd24d;color:#111;border:0;border-radius:10px;padding:14px;font-weight:bold;width:100%}select,input,textarea{width:100%;box-sizing:border-box;padding:12px;margin:6px 0 12px;border-radius:10px;border:1px solid #444;background:#0d0d10;color:#fff}.big{font-size:34px;font-weight:bold}.small{color:#aaa}.sponsor{padding:12px;border:1px solid #444;border-radius:12px;text-align:center;overflow:hidden}.sponsor img{width:54px;height:54px;object-fit:contain;vertical-align:middle}</style></head><body><main>
-<h1>SYMBOL GRADE</h1><p style="text-align:center">Symbols and hand signs. Grade evidence, not vibes. CR10</p>
-<div class="card">
-<label>Symbol or gesture</label><select id="symbol">
-<option>Eye / all-seeing eye</option><option>Square and compass</option><option>Pyramid / triangle</option><option>Hand over one eye</option><option>Devil horns / rock sign</option><option>OK hand sign</option><option>Shaka / hang loose</option><option>Pointing up / as above</option><option>Hidden hand</option><option>Pillars / twin towers</option><option>Checkerboard floor</option><option>Other</option></select>
-<label>Source</label><input id="source" placeholder="Photo, video, logo, building, person, date">
-<label>Context</label><select id="context"><option value="1">Clear, deliberate, centered</option><option value="0">Casual or unclear</option><option value="-1">Normal explanation obvious</option></select>
-<label>Repeat count from same source</label><select id="repeat"><option value="0">Once</option><option value="1">2 times</option><option value="2">3 or more</option></select>
-<label>Exact number with it</label><select id="number"><option value="0">None</option><option value="1">One exact target</option><option value="2">Two or more exact</option></select>
-<label>Notes</label><textarea id="notes" placeholder="What exactly did you see?"></textarea>
-<button onclick="grade()">GRADE IT</button><div id="out"></div></div>
-<div class="card"><h2>Meaning caution</h2><p>Same sign can mean different things. Horns can be rock, sports, protection, or insult by culture. OK can be okay, money, zero, or a hoax claim. Eye can be surveillance, God, media logo, or fashion. Grade rises only with deliberate context, repeat, exact numbers, and no normal explanation.</p></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OCCULT CIPHER CR11</title>
+<style>body{margin:0;font-family:Arial,sans-serif;background:#111;color:#eee}main{max-width:820px;margin:auto;padding:18px}h1{color:#ffd24d;text-align:center}.card{background:#1c1c22;border:1px solid #333;border-radius:14px;padding:16px;margin:14px 0}button{background:#ffd24d;color:#111;border:0;border-radius:10px;padding:14px;font-weight:bold;width:100%}input{width:100%;box-sizing:border-box;padding:12px;margin:6px 0 12px;border-radius:10px;border:1px solid #444;background:#0d0d10;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}.cell{border:1px solid #444;border-radius:10px;padding:10px;text-align:center}.sym{font-size:30px}.small{color:#aaa}.sponsor{padding:12px;border:1px solid #444;border-radius:12px;text-align:center;overflow:hidden}.sponsor img{width:54px;height:54px;object-fit:contain;vertical-align:middle}</style></head><body><main>
+<h1>OCCULT CIPHER</h1><p style="text-align:center">Actual published ciphers. No secret master key. CR11</p>
+<div class="card"><h2>1. Pigpen, the Masonic cipher</h2><p>Real historical cipher used by Freemasons and Rosicrucians. Letters sit in grids, symbol is the cell walls around the letter.</p><div id="pig" class="grid"></div></div>
+<div class="card"><h2>Encode a word</h2><input id="word" value="FLOW"><button onclick="encode()">ENCODE</button><div id="out"></div></div>
+<div class="card"><h2>2. Pythagorean number cipher</h2><p>1 AJS, 2 BKT, 3 CLU, 4 DMV, 5 ENW, 6 FOX, 7 GPY, 8 HQZ, 9 IR. This is Gladstone chart.</p></div>
+<div class="card"><h2>3. Hebrew gematria</h2><p>Aleph 1, Bet 2, Gimel 3, Dalet 4, He 5, Vav 6, Zayin 7, Chet 8, Tet 9, Yod 10, Kaf 20, Lamed 30, Mem 40, Nun 50, Samekh 60, Ayin 70, Pe 80, Tzadi 90, Qof 100, Resh 200, Shin 300, Tav 400.</p></div>
+<div class="card"><h2>Truth</h2><p>There is no one secret occult cipher that decodes all signaling. Published systems are Pigpen, Pythagorean, Hebrew gematria, Agrippa, English Qaballa. Anyone claiming one master key is selling certainty.</p></div>
 <div class="sponsor"><img src="dog-park-logo.webp" alt="Dog Park"><b>Sponsor space</b><div>Image plus text. Contact strongmindgrow@gmail.com</div></div>
-<p class="small" style="text-align:center">Build CR10. Chaos magic and shadow work log removed from this page, keep focus.</p></main>
+<p class="small" style="text-align:center">Build CR11.</p></main>
 <script>
-function grade(){const score=+context.value+ +repeat.value+ +number.value;
-const g=score>=5?"A CONFIRMED PATTERN":score===4?"B STRONG":score===3?"C POSSIBLE":score===2?"D WEAK":"F NOISE";
-out.innerHTML=`<p class="big">${g}</p><p>${symbol.value} from ${source.value||"unnamed source"}.</p><p>Score ${score}. Context, repeat, and exact number decide grade.</p><p class="small">Next proof: same source repeats it, or sealed prediction hits. Normal explanation kills grade.</p>`}
+const sym={A:"⌐",B:"⊓",C:"¬",D:"⊢",E:"□",F:"⊣",G:"⌐̇",H:"⊓̇",I:"¬̇",J:"⊢̇",K:"□̇",L:"⊣̇",M:"⌐̈",N:"⊓̈",O:"¬̈",P:"⊢̈",Q:"□̈",R:"⊣̈",S:"◣",T:"◢",U:"◤",V:"◥",W:"◣̇",X:"◢̇",Y:"◤̇",Z:"◥̇"};
+pig.innerHTML=Object.entries(sym).map(([l,s])=>`<div class="cell"><div class="sym">${s}</div><b>${l}</b></div>`).join("");
+const chart={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,I:9,J:1,K:2,L:3,M:4,N:5,O:6,P:7,Q:8,R:9,S:1,T:2,U:3,V:4,W:5,X:6,Y:7,Z:8};
+function encode(){const w=word.value.toUpperCase().replace(/[^A-Z]/g,"");const total=[...w].reduce((s,c)=>s+chart[c],0);
+out.innerHTML=`<p style="font-size:42px">${[...w].map(c=>sym[c]).join(" ")}</p><p>${w} Pythagorean total ${total}. Letters ${[...w].map(c=>c+chart[c]).join(" ")}</p>`}
+encode();
 </script></body></html>
