@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CODE READER</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0e1318;color:#f2f5f7}main{max-width:820px;margin:auto;padding:14px}h1{font-size:34px;margin:6px 0 2px}.sub{color:#b9c4cc}.tabs{display:flex;gap:6px;overflow:auto;padding:10px 0}.tabs button{width:auto;white-space:nowrap;padding:10px 12px}.card{background:#1a222a;border:1px solid #34424e;border-radius:14px;padding:14px;margin:12px 0}textarea,input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #465663;background:#0d1216;color:#fff;font-size:16px;margin:6px 0}button{background:#f5c542;color:#111;border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:15px;width:100%;margin:5px 0}button.alt{background:#26333e;color:#fff}button.sel{background:#7ee787}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{background:#10171d;border:1px solid #34424e;border-radius:12px;padding:12px;text-align:center}.big{font-size:30px;font-weight:800}.hit{color:#7ee787;font-weight:700}.small{color:#b9c4cc;font-size:14px}.barwrap{margin:8px 0}.bar{height:18px;background:#26333e;border-radius:99px;overflow:hidden}.fill{height:100%;background:#f5c542}.fill.green{background:#7ee787}.letter{display:inline-block;text-align:center;background:#10171d;border:1px solid #34424e;border-radius:8px;padding:6px 8px;margin:2px}.letter b{display:block;font-size:18px}.page{display:none}.page.on{display:block}.pred{border-top:1px solid #34424e;padding:10px 0}.sponsor{overflow:hidden;border:1px solid #f5c542;border-radius:12px;padding:12px;text-align:center}.sponsor img{max-width:84px;display:block;margin:auto}@media(max-width:560px){.row{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><main>
-<h1>CODE READER</h1><div class="sub">Decode numbers. Read propaganda. Seal predictions. Beat random. CR3</div>
+<h1>CODE READER</h1><div class="sub">Decode numbers. Read propaganda. Seal predictions. Beat random. CR4</div>
 <nav class="tabs">
-<button onclick="show('home',this)" class="sel">HOME</button><button onclick="show('decode',this)" class="alt">DECODE LAB</button><button onclick="show('select',this)" class="alt">SELECTIONS</button><button onclick="show('arena',this)" class="alt">PREDICTIONS</button><button onclick="show('player',this)" class="alt">PLAYER</button><button onclick="show('lens',this)" class="alt">PROPAGANDA LENS</button><button onclick="show('question',this)" class="alt">QUESTION DECIPHER</button>
+<button onclick="show('home',this)" class="sel">HOME</button><button onclick="show('decode',this)" class="alt">DECODE LAB</button><button onclick="show('select',this)" class="alt">SELECTIONS</button><button onclick="show('arena',this)" class="alt">PREDICTIONS</button><button onclick="show('player',this)" class="alt">PLAYER</button><button onclick="show('lens',this)" class="alt">PROPAGANDA LENS</button><button onclick="show('question',this)" class="alt">QUESTION DECIPHER</button><button onclick="show('knowledge',this)" class="alt">WHITE / BLACK</button>
 </nav>
 
 <section id="home" class="page on">
@@ -60,13 +60,26 @@
 <input id="qDeadline" type="datetime-local"><button onclick="sealQuestion()">SEAL THIS PREDICTION</button>
 <p class="small">Decipher first. Seal second. Settle with source note in Predictions.</p></div>
 </section>
+<section id="knowledge" class="page">
+<div class="card"><h2>White and Black Occult Knowledge</h2><p class="small">Labels vary by tradition. This page compares claims side by side. It does not prove intent from a number.</p>
+<div class="row"><div class="card"><h3>WHITE</h3><p>Claimed aim: healing, protection, truth, service, flow.</p><p>Methods in traditions: prayer, blessing, divination for guidance, numerology for harmony, ritual for protection.</p><p>Gladstone map: 8 FLOW, GOD 17 root 8, DOG 17 root 8, KARMA 17 root 8.</p><p>Test: open source, consent, no fear pressure, prediction sealed and scored.</p></div>
+<div class="card"><h3>BLACK</h3><p>Claimed aim: control, harm, secrecy, domination, interruption.</p><p>Methods in traditions: curse claims, coercion, hidden signaling claims, fear framing, secrecy for power.</p><p>Gladstone map: 5 INTERRUPTOR, COURT 23 root 5, 44 GENOCIDE, 57 five-seven, 86 eliminate.</p><p>Test: hidden source, fear pressure, no consent, vague claims, no scored prediction.</p></div></div>
+<div class="card"><h3>GREY / UNKNOWN</h3><p>Most headlines live here. Number hit plus fear framing is a clue. Intent needs documents, repeat pattern above random, and sealed predictions that hit.</p></div></div>
+<div class="card"><h2>Compare a word</h2><input id="kWord" value="FLOW"><button onclick="kCompare()">COMPARE WHITE / BLACK</button><div id="kOut"></div></div>
+<div class="card"><h2>Traditions next to Gladstone</h2>
+<p><b>Pythagorean:</b> letters 1 to 9, harmony of numbers.</p>
+<p><b>Kabbalah gematria:</b> Hebrew letters carry values, words with equal totals linked.</p>
+<p><b>Freemasonry symbols:</b> square, compass, G, pillars, cornerstone dates. Members describe moral teaching. Gladstone reads covert signaling.</p>
+<p><b>Hermetic:</b> as above so below, correspondence between symbol and world.</p>
+<p><b>Modern occult:</b> white, black, grey labels often describe intent and consent, not color of energy proven by number.</p></div>
+</section>
 <div class="sponsor"><img src="dog-park-logo.webp" alt="Dog Park"><b>Sponsor space</b><br>Image plus text, contained.<br>strongmindgrow@gmail.com</div>
-<p class="small">Build CR3. Guest play local. Stats on this device.</p>
+<p class="small">Build CR4. Guest play local. Stats on this device.</p>
 </main><script>
 const vals={}; "AJS BKT CLU DMV ENW FOX GPY HQZ IR".split(" ").forEach((g,i)=>{for(const c of g)vals[c]=i+1});
 const targets={5:"interruptor",7:"G/compass",8:"flow",20:"SEVEN",24:"FIVE",37:"Palantir/Thrive",42:"Freemason",44:"Genocide",57:"five-seven",75:"reverse pair",86:"Eye of Providence"};
-let S=JSON.parse(localStorage.getItem("codeReaderCR3")||localStorage.getItem("codeReaderCR1")||'{"points":0,"preds":[],"streak":0,"daily":{}}'); if(!S.daily)S.daily={};
-function save(){localStorage.setItem("codeReaderCR3",JSON.stringify(S));render()}
+let S=JSON.parse(localStorage.getItem("codeReaderCR4")||localStorage.getItem("codeReaderCR1")||'{"points":0,"preds":[],"streak":0,"daily":{}}'); if(!S.daily)S.daily={};
+function save(){localStorage.setItem("codeReaderCR4",JSON.stringify(S));render()}
 function root(n){while(n>9)n=String(n).split("").reduce((a,b)=>a+ +b,0);return n}
 function word(w){let s=0,d=[];for(const c of w.toUpperCase())if(vals[c]){s+=vals[c];d.push([c,vals[c]])}return{s,d}}
 function phrase(t){return (t.toUpperCase().match(/[A-Z]+/g)||[]).reduce((a,w)=>a+word(w).s,0)}
@@ -140,5 +153,10 @@ function sealQuestion(){const text=qPred.value.trim(),dl=qDeadline.value;if(!tex
 if(new Date(dl)<=new Date())return alert("Deadline must be future.");
 const days=(new Date(dl)-new Date())/864e5;S.preds.unshift({id:Date.now(),text,spec:+qSpec.value,conf:+qConf.value,deadline:dl,sealed:new Date().toISOString(),early:days>=7?20:days>=2?10:0,status:"sealed",note:"",points:0});save();alert("Prediction sealed. See Predictions page.")}
 
-decode();compare();render();
+
+function kCompare(){const w=kWord.value.toUpperCase().trim();const r=word(w),rt=root(r.s);
+const side=rt===8?"White / Flow side in Gladstone map":rt===5?"Black / Interruptor side in Gladstone map":targets[r.s]?"Target hit, grey until intent proven":"Grey / unknown";
+kOut.innerHTML=`<p class="big">${w} = ${r.s}, root ${rt}</p><p>${r.d.map(x=>x[0]+x[1]).join(" ")}</p><p><b>${side}</b></p><p class="small">Next test: source open or hidden, fear pressure high or low, consent, repeat above random, sealed prediction.</p>`}
+
+decode();compare();render();kCompare();
 </script></body></html>
