@@ -1,38 +1,30 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHAOS TRACKER CR8</title>
-<style>body{margin:0;font-family:Arial,sans-serif;background:#111;color:#eee}header{padding:18px;text-align:center}h1{color:#b388ff;margin:0}.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px}button{background:#7c4dff;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:bold}button.alt{background:#263238}.card{background:#1c1c22;border:1px solid #333;border-radius:14px;padding:16px;margin:14px auto;max-width:760px}input,textarea,select{width:100%;box-sizing:border-box;padding:12px;margin:6px 0 12px;border-radius:10px;border:1px solid #444;background:#0d0d10;color:#fff}.page{display:none}.page.on{display:block}.small{color:#aaa}.log{border-top:1px solid #333;padding:10px 0}.sponsor{max-width:760px;margin:14px auto;padding:12px;border:1px solid #444;border-radius:12px;text-align:center;overflow:hidden}.sponsor img{width:54px;height:54px;object-fit:contain;vertical-align:middle}</style></head><body>
-<header><h1>CHAOS TRACKER</h1><p>Simple. Intention. Action. Result. CR8</p></header>
-<nav class="tabs"><button onclick="show('chaos',this)">CHAOS MAGIC</button><button class="alt" onclick="show('shadow',this)">SHADOW WORK</button><button class="alt" onclick="show('log',this)">LOG</button></nav>
-
-<section id="chaos" class="page on"><div class="card"><h2>Track Chaos Magic</h2>
-<label>Intention</label><input id="intent" placeholder="What do you want to shift?">
-<label>Method</label><select id="method"><option>Sigil</option><option>Servitor</option><option>Banishing</option><option>Invocation</option><option>Divination</option><option>Synchronicity watch</option></select>
-<label>Action taken</label><textarea id="action" placeholder="What did you actually do?"></textarea>
-<label>Result window</label><select id="window"><option>24 hours</option><option>3 days</option><option>7 days</option><option>30 days</option></select>
-<button onclick="saveChaos()">SAVE WORKING</button><p id="chaosMsg"></p></div>
-<div class="card"><h2>Today</h2><p id="today"></p></div></section>
-
-<section id="shadow" class="page"><div class="card"><h2>Shadow Work</h2>
-<p id="prompt"></p><button class="alt" onclick="newPrompt()">NEW PROMPT</button>
-<label>Honest answer</label><textarea id="shadowText" rows="6" placeholder="No performance. Just truth."></textarea>
-<label>Integration step</label><input id="integrate" placeholder="One small action today">
-<button onclick="saveShadow()">SAVE SHADOW ENTRY</button><p id="shadowMsg"></p></div></section>
-
-<section id="log" class="page"><div class="card"><h2>Log</h2><div id="entries"></div>
-<button class="alt" onclick="exportLog()">EXPORT LOG</button></div></section>
-
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CIPHER CONFIRM CR9</title>
+<style>body{margin:0;font-family:Arial,sans-serif;background:#111;color:#eee}main{max-width:760px;margin:auto;padding:18px}h1{color:#ffd24d;text-align:center}.card{background:#1c1c22;border:1px solid #333;border-radius:14px;padding:16px;margin:14px 0}button{background:#ffd24d;color:#111;border:0;border-radius:10px;padding:14px 18px;font-weight:bold;width:100%}button.alt{background:#263238;color:#fff}textarea,input,select{width:100%;box-sizing:border-box;padding:12px;margin:6px 0 12px;border-radius:10px;border:1px solid #444;background:#0d0d10;color:#fff}.big{font-size:28px;font-weight:bold}.small{color:#aaa}.sponsor{padding:12px;border:1px solid #444;border-radius:12px;text-align:center;overflow:hidden}.sponsor img{width:54px;height:54px;object-fit:contain;vertical-align:middle}</style></head><body><main>
+<h1>CIPHER CONFIRM</h1><p style="text-align:center">One page. Exact only. CR9</p>
+<div class="card"><label>Paste headline, article, or phrase</label><textarea id="text" rows="5">Officials warn deadly crisis could kill 44 as report says 57 cases</textarea>
+<button onclick="confirmCipher()">CONFIRM CIPHER</button><div id="out"></div></div>
+<div class="card"><h2>Chaos / Shadow log</h2>
+<select id="kind"><option>Chaos magic</option><option>Shadow work</option></select>
+<input id="note" placeholder="Intention or shadow truth, one line">
+<button class="alt" onclick="saveLog()">SAVE LOG</button><p id="logMsg"></p><div id="log"></div></div>
 <div class="sponsor"><img src="dog-park-logo.webp" alt="Dog Park"><b>Sponsor space</b><div>Image plus text. Contact strongmindgrow@gmail.com</div></div>
-<footer style="text-align:center;padding:16px" class="small">Build CR8. Simple tracker. Data on this device.</footer>
+<p class="small" style="text-align:center">Build CR9. Data on this device.</p></main>
 <script>
-let S=JSON.parse(localStorage.getItem("chaosTrackerCR8")||'{"chaos":[],"shadow":[]}');
-const prompts=["What part of you are you hiding to be accepted?","What triggers you fast, and what old wound is under it?","What do you judge in others that you fear in yourself?","What do you want but feel guilty wanting?","Where do you sabotage yourself right before progress?","What truth would change your life if you admitted it today?"];
-function show(id,b){document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));document.getElementById(id).classList.add("on");render()}
-function save(){localStorage.setItem("chaosTrackerCR8",JSON.stringify(S))}
-function saveChaos(){if(!intent.value.trim())return chaosMsg.textContent="Write the intention first.";S.chaos.unshift({date:new Date().toISOString(),intent:intent.value,method:method.value,action:action.value,window:window.value,result:"pending"});save();chaosMsg.textContent="Saved. Now forget it and watch results.";render()}
-function newPrompt(){prompt.textContent=prompts[Math.floor(Math.random()*prompts.length)]}
-function saveShadow(){if(!shadowText.value.trim())return shadowMsg.textContent="Write one honest line.";S.shadow.unshift({date:new Date().toISOString(),prompt:prompt.textContent,text:shadowText.value,integrate:integrate.value});save();shadowMsg.textContent="Saved. Integration step is the work.";render()}
-function settle(i,r){S.chaos[i].result=r;save();render()}
-function render(){today.textContent=`Chaos workings: ${S.chaos.length}. Shadow entries: ${S.shadow.length}. Pending results: ${S.chaos.filter(x=>x.result==="pending").length}.`;
-entries.innerHTML=S.chaos.map((x,i)=>`<div class="log"><b>${x.method}</b> ${new Date(x.date).toLocaleDateString()}<br>${x.intent}<br><span class="small">${x.action||""} Window ${x.window}. Result ${x.result}.</span><br><button class="alt" onclick="settle(${i},'hit')">HIT</button> <button class="alt" onclick="settle(${i},'miss')">MISS</button> <button class="alt" onclick="settle(${i},'partial')">PARTIAL</button></div>`).join("")+S.shadow.map(x=>`<div class="log"><b>Shadow</b> ${new Date(x.date).toLocaleDateString()}<br>${x.prompt}<br>${x.text}<br><span class="small">Integration: ${x.integrate||""}</span></div>`).join("")||"<p>No entries yet.</p>"}
-function exportLog(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="chaos-tracker-log.json";a.click()}
-newPrompt();render();
+const chart={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,I:9,J:1,K:2,L:3,M:4,N:5,O:6,P:7,Q:8,R:9,S:1,T:2,U:3,V:4,W:5,X:6,Y:7,Z:8};
+const targets={5:"INTERRUPTOR",7:"G / COMPASS",8:"FLOW",20:"SEVEN",24:"FIVE",37:"PALANTIR / THRIVE",42:"FREEMASON",44:"GENOCIDE",57:"FIVE-SEVEN",75:"SEVENTY-FIVE",86:"ELIMINATE"};
+function total(w){return [...w.toUpperCase()].reduce((s,c)=>s+(chart[c]||0),0)}
+function confirmCipher(){const t=text.value;const nums=(t.match(/\d+/g)||[]).map(Number);
+const exactNums=nums.filter(n=>targets[n]);
+const words=t.toUpperCase().match(/[A-Z]+/g)||[];
+const exactWords=words.map(w=>[w,total(w)]).filter(x=>targets[x[1]]);
+const hits=exactNums.length+exactWords.length;
+const verdict=hits>=3?"CONFIRMED SIGNAL":hits===2?"STRONG, NOT CONFIRMED":hits===1?"WEAK, ONE HIT":"NO CIPHER";
+out.innerHTML=`<p class="big">${verdict}</p><p>Exact hits: ${hits}. Need 3 exact hits to confirm.</p>
+<p><b>Numbers:</b> ${exactNums.map(n=>n+" "+targets[n]).join(", ")||"none"}</p>
+<p><b>Words:</b> ${exactWords.map(x=>x[0]+" "+x[1]+" "+targets[x[1]]).join(", ")||"none"}</p>
+<p class="small">Root ignored. Mapping only shows when exact hit implies it. Intent still needs repeat or sealed prediction.</p>`}
+let L=JSON.parse(localStorage.getItem("cipherConfirmCR9")||"[]");
+function saveLog(){if(!note.value.trim())return logMsg.textContent="Write one line.";L.unshift({date:new Date().toISOString(),kind:kind.value,note:note.value});localStorage.setItem("cipherConfirmCR9",JSON.stringify(L));logMsg.textContent="Saved.";renderLog()}
+function renderLog(){log.innerHTML=L.slice(0,10).map(x=>`<p><b>${x.kind}</b> ${new Date(x.date).toLocaleDateString()}<br>${x.note}</p>`).join("")}
+confirmCipher();renderLog();
 </script></body></html>
