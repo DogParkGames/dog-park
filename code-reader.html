@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CODE READER</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0e1318;color:#f2f5f7}main{max-width:820px;margin:auto;padding:14px}h1{font-size:34px;margin:6px 0 2px}.sub{color:#b9c4cc}.tabs{display:flex;gap:6px;overflow:auto;padding:10px 0}.tabs button{width:auto;white-space:nowrap;padding:10px 12px}.card{background:#1a222a;border:1px solid #34424e;border-radius:14px;padding:14px;margin:12px 0}textarea,input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #465663;background:#0d1216;color:#fff;font-size:16px;margin:6px 0}button{background:#f5c542;color:#111;border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:15px;width:100%;margin:5px 0}button.alt{background:#26333e;color:#fff}button.sel{background:#7ee787}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{background:#10171d;border:1px solid #34424e;border-radius:12px;padding:12px;text-align:center}.big{font-size:30px;font-weight:800}.hit{color:#7ee787;font-weight:700}.small{color:#b9c4cc;font-size:14px}.barwrap{margin:8px 0}.bar{height:18px;background:#26333e;border-radius:99px;overflow:hidden}.fill{height:100%;background:#f5c542}.fill.green{background:#7ee787}.letter{display:inline-block;text-align:center;background:#10171d;border:1px solid #34424e;border-radius:8px;padding:6px 8px;margin:2px}.letter b{display:block;font-size:18px}.page{display:none}.page.on{display:block}.pred{border-top:1px solid #34424e;padding:10px 0}.sponsor{overflow:hidden;border:1px solid #f5c542;border-radius:12px;padding:12px;text-align:center}.sponsor img{max-width:84px;display:block;margin:auto}@media(max-width:560px){.row{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><main>
-<h1>CODE READER</h1><div class="sub">Decode numbers. Read propaganda. Seal predictions. Beat random. CR4</div>
+<h1>CODE READER</h1><div class="sub">Decode numbers. Read propaganda. Seal predictions. Beat random. CR5</div>
 <nav class="tabs">
 <button onclick="show('home',this)" class="sel">HOME</button><button onclick="show('decode',this)" class="alt">DECODE LAB</button><button onclick="show('select',this)" class="alt">SELECTIONS</button><button onclick="show('arena',this)" class="alt">PREDICTIONS</button><button onclick="show('player',this)" class="alt">PLAYER</button><button onclick="show('lens',this)" class="alt">PROPAGANDA LENS</button><button onclick="show('question',this)" class="alt">QUESTION DECIPHER</button><button onclick="show('knowledge',this)" class="alt">WHITE / BLACK</button>
 </nav>
@@ -74,12 +74,12 @@
 <p><b>Modern occult:</b> white, black, grey labels often describe intent and consent, not color of energy proven by number.</p></div>
 </section>
 <div class="sponsor"><img src="dog-park-logo.webp" alt="Dog Park"><b>Sponsor space</b><br>Image plus text, contained.<br>strongmindgrow@gmail.com</div>
-<p class="small">Build CR4. Guest play local. Stats on this device.</p>
+<p class="small">Build CR5. Guest play local. Stats on this device.</p>
 </main><script>
 const vals={}; "AJS BKT CLU DMV ENW FOX GPY HQZ IR".split(" ").forEach((g,i)=>{for(const c of g)vals[c]=i+1});
 const targets={5:"interruptor",7:"G/compass",8:"flow",20:"SEVEN",24:"FIVE",37:"Palantir/Thrive",42:"Freemason",44:"Genocide",57:"five-seven",75:"reverse pair",86:"Eye of Providence"};
-let S=JSON.parse(localStorage.getItem("codeReaderCR4")||localStorage.getItem("codeReaderCR1")||'{"points":0,"preds":[],"streak":0,"daily":{}}'); if(!S.daily)S.daily={};
-function save(){localStorage.setItem("codeReaderCR4",JSON.stringify(S));render()}
+let S=JSON.parse(localStorage.getItem("codeReaderCR5")||localStorage.getItem("codeReaderCR1")||'{"points":0,"preds":[],"streak":0,"daily":{}}'); if(!S.daily)S.daily={};
+function save(){localStorage.setItem("codeReaderCR5",JSON.stringify(S));render()}
 function root(n){while(n>9)n=String(n).split("").reduce((a,b)=>a+ +b,0);return n}
 function word(w){let s=0,d=[];for(const c of w.toUpperCase())if(vals[c]){s+=vals[c];d.push([c,vals[c]])}return{s,d}}
 function phrase(t){return (t.toUpperCase().match(/[A-Z]+/g)||[]).reduce((a,w)=>a+word(w).s,0)}
@@ -94,10 +94,12 @@ function compare(){const a=document.getElementById("cmpA").value,b=document.getE
 document.getElementById("cmpOut").innerHTML=`<p><b>${a}</b> ${x} root ${root(x)}</p><div class="bar"><div class="fill" style="width:${Math.min(100,x)}%"></div></div><p><b>${b}</b> ${y} root ${root(y)}</p><div class="bar"><div class="fill green" style="width:${Math.min(100,y)}%"></div></div><p>${x===y?"Exact match.":root(x)===root(y)?"Root match only.":"No match."}</p>`}
 const dailyPhrases=["SECRET SOCIETY SIGNAL","EYE OF PROVIDENCE","FIVE SEVEN","GENOCIDE WARNING","FLOW STATE","SQUARE COMPASS","DOG PARK CALL IT","NUMBER LANGUAGE"];
 function daily(){const day=new Date().toISOString().slice(0,10);let seed=0;for(const c of day)seed+=c.charCodeAt(0);
-const ph=dailyPhrases[seed%dailyPhrases.length];document.getElementById("dailyPhrase").textContent=ph;
-const opts=[5,7,8,20,24,37,42,44,57,75,86];
-document.getElementById("dailyOpts").innerHTML=opts.map(n=>`<button class="alt" onclick="pickDaily(${n},'${ph}')">${n}<br><span class="small">${targets[n]}</span></button>`).join("");
-if(S.daily[day])document.getElementById("dailyOut").innerHTML=`<p>Today scored: picked ${S.daily[day].pick}, phrase total ${S.daily[day].total}, root ${S.daily[day].root}, ${S.daily[day].points} points.</p>`}
+const ph=dailyPhrases[seed%dailyPhrases.length];const done=S.daily[day];
+document.getElementById("dailyPhrase").textContent=done?ph:"Locked signal phrase. Pick first.";
+const total=phrase(ph),r=root(total);let opts=[...new Set([total,r,5,7,8,20,24,37,42,44,57,75,86])].slice(0,11);
+opts.sort((a,b)=>((a*seed)%97)-((b*seed)%97));
+document.getElementById("dailyOpts").innerHTML=opts.map(n=>`<button class="alt" onclick="pickDaily(${n},'${ph}')">${n}<br><span class="small">${targets[n]||"exact total"}</span></button>`).join("");
+if(done)document.getElementById("dailyOut").innerHTML=`<p>Today scored: picked ${done.pick}, phrase total ${done.total}, root ${done.root}, ${done.points} points.</p>`}
 function pickDaily(n,ph){const day=new Date().toISOString().slice(0,10);if(S.daily[day]){alert("Already scored today.");return}
 const total=phrase(ph),r=root(total);let pts=n===total?100:n===r?40:0;S.daily[day]={pick:n,total,root:r,points:pts};S.points+=pts;save();daily();
 document.getElementById("dailyOut").innerHTML=`<p class="big">${pts?pts+" points":"No hit"}</p><p>${ph} = ${total}, root ${r}. You picked ${n}.</p>`}
@@ -105,7 +107,7 @@ function seal(){const text=document.getElementById("ptext").value.trim(),dl=docu
 if(new Date(dl)<=new Date())return alert("Deadline must be future.");
 if(S.preds.some(p=>p.text.toLowerCase()===text.toLowerCase()&&p.deadline===dl))return alert("Duplicate blocked.");
 const days=(new Date(dl)-new Date())/864e5;S.preds.unshift({id:Date.now(),text,spec:+spec.value,conf:+conf.value,deadline:dl,sealed:new Date().toISOString(),early:days>=7?20:days>=2?10:0,status:"sealed",note:"",points:0});save()}
-function settle(id,hit){const p=S.preds.find(x=>x.id===id);const note=prompt("Source note:");if(note===null)return;p.note=note;p.status=hit?"hit":"miss";
+function settle(id,hit){const p=S.preds.find(x=>x.id===id);const note=prompt("Source note required:");if(!note||!note.trim())return alert("Source note required to settle.");p.note=note;p.status=hit?"hit":"miss";
 if(hit){S.streak++;p.points=p.spec*p.conf+p.early+(S.streak===3?30:S.streak===5?75:0)}else{S.streak=0;p.points=-(p.conf*10)}S.points+=p.points;save()}
 function baseline(){let hits=0;const keys=Object.keys(targets).map(Number);for(let i=0;i<1000;i++){const n=1+Math.floor(Math.random()*99);if(keys.includes(n)||keys.includes(root(n)))hits++}
 base.textContent=`Random hit ${hits}/1000, ${(hits/10).toFixed(1)} percent. Beat that with specificity to claim signal.`}
@@ -113,7 +115,7 @@ function lens(){const t=lensText.value,src=lensSource.value||"Unknown source";co
 const fear=(t.match(/\b(deadly|kill|crisis|warn|warning|danger|threat|attack|fear|panic|urgent|immediate|must|now|secret|exposed|shocking)\b/gi)||[]);
 const auth=(t.match(/\b(officials|experts|study|studies|scientists|police|government|sources|report)\b/gi)||[]);
 const total=phrase(t);const codeHits=Object.keys(targets).filter(n=>+n===total||+n===root(total)||nums.map(x=>Math.round(parseFloat(x))).includes(+n));
-let score=Math.min(100,fear.length*18+auth.length*12+(nums.length?15:0)+(codeHits.length?10:0));
+let score=Math.min(100,fear.length*8+auth.length*6+(nums.length?10:0)+(codeHits.length?5:0));
 lensOut.innerHTML=`<p><b>Source:</b> ${src}</p><p><b>Numbers:</b> ${nums.join(", ")||"none"}</p><p><b>Fear/urgency words:</b> ${fear.join(", ")||"none"} (${fear.length})</p><p><b>Authority words:</b> ${auth.join(", ")||"none"} (${auth.length})</p><p><b>Code:</b> phrase ${total}, root ${root(total)}, target hits ${codeHits.join(", ")||"none"}</p><div class="barwrap">Propaganda pressure ${score}/100<div class="bar"><div class="fill" style="width:${score}%"></div></div></div><p class="small">Ask: exact source, base rate, date, place, other side, proof. Code hit alone proves nothing.</p>`}
 function exportLedger(){const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="code-reader-ledger.json";a.click()}
 function bars(el,rows){document.getElementById(el).innerHTML=rows.map(r=>`<div class="barwrap">${r[0]} ${r[1]}<div class="bar"><div class="fill ${r[2]?'green':''}" style="width:${Math.max(0,Math.min(100,r[1]))}%"></div></div></div>`).join("")||"No data yet."}
@@ -124,7 +126,7 @@ stats.textContent=`${S.points} points · ${S.preds.length} sealed · ${settled.l
 tPoints.textContent=S.points;tHit.textContent=rate+"%";tStreak.textContent=S.streak;
 let b=[];if(S.preds.length)b.push("First Seal");if(hits)b.push("First Hit");if(S.streak>=3)b.push("Triple Streak");if(settled.length>=10)b.push("Honest Ledger");
 badges.textContent="Badges: "+(b.join(", ")||"none yet");
-targetMap.innerHTML=Object.entries(targets).map(([n,m])=>`<div class="barwrap">${n} ${m}<div class="bar"><div class="fill" style="width:${Math.min(100,n)}%"></div></div></div>`).join("");
+targetMap.innerHTML=Object.entries(targets).map(([n,m])=>`<span class="letter"><b>${n}</b>${m}</span>`).join("");
 chart.innerHTML="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(c=>`<span class="letter"><b>${c}</b>${vals[c]}</span>`).join("");
 ledger.innerHTML=S.preds.length?S.preds.map(p=>`<div class="pred"><b>${p.status.toUpperCase()}</b> ${p.text}<br><span class="small">Base ${p.spec} conf ${p.conf} early ${p.early} deadline ${new Date(p.deadline).toLocaleString()} ${p.points?p.points+" pts":""} ${p.note}</span>${p.status==="sealed"?`<div class="row"><button onclick="settle(${p.id},true)">HIT</button><button class="alt" onclick="settle(${p.id},false)">MISS</button></div>`:""}</div>`).join(""):"No predictions yet.";
 playerStats.innerHTML=`<div class="grid"><div class="tile"><div class="big">${S.points}</div>Points</div><div class="tile"><div class="big">${rate}%</div>Hit rate</div><div class="tile"><div class="big">${settled.length}</div>Settled</div><div class="tile"><div class="big">${hits}</div>Hits</div><div class="tile"><div class="big">${settled.length-hits}</div>Misses</div><div class="tile"><div class="big">${S.streak}</div>Streak</div></div>`;
@@ -137,15 +139,15 @@ function decipher(){const q=qText.value.trim(),art=qArticle.value.trim(),src=qSo
 const nums=art.match(/\d+(?:\.\d+)?%?/g)||[];const sentences=art.split(/(?<=[.!?])\s+/).filter(Boolean);
 const fear=(art.match(/\b(deadly|kill|crisis|warn|warning|danger|threat|attack|fear|panic|urgent|immediate|must|now|secret|exposed|shocking)\b/gi)||[]);
 const auth=(art.match(/\b(officials|experts|study|studies|scientists|police|government|sources|report|leaders)\b/gi)||[]);
-const qTotal=phrase(q),aTotal=phrase(art);const codeHits=Object.keys(targets).filter(n=>nums.map(x=>Math.round(parseFloat(x))).includes(+n)||+n===aTotal||+n===root(aTotal)||+n===qTotal||+n===root(qTotal));
+const qTotal=phrase(q),aTotal=phrase(art);const exactHits=Object.keys(targets).filter(n=>nums.map(x=>Math.round(parseFloat(x))).includes(+n)||+n===aTotal);const rootHits=Object.keys(targets).filter(n=>+n===root(aTotal)||+n===root(qTotal));const codeHits=exactHits;
 const qType=/44|57|code|signal|number|gematria|mason/i.test(q)?"Code signal":/will|next|future|happen/i.test(q)?"Prediction":/who|benefit|money|profit/i.test(q)?"Who benefits":/true|proof|evidence|really/i.test(q)?"Factual claim":"Propaganda read";
 const evidence=sentences.filter(s=>/\d|officials|experts|warn|must|secret|report/i.test(s)).slice(0,5);
 let conf=35+(nums.length?15:0)+(codeHits.length?15:0)+(auth.length?10:0)-(fear.length>3?15:0);conf=Math.max(5,Math.min(90,conf));
-const verdict=codeHits.length?"Signal present, intent not proven":nums.length?"Numbers present, no target signal":"Not proven from this article";
-const pressure=Math.min(100,fear.length*18+auth.length*12+(nums.length?15:0)+(codeHits.length?10:0));
+const verdict=exactHits.length?"Exact signal present, intent not proven":rootHits.length?"Root only. Weak, likely noise":"Not proven from this article";
+const pressure=Math.min(100,fear.length*8+auth.length*6+(nums.length?10:0)+(codeHits.length?5:0));
 qOut.innerHTML=`<p><b>Question:</b> ${q||"No question entered"}</p><p><b>Type:</b> ${qType}</p><p><b>Source:</b> ${src} ${qDate.value}</p><p><b>Article claim:</b> ${sentences[0]||art.slice(0,160)}</p><p class="big">${verdict}</p><p>Confidence ${conf}%</p><div class="bar"><div class="fill green" style="width:${conf}%"></div></div>
 <p><b>Evidence lines:</b><br>${evidence.map(s=>"• "+s).join("<br>")||"None found"}</p>
-<p><b>Numbers:</b> ${nums.join(", ")||"none"}<br><b>Question code:</b> ${qTotal} root ${root(qTotal)}<br><b>Article code:</b> ${aTotal} root ${root(aTotal)}<br><b>Target hits:</b> ${codeHits.map(n=>n+" "+targets[n]).join(", ")||"none"}</p>
+<p><b>Numbers:</b> ${nums.join(", ")||"none"}<br><b>Question code:</b> ${qTotal} root ${root(qTotal)}<br><b>Article code:</b> ${aTotal} root ${root(aTotal)}<br><b>Exact target hits:</b> ${exactHits.map(n=>n+" "+targets[n]).join(", ")||"none"}<br><b>Root only weak:</b> ${rootHits.map(n=>n+" "+targets[n]).join(", ")||"none"}</p>
 <p><b>Propaganda pressure:</b> ${pressure}/100<br>Fear/urgency: ${fear.join(", ")||"none"}<br>Authority: ${auth.join(", ")||"none"}</p><div class="bar"><div class="fill" style="width:${pressure}%"></div></div>
 <p class="small">Missing proof check: exact source, base rate, date, place, other side, independent confirmation. Code hit alone proves nothing.</p>`;
 qPred.value=q?`Within deadline, follow-up from ${src} repeats target ${codeHits[0]||44} linked to: ${q}`:""}
