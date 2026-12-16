@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CODE READER</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#101418;color:#f2f5f7}main{max-width:760px;margin:auto;padding:16px}h1{margin:8px 0 2px;font-size:34px;letter-spacing:1px}.sub{color:#b9c4cc;margin-bottom:14px}.card{background:#1a222a;border:1px solid #34424e;border-radius:14px;padding:14px;margin:12px 0}textarea,input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #465663;background:#0d1216;color:#fff;font-size:16px;margin:6px 0}button{background:#f5c542;color:#111;border:0;border-radius:10px;padding:13px 16px;font-weight:700;font-size:16px;width:100%;margin:6px 0}button.alt{background:#26333e;color:#fff}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pill{display:inline-block;background:#26333e;border-radius:999px;padding:5px 10px;margin:3px}.hit{color:#7ee787;font-weight:700}.big{font-size:28px;font-weight:800}.small{color:#b9c4cc;font-size:14px}.pred{border-top:1px solid #34424e;padding:10px 0}.sponsor{overflow:hidden;border:1px solid #f5c542;border-radius:12px;padding:12px;text-align:center}.sponsor img{max-width:90px;display:block;margin:auto}@media(max-width:560px){.row{grid-template-columns:1fr}h1{font-size:30px}}
+</style></head><body><main>
+<h1>CODE READER</h1><div class="sub">Locked chart. Sealed predictions. Score beats random, or it is noise. CR1</div>
+<div class="card"><div class="big" id="rank">Reader</div><div id="stats">0 points. 0 sealed. 0 settled.</div><div class="small" id="badges">Badges: none yet</div></div>
+<div class="card"><h2>Decode text</h2><textarea id="text" rows="4" placeholder="Paste a headline, name, date, price, or phrase">FIVE SEVEN GENOCIDE EYE OF PROVIDENCE</textarea><button onclick="decode()">DECODE</button><div id="out"></div></div>
+<div class="card"><h2>Seal a prediction</h2>
+<input id="ptext" placeholder="Prediction, exact words. Example: Headline number 44 appears in Bloomberg story">
+<div class="row"><select id="spec"><option value="100">Exact number + exact source, 100</option><option value="60">Exact number, any source, 60</option><option value="25">Root only, 25</option><option value="10">Vague theme, 10</option></select>
+<select id="conf"><option value="1">Confidence 1</option><option value="2">Confidence 2</option><option value="3" selected>Confidence 3</option><option value="4">Confidence 4</option><option value="5">Confidence 5</option></select></div>
+<input id="deadline" type="datetime-local"><button onclick="seal()">SEAL PREDICTION</button><div class="small">Sealed predictions cannot be edited. Settle with a source note. Miss loses confidence x 10.</div></div>
+<div class="card"><h2>Prediction ledger</h2><div id="ledger"></div></div>
+<div class="card"><h2>Random baseline</h2><button class="alt" onclick="baseline()">RUN 1000 RANDOM TOTALS</button><div id="base" class="small">Targets: 5, 7, 8, 20, 24, 37, 42, 44, 57, 75, 86. Baseline tells you how often noise hits.</div></div>
+<div class="card"><h2>Locked chart</h2><div>1 AJS · 2 BKT · 3 CLU · 4 DMV · 5 ENW · 6 FOX · 7 GPY · 8 HQZ · 9 IR</div><p class="small">Targets: 5 interruptor, 7 G/compass, 8 flow, 20 SEVEN, 24 FIVE, 37 Palantir/Thrive, 42 Freemason, 44 Genocide, 57 five-seven, 75 reverse pair, 86 Eye of Providence.</p></div>
+<div class="sponsor"><img src="dog-park-logo.webp" alt="Dog Park"><div><b>Sponsor space</b><br>Image plus text, contained.<br>strongmindgrow@gmail.com</div></div>
+<p class="small">Build CR1. Practice decodes earn no points. Only sealed, settled predictions score.</p>
+</main><script>
+const vals={}; "AJS BKT CLU DMV ENW FOX GPY HQZ IR".split(" ").forEach((g,i)=>{for(const c of g)vals[c]=i+1});
+const targets={5:"interruptor",7:"G/compass",8:"flow",20:"SEVEN",24:"FIVE",37:"Palantir/Thrive",42:"Freemason",44:"Genocide",57:"five-seven",75:"reverse pair",86:"Eye of Providence"};
+let S=JSON.parse(localStorage.getItem("codeReaderCR1")||'{"points":0,"preds":[],"streak":0}');
+function save(){localStorage.setItem("codeReaderCR1",JSON.stringify(S));render()}
+function root(n){while(n>9)n=String(n).split("").reduce((a,b)=>a+ +b,0);return n}
+function word(w){let s=0,d=[];for(const c of w.toUpperCase())if(vals[c]){s+=vals[c];d.push(c+vals[c])}return{s,d:d.join(" ")}}
+function decode(){const t=document.getElementById("text").value;const words=t.toUpperCase().match(/[A-Z]+/g)||[];const nums=t.match(/\d+(?:\.\d+)?/g)||[];let total=0,html="";
+for(const w of words){const r=word(w);total+=r.s;const hit=targets[r.s]||targets[root(r.s)];html+=`<div><b>${w}</b> ${r.d} = <span class="${hit?'hit':''}">${r.s}</span> root ${root(r.s)} ${hit?'TARGET '+hit:''}</div>`}
+html+=`<p class="big">Phrase total ${total} · root ${root(total)} ${targets[total]?'· TARGET '+targets[total]:''}</p>`;
+if(nums.length)html+=`<p>Numbers found: ${nums.map(n=>`<span class="pill ${targets[Math.round(+n)]?'hit':''}">${n}</span>`).join("")}</p>`;
+document.getElementById("out").innerHTML=html}
+function seal(){const text=document.getElementById("ptext").value.trim();const dl=document.getElementById("deadline").value;if(!text||!dl){alert("Write prediction and deadline.");return}
+if(new Date(dl)<=new Date()){alert("Deadline must be future. No sealing after the fact.");return}
+if(S.preds.some(p=>p.text.toLowerCase()===text.toLowerCase()&&p.deadline===dl)){alert("Duplicate prediction blocked.");return}
+const days=(new Date(dl)-new Date())/864e5;const early=days>=7?20:days>=2?10:0;
+S.preds.unshift({id:Date.now(),text,spec:+document.getElementById("spec").value,conf:+document.getElementById("conf").value,deadline:dl,sealed:new Date().toISOString(),early,status:"sealed",note:"",points:0});save()}
+function settle(id,hit){const p=S.preds.find(x=>x.id===id);const note=prompt("Source note for settlement:");if(note===null)return;p.note=note;p.status=hit?"hit":"miss";
+if(hit){S.streak++;p.points=p.spec*p.conf+p.early+(S.streak===3?30:S.streak===5?75:0)}else{S.streak=0;p.points=-(p.conf*10)}
+S.points+=p.points;save()}
+function baseline(){let hits=0;const keys=Object.keys(targets).map(Number);for(let i=0;i<1000;i++){const n=1+Math.floor(Math.random()*99);if(keys.includes(n)||keys.includes(root(n)))hits++}
+document.getElementById("base").textContent=`Random totals hit a target ${hits} of 1000 times, ${(hits/10).toFixed(1)} percent. Your settled hit rate must beat that, with specificity, to claim signal.`}
+function render(){const settled=S.preds.filter(p=>p.status!=="sealed");const hits=settled.filter(p=>p.status==="hit").length;
+document.getElementById("stats").textContent=`${S.points} points. ${S.preds.length} sealed. ${settled.length} settled. ${hits} hits. Streak ${S.streak}.`;
+document.getElementById("rank").textContent=S.points>=3000?"Code Keeper":S.points>=1500?"Signal Caller":S.points>=750?"Pattern Hunter":S.points>=250?"Decoder":"Reader";
+let b=[];if(S.preds.length)b.push("First Seal");if(hits)b.push("First Hit");if(S.streak>=3)b.push("Triple Streak");if(settled.length>=10)b.push("Honest Ledger");if(S.preds.some(p=>p.status==="hit"&&p.spec===100))b.push("Exact Call");
+document.getElementById("badges").textContent="Badges: "+(b.join(", ")||"none yet");
+document.getElementById("ledger").innerHTML=S.preds.length?S.preds.map(p=>`<div class="pred"><b>${p.status.toUpperCase()}</b> ${p.text}<br><span class="small">Base ${p.spec} · confidence ${p.conf} · early bonus ${p.early} · deadline ${new Date(p.deadline).toLocaleString()} · sealed ${new Date(p.sealed).toLocaleString()} ${p.points?'· '+p.points+' pts':''} ${p.note?'· '+p.note:''}</span>${p.status==="sealed"?`<div class="row"><button onclick="settle(${p.id},true)">SETTLE HIT</button><button class="alt" onclick="settle(${p.id},false)">SETTLE MISS</button></div>`:""}</div>`).join(""):"No predictions sealed yet."}
+decode();render();
+</script></body></html>
