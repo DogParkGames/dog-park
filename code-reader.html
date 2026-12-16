@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CODE READER</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0e1318;color:#f2f5f7}main{max-width:820px;margin:auto;padding:14px}h1{font-size:34px;margin:6px 0 2px}.sub{color:#b9c4cc}.tabs{display:flex;gap:6px;overflow:auto;padding:10px 0}.tabs button{width:auto;white-space:nowrap;padding:10px 12px}.card{background:#1a222a;border:1px solid #34424e;border-radius:14px;padding:14px;margin:12px 0}textarea,input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #465663;background:#0d1216;color:#fff;font-size:16px;margin:6px 0}button{background:#f5c542;color:#111;border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:15px;width:100%;margin:5px 0}button.alt{background:#26333e;color:#fff}button.sel{background:#7ee787}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{background:#10171d;border:1px solid #34424e;border-radius:12px;padding:12px;text-align:center}.big{font-size:30px;font-weight:800}.hit{color:#7ee787;font-weight:700}.small{color:#b9c4cc;font-size:14px}.barwrap{margin:8px 0}.bar{height:18px;background:#26333e;border-radius:99px;overflow:hidden}.fill{height:100%;background:#f5c542}.fill.green{background:#7ee787}.letter{display:inline-block;text-align:center;background:#10171d;border:1px solid #34424e;border-radius:8px;padding:6px 8px;margin:2px}.letter b{display:block;font-size:18px}.page{display:none}.page.on{display:block}.pred{border-top:1px solid #34424e;padding:10px 0}.sponsor{overflow:hidden;border:1px solid #f5c542;border-radius:12px;padding:12px;text-align:center}.sponsor img{max-width:84px;display:block;margin:auto}@media(max-width:560px){.row{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><main>
-<h1>CODE READER</h1><div class="sub">Decode numbers. Read propaganda. Seal predictions. Beat random. CR2</div>
+<h1>CODE READER</h1><div class="sub">Decode numbers. Read propaganda. Seal predictions. Beat random. CR3</div>
 <nav class="tabs">
-<button onclick="show('home',this)" class="sel">HOME</button><button onclick="show('decode',this)" class="alt">DECODE LAB</button><button onclick="show('select',this)" class="alt">SELECTIONS</button><button onclick="show('arena',this)" class="alt">PREDICTIONS</button><button onclick="show('player',this)" class="alt">PLAYER</button><button onclick="show('lens',this)" class="alt">PROPAGANDA LENS</button>
+<button onclick="show('home',this)" class="sel">HOME</button><button onclick="show('decode',this)" class="alt">DECODE LAB</button><button onclick="show('select',this)" class="alt">SELECTIONS</button><button onclick="show('arena',this)" class="alt">PREDICTIONS</button><button onclick="show('player',this)" class="alt">PLAYER</button><button onclick="show('lens',this)" class="alt">PROPAGANDA LENS</button><button onclick="show('question',this)" class="alt">QUESTION DECIPHER</button>
 </nav>
 
 <section id="home" class="page on">
@@ -47,13 +47,26 @@
 <div class="card"><h2>Lens rules</h2><p>Numbers: what number leads, is it exact, rounded, or scary?</p><p>Emotion: fear, anger, shame, urgency words.</p><p>Authority: officials, experts, studies, unnamed sources.</p><p>Missing: base rate, other side, date, place, proof.</p><p>Code: target hits shown, never treated as proof alone.</p></div>
 </section>
 
+<section id="question" class="page">
+<div class="card"><h2>Question + Article Decipher</h2>
+<input id="qText" placeholder="Your question. Example: Is this article signaling 44?">
+<textarea id="qArticle" rows="7" placeholder="Paste article headline and text">Officials warn deadly crisis could kill 44 as experts demand immediate action. The report says 57 cases were found and leaders must act now.</textarea>
+<div class="row"><input id="qSource" placeholder="Source"><input id="qDate" type="date"></div>
+<button onclick="decipher()">DECIPHER QUESTION + ARTICLE</button><div id="qOut"></div></div>
+<div class="card"><h2>Turn it into a scored prediction</h2>
+<input id="qPred" placeholder="Prediction generated from your question">
+<div class="row"><select id="qSpec"><option value="100">Exact number + source, 100</option><option value="60">Exact number, 60</option><option value="25">Root only, 25</option><option value="10">Vague theme, 10</option></select>
+<select id="qConf"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+<input id="qDeadline" type="datetime-local"><button onclick="sealQuestion()">SEAL THIS PREDICTION</button>
+<p class="small">Decipher first. Seal second. Settle with source note in Predictions.</p></div>
+</section>
 <div class="sponsor"><img src="dog-park-logo.webp" alt="Dog Park"><b>Sponsor space</b><br>Image plus text, contained.<br>strongmindgrow@gmail.com</div>
-<p class="small">Build CR2. Guest play local. Stats on this device.</p>
+<p class="small">Build CR3. Guest play local. Stats on this device.</p>
 </main><script>
 const vals={}; "AJS BKT CLU DMV ENW FOX GPY HQZ IR".split(" ").forEach((g,i)=>{for(const c of g)vals[c]=i+1});
 const targets={5:"interruptor",7:"G/compass",8:"flow",20:"SEVEN",24:"FIVE",37:"Palantir/Thrive",42:"Freemason",44:"Genocide",57:"five-seven",75:"reverse pair",86:"Eye of Providence"};
-let S=JSON.parse(localStorage.getItem("codeReaderCR2")||localStorage.getItem("codeReaderCR1")||'{"points":0,"preds":[],"streak":0,"daily":{}}'); if(!S.daily)S.daily={};
-function save(){localStorage.setItem("codeReaderCR2",JSON.stringify(S));render()}
+let S=JSON.parse(localStorage.getItem("codeReaderCR3")||localStorage.getItem("codeReaderCR1")||'{"points":0,"preds":[],"streak":0,"daily":{}}'); if(!S.daily)S.daily={};
+function save(){localStorage.setItem("codeReaderCR3",JSON.stringify(S));render()}
 function root(n){while(n>9)n=String(n).split("").reduce((a,b)=>a+ +b,0);return n}
 function word(w){let s=0,d=[];for(const c of w.toUpperCase())if(vals[c]){s+=vals[c];d.push([c,vals[c]])}return{s,d}}
 function phrase(t){return (t.toUpperCase().match(/[A-Z]+/g)||[]).reduce((a,w)=>a+word(w).s,0)}
@@ -106,5 +119,26 @@ bars("calGraph",[1,2,3,4,5].map(c=>{const a=settled.filter(p=>p.conf===c);const 
 let run=0;bars("histGraph",[...S.preds].reverse().filter(p=>p.status!=="sealed").map((p,i)=>{run+=p.points;return["Settled "+(i+1),run,run>0]}));
 const dvals=Object.values(S.daily);bars("selGraph",[["Daily picks",dvals.length*10,0],["Daily points",dvals.reduce((a,x)=>a+x.points,0),1],["Daily hits",dvals.filter(x=>x.points).length*20,1]]);
 daily()}
+
+function decipher(){const q=qText.value.trim(),art=qArticle.value.trim(),src=qSource.value||"Unknown source";
+const nums=art.match(/\d+(?:\.\d+)?%?/g)||[];const sentences=art.split(/(?<=[.!?])\s+/).filter(Boolean);
+const fear=(art.match(/\b(deadly|kill|crisis|warn|warning|danger|threat|attack|fear|panic|urgent|immediate|must|now|secret|exposed|shocking)\b/gi)||[]);
+const auth=(art.match(/\b(officials|experts|study|studies|scientists|police|government|sources|report|leaders)\b/gi)||[]);
+const qTotal=phrase(q),aTotal=phrase(art);const codeHits=Object.keys(targets).filter(n=>nums.map(x=>Math.round(parseFloat(x))).includes(+n)||+n===aTotal||+n===root(aTotal)||+n===qTotal||+n===root(qTotal));
+const qType=/44|57|code|signal|number|gematria|mason/i.test(q)?"Code signal":/will|next|future|happen/i.test(q)?"Prediction":/who|benefit|money|profit/i.test(q)?"Who benefits":/true|proof|evidence|really/i.test(q)?"Factual claim":"Propaganda read";
+const evidence=sentences.filter(s=>/\d|officials|experts|warn|must|secret|report/i.test(s)).slice(0,5);
+let conf=35+(nums.length?15:0)+(codeHits.length?15:0)+(auth.length?10:0)-(fear.length>3?15:0);conf=Math.max(5,Math.min(90,conf));
+const verdict=codeHits.length?"Signal present, intent not proven":nums.length?"Numbers present, no target signal":"Not proven from this article";
+const pressure=Math.min(100,fear.length*18+auth.length*12+(nums.length?15:0)+(codeHits.length?10:0));
+qOut.innerHTML=`<p><b>Question:</b> ${q||"No question entered"}</p><p><b>Type:</b> ${qType}</p><p><b>Source:</b> ${src} ${qDate.value}</p><p><b>Article claim:</b> ${sentences[0]||art.slice(0,160)}</p><p class="big">${verdict}</p><p>Confidence ${conf}%</p><div class="bar"><div class="fill green" style="width:${conf}%"></div></div>
+<p><b>Evidence lines:</b><br>${evidence.map(s=>"• "+s).join("<br>")||"None found"}</p>
+<p><b>Numbers:</b> ${nums.join(", ")||"none"}<br><b>Question code:</b> ${qTotal} root ${root(qTotal)}<br><b>Article code:</b> ${aTotal} root ${root(aTotal)}<br><b>Target hits:</b> ${codeHits.map(n=>n+" "+targets[n]).join(", ")||"none"}</p>
+<p><b>Propaganda pressure:</b> ${pressure}/100<br>Fear/urgency: ${fear.join(", ")||"none"}<br>Authority: ${auth.join(", ")||"none"}</p><div class="bar"><div class="fill" style="width:${pressure}%"></div></div>
+<p class="small">Missing proof check: exact source, base rate, date, place, other side, independent confirmation. Code hit alone proves nothing.</p>`;
+qPred.value=q?`Within deadline, follow-up from ${src} repeats target ${codeHits[0]||44} linked to: ${q}`:""}
+function sealQuestion(){const text=qPred.value.trim(),dl=qDeadline.value;if(!text||!dl)return alert("Decipher first, then set deadline.");
+if(new Date(dl)<=new Date())return alert("Deadline must be future.");
+const days=(new Date(dl)-new Date())/864e5;S.preds.unshift({id:Date.now(),text,spec:+qSpec.value,conf:+qConf.value,deadline:dl,sealed:new Date().toISOString(),early:days>=7?20:days>=2?10:0,status:"sealed",note:"",points:0});save();alert("Prediction sealed. See Predictions page.")}
+
 decode();compare();render();
 </script></body></html>
