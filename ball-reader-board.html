@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BALL READER · Players Board</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: #2b3038;
+    color: #eef1f5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15.5px;
+    line-height: 1.45;
+    padding: 0 12px 40px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  header { text-align: center; padding: 22px 0 6px; }
+  header h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 30px; letter-spacing: 2px; color: #e8c268;
+    text-transform: uppercase;
+  }
+  header .sub { color: #aab4c0; font-size: 13.5px; margin-top: 4px; letter-spacing: .4px; }
+  header .sub a { color: #e8c268; }
+  .fineprint { text-align: center; color: #7e8894; font-size: 12px; margin: 8px auto 14px; max-width: 440px; }
+  .card {
+    background: #343b46;
+    border: 1px solid #454e5c;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.28);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px; letter-spacing: 1.2px; color: #e8c268;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .chain-strip { display: flex; gap: 8px; }
+  .chain-box {
+    flex: 1; background: #2b3038; border: 1px solid #454e5c; border-radius: 12px;
+    padding: 10px 12px; text-align: center;
+  }
+  .chain-box .lbl { font-size: 11px; letter-spacing: 1px; color: #aab4c0; text-transform: uppercase; }
+  .chain-box .msg { font-size: 17px; font-weight: 700; color: #eef1f5; margin-top: 2px; }
+  .chain-box .st { font-size: 12.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+  .chain-box .st.open { color: #e8c268; }
+  .chain-box .st.complete { color: #8fd18a; }
+  label.f { display: block; font-size: 12px; color: #aab4c0; letter-spacing: .6px; text-transform: uppercase; margin: 10px 0 5px; }
+  input[type="text"], input[type="email"] {
+    width: 100%; min-height: 48px; padding: 10px 12px; font: inherit;
+    background: #f4f6f8; color: #22262d; border: 2px solid #98a2ae; border-radius: 10px;
+  }
+  button {
+    font: inherit; cursor: pointer; border-radius: 12px; border: none;
+    min-height: 48px; padding: 10px 16px; font-weight: 700; letter-spacing: .3px;
+  }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-gold { width: 100%; background: #e8c268; color: #22262d; font-size: 16px; margin-top: 12px; }
+  .btn-gold:active { background: #d4af4e; }
+  .btn-plain { background: #454e5c; color: #eef1f5; font-size: 14px; min-height: 40px; padding: 7px 14px; }
+  .msg { font-size: 14px; margin-top: 10px; min-height: 20px; color: #c6cdd6; }
+  .msg.err { color: #ffb4a8; }
+  .msg.ok { color: #8fd18a; }
+  .who { display: flex; justify-content: space-between; align-items: center; }
+  .who .name { font-size: 17px; font-weight: 700; color: #e8c268; }
+  .call-note { color: #aab4c0; font-size: 13.5px; margin-bottom: 12px; }
+  .call-note b { color: #eef1f5; }
+  .pickrow { display: flex; gap: 8px; margin-bottom: 12px; }
+  .pickbtn {
+    flex: 1; background: #2b3038; border: 2px solid #454e5c; color: #eef1f5;
+    font-size: 17px; padding: 12px 8px; min-height: 64px;
+  }
+  .pickbtn .pts { display: block; font-size: 12px; color: #aab4c0; font-weight: 400; margin-top: 3px; }
+  .pickbtn.sel { border-color: #e8c268; background: #413d2c; color: #f3dfa4; }
+  .pickbtn.sel .pts { color: #e8c268; }
+  .sealgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 4px; }
+  .sealbtn {
+    background: #2b3038; border: 2px solid #454e5c; color: #eef1f5;
+    font-size: 15.5px; min-height: 54px; padding: 8px;
+  }
+  .sealbtn .pts { display: block; font-size: 11.5px; color: #aab4c0; font-weight: 400; margin-top: 2px; }
+  .sealbtn.sel { border-color: #e8c268; background: #413d2c; color: #f3dfa4; }
+  .sealbtn.sel .pts { color: #e8c268; }
+  table.stand { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  table.stand th {
+    text-align: left; color: #aab4c0; font-size: 11.5px; letter-spacing: .8px;
+    text-transform: uppercase; padding: 6px 6px; border-bottom: 1px solid #454e5c;
+  }
+  table.stand td { padding: 8px 6px; border-bottom: 1px solid #414a58; }
+  table.stand tr:last-child td { border-bottom: none; }
+  table.stand td.nm { font-weight: 700; color: #e8c268; }
+  table.stand td.num, table.stand th.num { text-align: right; }
+  .rules p { margin-bottom: 10px; }
+  .rules h3 {
+    font-size: 13px; letter-spacing: 1px; color: #e8c268;
+    text-transform: uppercase; margin: 14px 0 6px;
+  }
+  .rules h3:first-of-type { margin-top: 2px; }
+  .rules ul { margin: 0 0 10px 18px; }
+  .rules li { margin-bottom: 4px; }
+  .rules b { color: #f3dfa4; }
+  .empty { color: #8b95a1; font-size: 14px; }
+  .mycall { padding: 9px 0; border-bottom: 1px solid #414a58; font-size: 14.5px; }
+  .mycall:last-child { border-bottom: none; }
+  .mycall .d { font-weight: 700; }
+  .mycall .r { color: #aab4c0; font-size: 13px; display: block; margin-top: 2px; }
+  .mycall .r b { color: #eef1f5; }
+  .hidden { display: none; }
+  footer { text-align: center; color: #7e8894; font-size: 12px; margin-top: 18px; }
+  footer a { color: #aab4c0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Players Board</h1>
+    <div class="sub">Ball Reader · call what the message will do · <a href="ball-reader.html">Back to the Reader</a></div>
+  </header>
+  <p class="fineprint">The Reader reads, it does not predict. Before the draw, call what the message will do. Free to play, points only.</p>
+
+  <div class="card">
+    <h2>The Chains</h2>
+    <div class="chain-strip">
+      <div class="chain-box">
+        <div class="lbl">Drawn Chain</div>
+        <div class="msg" id="drawnMsg">Message #1</div>
+        <div class="st open" id="drawnSt">Open</div>
+      </div>
+      <div class="chain-box">
+        <div class="lbl">Sorted Chain</div>
+        <div class="msg" id="sortedMsg">Message #1</div>
+        <div class="st open" id="sortedSt">Open</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="accountCard">
+    <h2>Sign Up / Sign In</h2>
+    <div id="signedOut">
+      <label class="f" for="inName">Your @name</label>
+      <input type="text" id="inName" placeholder="@YourName" autocomplete="username">
+      <label class="f" for="inEmail">Email</label>
+      <input type="email" id="inEmail" placeholder="you@example.com" autocomplete="email">
+      <button class="btn-gold" id="btnCode">Email me a sign-in code</button>
+      <div id="codeBlock" class="hidden">
+        <label class="f" for="inCode">6-digit code from the email</label>
+        <input type="text" id="inCode" inputmode="numeric" placeholder="123456">
+        <button class="btn-gold" id="btnVerify">Sign in</button>
+      </div>
+      <div class="msg" id="acctMsg"></div>
+    </div>
+    <div id="signedIn" class="hidden">
+      <div class="who">
+        <span class="name" id="whoName"></span>
+        <button class="btn-plain" id="btnOut">Sign out</button>
+      </div>
+      <div class="msg" id="whoStats"></div>
+    </div>
+  </div>
+
+  <div class="card" id="callCard">
+    <h2>Make Your Call</h2>
+    <p class="call-note" id="callNote">Loading the next draw...</p>
+    <div class="lbl" style="font-size:12px;color:#aab4c0;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;">Chain call: scored on both chains</div>
+    <div class="pickrow">
+      <button class="pickbtn" id="pickClose">CLOSE<span class="pts">10 pts per chain that closes</span></button>
+      <button class="pickbtn" id="pickContinue">CONTINUE<span class="pts">2 pts per chain that stays open</span></button>
+    </div>
+    <div class="lbl" style="font-size:12px;color:#aab4c0;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;">Seal call: which word seals the draw</div>
+    <div class="sealgrid" id="sealGrid"></div>
+    <button class="btn-gold" id="btnSave" disabled>Save my call</button>
+    <div class="msg" id="callMsg"></div>
+  </div>
+
+  <div class="card rules">
+    <h2>How Scoring Works</h2>
+    <p>The Reader reads the draw after it lands. It does not predict. Players never call the numbers. Before the draw, you call what the message will do.</p>
+
+    <h3>The Chain Call: one call, scored twice</h3>
+    <p>Call <b>CLOSE</b> or <b>CONTINUE</b>. Your one call is scored once on the drawn read and once on the sorted read, so it scores on both chains.</p>
+    <ul>
+      <li><b>CONTINUE</b> pays <b>2 points</b> for each chain that stays open.</li>
+      <li><b>CLOSE</b> pays <b>10 points</b> for each chain that closes. A chain closes when a 9 is established at that read's Outcome or at the Seal. Power numbers never close a chain.</li>
+      <li>Best Chain call night: <b>20 points</b>.</li>
+    </ul>
+
+    <h3>The Seal Call</h3>
+    <p>Call which word seals the draw.</p>
+    <ul>
+      <li><b>8 points:</b> Love, Energy, Interrupt, Positive Energy, Create, Flow.</li>
+      <li><b>12 points:</b> Sharing, Self, Complete, Amplified. They seal fewer Powerballs, so they pay more.</li>
+    </ul>
+
+    <h3>Max per draw: 32 points</h3>
+    <p>20 from the Chain call plus 12 from the Seal call is the biggest night a player can have.</p>
+
+    <h3>What the board tracks</h3>
+    <p>The board tracks season points, calls made, Chain calls right, Seal hits, and Close calls right. Standings sort by points, and ties break by Seal hits, then Close calls right. The board shows standings only. Your own calls live under <b>My Calls</b>.</p>
+
+    <h3>Rules of play</h3>
+    <ul>
+      <li>Calls are free. Points only, no money in.</li>
+      <li>One call set per player per draw.</li>
+      <li>Calls lock at <b>7:59 PM Pacific</b> on draw nights: Monday, Wednesday, Saturday. You can change your call any time before the lock, never after.</li>
+      <li>You must be signed up with your @name and verified by email code to make a call. Standings are for verified members only.</li>
+    </ul>
+
+    <h3>Settling</h3>
+    <p>Calls settle from the official numbers after the draw. The sorted half settles the same night. The drawn half settles only when the drawn order is verified from the official drawing video, never from the sorted list, so it can land later. The Seal is the same in both reads, so it settles with the sorted half.</p>
+  </div>
+
+  <div class="card">
+    <h2>Standings</h2>
+    <div id="standingsBox"><p class="empty">Loading standings...</p></div>
+  </div>
+
+  <div class="card hidden" id="myCard">
+    <h2>My Calls</h2>
+    <div id="myCallsBox"><p class="empty">No calls yet.</p></div>
+  </div>
+
+  <footer>BALL READER · Players Board · calls lock 7:59 PM Pacific on draw nights · <a href="ball-reader.html">Ball Reader</a></footer>
+</div>
+
+<script>
+"use strict";
+/* ==== BRAIN_URL: paste the deployed Ball Reader Brain web app URL here ==== */
+var BRAIN_URL = "https://script.google.com/macros/s/AKfycbwnRulGMRbT8VofwjhXcsZsU10PyAQ--qiCjJFxVKzPEQaAMsOdw9nbyhHn9YUXo2QK/exec";
+/* ========================================================================== */
+
+var SEAL_POINTS = {
+  "Love": 8, "Energy": 8, "Interrupt": 8, "Positive Energy": 8,
+  "Create": 8, "Flow": 8,
+  "Sharing": 12, "Self": 12, "Complete": 12, "Amplified": 12
+};
+var LS_KEY = "ballReaderBoard.v1";
+var state = {
+  session: null,        /* { name, token } */
+  board: null,          /* last getBoard payload */
+  chainCall: null,
+  sealCall: null,
+  myCallByDate: {}
+};
+
+/* ---- pure lock math (mirrors the Brain; unit-tested) ---- */
+var BRBoard = (function () {
+  function isDrawDate(dateStr) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
+    if (!m) return false;
+    var dow = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay();
+    return dow === 1 || dow === 3 || dow === 6;
+  }
+  function pacificDstOn(y, mo, d) {
+    function nthSunday(year, month0, n) {
+      var first = new Date(Date.UTC(year, month0, 1)).getUTCDay();
+      return 1 + ((7 - first) % 7) + (n - 1) * 7;
+    }
+    var start = nthSunday(y, 2, 2), end = nthSunday(y, 10, 1);
+    var key = mo * 100 + d;
+    if (mo === 3) return key >= 300 + start;
+    if (mo === 11) return key < 1100 + end;
+    return mo > 3 && mo < 11;
+  }
+  function lockMsFor(dateStr) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var offsetH = pacificDstOn(y, mo, d) ? 7 : 8;
+    return Date.UTC(y, mo - 1, d, 19 + offsetH, 59, 0);
+  }
+  /* Pacific civil date string for an epoch-ms instant, via Intl. */
+  function pacificDateStr(nowMs) {
+    try {
+      var parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles",
+        year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(nowMs));
+      var o = {};
+      parts.forEach(function (x) { o[x.type] = x.value; });
+      return o.year + "-" + o.month + "-" + o.day;
+    } catch (e) {
+      return new Date(nowMs).toISOString().slice(0, 10);
+    }
+  }
+  function nextDraw(nowMs) {
+    var start = pacificDateStr(nowMs);
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(start);
+    for (var i = 0; i < 8; i++) {
+      var dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + i));
+      var s = dt.toISOString().slice(0, 10);
+      if (isDrawDate(s) && lockMsFor(s) > nowMs) return { date: s, lockMs: lockMsFor(s) };
+    }
+    return null;
+  }
+  function isLocked(dateStr, nowMs) { return nowMs >= lockMsFor(dateStr); }
+  return { isDrawDate: isDrawDate, lockMsFor: lockMsFor, pacificDateStr: pacificDateStr,
+    nextDraw: nextDraw, isLocked: isLocked };
+})();
+
+function $(id) { return document.getElementById(id); }
+function brainConfigured() { return BRAIN_URL && BRAIN_URL.indexOf("http") === 0; }
+function brainCall(params) {
+  var qs = Object.keys(params).map(function (k) {
+    return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]);
+  }).join("&");
+  return fetch(BRAIN_URL + (BRAIN_URL.indexOf("?") >= 0 ? "&" : "?") + qs)
+    .then(function (r) { return r.json(); });
+}
+function setMsg(el, text, kind) {
+  el.textContent = text || "";
+  el.className = "msg" + (kind ? " " + kind : "");
+}
+function saveSession() {
+  try {
+    if (state.session) localStorage.setItem(LS_KEY, JSON.stringify(state.session));
+    else localStorage.removeItem(LS_KEY);
+  } catch (e) { /* private mode: session lives in memory only */ }
+}
+function loadSession() {
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (raw) state.session = JSON.parse(raw);
+  } catch (e) { state.session = null; }
+}
+
+function renderChains(chains) {
+  if (!chains) return;
+  $("drawnMsg").textContent = "Message #" + chains.drawn.message;
+  $("sortedMsg").textContent = "Message #" + chains.sorted.message;
+  var d = $("drawnSt"), s = $("sortedSt");
+  d.textContent = chains.drawn.status === "complete" ? "Complete" : "Open";
+  d.className = "st " + (chains.drawn.status === "complete" ? "complete" : "open");
+  s.textContent = chains.sorted.status === "complete" ? "Complete" : "Open";
+  s.className = "st " + (chains.sorted.status === "complete" ? "complete" : "open");
+}
+
+function renderStandings(list) {
+  var box = $("standingsBox");
+  if (!list || !list.length) {
+    box.innerHTML = '<p class="empty">No players on the board yet. Be the first name up.</p>';
+    return;
+  }
+  var html = '<table class="stand"><tr><th>Player</th><th class="num">Points</th>' +
+    '<th class="num">Calls</th><th class="num">Chain right</th><th class="num">Seal hits</th></tr>';
+  list.forEach(function (p) {
+    html += "<tr><td class='nm'>" + escapeHtml(p.name) + "</td><td class='num'>" + p.points +
+      "</td><td class='num'>" + p.callsMade + "</td><td class='num'>" + p.chainRight +
+      "</td><td class='num'>" + p.sealHits + "</td></tr>";
+  });
+  box.innerHTML = html + "</table>";
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+function renderMyCalls(calls) {
+  var box = $("myCallsBox");
+  state.myCallByDate = {};
+  if (!calls || !calls.length) {
+    box.innerHTML = '<p class="empty">No calls yet. Make your first call above.</p>';
+    return;
+  }
+  var html = "";
+  calls.forEach(function (c) {
+    state.myCallByDate[c.drawDate] = c;
+    var result;
+    if (c.settled) {
+      result = "Settled: <b>" + c.pointsEarned + " pts</b>. Drawn chain " +
+        (c.drawnClosed ? "closed" : "stayed open") + ", sorted chain " +
+        (c.sortedClosed ? "closed" : "stayed open") + ", sealed by <b>" +
+        escapeHtml(c.sealWordActual || "?") + "</b>.";
+    } else if (c.drawnSettled) {
+      result = "Drawn half settled. Waiting on the rest.";
+    } else {
+      result = "Waiting for the draw to settle.";
+    }
+    html += '<div class="mycall"><span class="d">' + c.drawDate + "</span>: Chain " +
+      escapeHtml(c.chainCall) + ", Seal " + escapeHtml(c.sealCall) +
+      '<span class="r">' + result + "</span></div>";
+  });
+  box.innerHTML = html;
+}
+
+function renderAccount() {
+  var signed = !!state.session;
+  $("signedOut").className = signed ? "hidden" : "";
+  $("signedIn").className = signed ? "" : "hidden";
+  $("myCard").className = signed ? "card" : "card hidden";
+  if (signed) $("whoName").textContent = state.session.name;
+  updateSaveEnabled();
+}
+
+function currentDraw() {
+  if (state.board && state.board.nextDraw) return state.board.nextDraw;
+  return BRBoard.nextDraw(Date.now());
+}
+function renderCallNote() {
+  var nd = currentDraw();
+  if (!nd) { $("callNote").textContent = "No upcoming draw found."; return; }
+  var locked = BRBoard.isLocked(nd.date, Date.now());
+  var mine = state.myCallByDate[nd.date];
+  var txt = "Next draw: <b>" + nd.date + "</b> (Mon / Wed / Sat). Calls lock at <b>7:59 PM Pacific</b>. " +
+    "You can change your call any time before the lock.";
+  if (locked) txt += " This draw is locked.";
+  if (mine) txt += " Your saved call: <b>" + escapeHtml(mine.chainCall) + "</b> / Seal <b>" + escapeHtml(mine.sealCall) + "</b>.";
+  $("callNote").innerHTML = txt;
+  if (mine && !state.chainCall && !state.sealCall) {
+    state.chainCall = mine.chainCall; state.sealCall = mine.sealCall;
+    markPicks();
+  }
+}
+function markPicks() {
+  $("pickClose").className = "pickbtn" + (state.chainCall === "Close" ? " sel" : "");
+  $("pickContinue").className = "pickbtn" + (state.chainCall === "Continue" ? " sel" : "");
+  var btns = $("sealGrid").children;
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].className = "sealbtn" + (btns[i].getAttribute("data-word") === state.sealCall ? " sel" : "");
+  }
+  updateSaveEnabled();
+}
+function updateSaveEnabled() {
+  var nd = currentDraw();
+  var locked = nd ? BRBoard.isLocked(nd.date, Date.now()) : true;
+  $("btnSave").disabled = !(state.session && state.chainCall && state.sealCall && !locked && brainConfigured());
+}
+
+function buildSealGrid() {
+  var grid = $("sealGrid");
+  Object.keys(SEAL_POINTS).forEach(function (word) {
+    var b = document.createElement("button");
+    b.className = "sealbtn";
+    b.setAttribute("data-word", word);
+    b.innerHTML = escapeHtml(word) + '<span class="pts">' + SEAL_POINTS[word] + " pts</span>";
+    b.addEventListener("click", function () {
+      state.sealCall = word;
+      markPicks();
+    });
+    grid.appendChild(b);
+  });
+}
+
+function loadBoard() {
+  if (!brainConfigured()) {
+    $("standingsBox").innerHTML = '<p class="empty">Standings are unavailable: the board is not connected yet.</p>';
+    $("callNote").textContent = "Calls are unavailable until the board is connected.";
+    $("btnSave").disabled = true;
+    $("btnCode").disabled = true;
+    return;
+  }
+  brainCall({ action: "getBoard" }).then(function (res) {
+    if (!res || !res.ok) throw new Error("bad board");
+    state.board = res;
+    renderChains(res.chains);
+    renderStandings(res.standings);
+    renderCallNote();
+    updateSaveEnabled();
+  }).catch(function () {
+    $("standingsBox").innerHTML = '<p class="empty">Standings are unavailable right now. The Brain did not answer.</p>';
+    setMsg($("callMsg"), "The board could not reach the Brain. Calls are off until it answers.", "err");
+    $("btnSave").disabled = true;
+  });
+}
+function loadMyCalls() {
+  if (!state.session) return;
+  brainCall({ action: "getMyCalls", token: state.session.token }).then(function (res) {
+    if (!res || !res.ok) {
+      /* Token rejected: the session is dead (signed in elsewhere). */
+      state.session = null; saveSession(); renderAccount();
+      setMsg($("acctMsg"), "That session ended. Sign in again.", "err");
+      return;
+    }
+    setMsg($("whoStats"),
+      res.player.points + " points · " + res.player.callsMade + " calls · " +
+      res.player.chainRight + " chain right · " + res.player.sealHits + " seal hits", "");
+    renderMyCalls(res.calls);
+    renderCallNote();
+  }).catch(function () { /* board load already reports Brain trouble */ });
+}
+
+/* ---- wire up ---- */
+buildSealGrid();
+loadSession();
+renderAccount();
+$("pickClose").addEventListener("click", function () { state.chainCall = "Close"; markPicks(); });
+$("pickContinue").addEventListener("click", function () { state.chainCall = "Continue"; markPicks(); });
+
+$("btnCode").addEventListener("click", function () {
+  var name = $("inName").value.trim(), email = $("inEmail").value.trim();
+  if (!name || !email) { setMsg($("acctMsg"), "Enter your @name and email first.", "err"); return; }
+  setMsg($("acctMsg"), "Sending your code...", "");
+  brainCall({ action: "signup", name: name, email: email }).then(function (res) {
+    if (!res.ok) { setMsg($("acctMsg"), res.error || "Signup failed.", "err"); return; }
+    $("codeBlock").className = "";
+    setMsg($("acctMsg"), res.msg || "Code sent. Check your email.", "ok");
+  }).catch(function () { setMsg($("acctMsg"), "The Brain did not answer. Try again in a moment.", "err"); });
+});
+$("btnVerify").addEventListener("click", function () {
+  var name = $("inName").value.trim(), code = $("inCode").value.trim();
+  if (!name || !code) { setMsg($("acctMsg"), "Enter your @name and the 6-digit code.", "err"); return; }
+  brainCall({ action: "verify", name: name, code: code }).then(function (res) {
+    if (!res.ok) { setMsg($("acctMsg"), res.error || "That code did not work.", "err"); return; }
+    state.session = { name: res.name, token: res.token };
+    saveSession(); renderAccount(); loadMyCalls();
+    setMsg($("whoStats"), "Signed in. Make your call for the next draw.", "ok");
+  }).catch(function () { setMsg($("acctMsg"), "The Brain did not answer. Try again in a moment.", "err"); });
+});
+$("btnOut").addEventListener("click", function () {
+  state.session = null; saveSession(); renderAccount();
+  $("myCallsBox").innerHTML = '<p class="empty">No calls yet.</p>';
+});
+$("btnSave").addEventListener("click", function () {
+  var nd = currentDraw();
+  if (!nd || !state.session) return;
+  if (BRBoard.isLocked(nd.date, Date.now())) {
+    setMsg($("callMsg"), "That draw locked at 7:59 PM Pacific. No late calls.", "err");
+    return;
+  }
+  setMsg($("callMsg"), "Saving your call...", "");
+  brainCall({ action: "saveCall", token: state.session.token, drawDate: nd.date,
+    chainCall: state.chainCall, sealCall: state.sealCall }).then(function (res) {
+    if (!res.ok) { setMsg($("callMsg"), res.error || "Save failed.", "err"); return; }
+    setMsg($("callMsg"), "Call saved for " + nd.date + ": " + state.chainCall + " / Seal " +
+      state.sealCall + ". You can change it until 7:59 PM Pacific.", "ok");
+    loadMyCalls(); loadBoard();
+  }).catch(function () { setMsg($("callMsg"), "The Brain did not answer. Your call was not saved.", "err"); });
+});
+
+loadBoard();
+if (state.session) loadMyCalls();
+</script>
+</body>
+</html>
