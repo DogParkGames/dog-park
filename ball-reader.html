@@ -123,7 +123,35 @@
     background: #2b3038; border: 1px solid #454e5c; color: #c6cdd6; font-size: 14px;
   }
   .chain-line.closed { border-color: #8fd18a; color: #cdeacb; }
+  .tag {
+    display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 1px;
+    border-radius: 999px; padding: 2px 8px; margin-left: 7px; vertical-align: 2px;
+  }
+  .tag.prime { background: #3d5a80; color: #d7e7fa; }
+  .tag.power { background: #e8c268; color: #22262d; }
+  .resonance-line {
+    margin-top: 12px; padding: 11px 12px; border-radius: 10px;
+    background: #2b3038; border: 1px solid #3d5a80; color: #d7e7fa; font-size: 14.5px;
+  }
+  .resonance-line b { color: #ffffff; letter-spacing: .6px; }
   .log-empty { color: #8b95a1; font-size: 14px; }
+  .method ol { list-style: none; counter-reset: step; }
+  .method li { counter-increment: step; padding: 10px 0 10px 0; border-bottom: 1px solid #414a58; font-size: 14.5px; color: #c6cdd6; }
+  .method li:last-child { border-bottom: none; }
+  .method li::before {
+    content: counter(step);
+    display: inline-block; min-width: 22px; height: 22px; line-height: 22px;
+    text-align: center; border-radius: 50%; background: #e8c268; color: #22262d;
+    font-weight: 800; font-size: 12.5px; margin-right: 9px; vertical-align: 1px;
+  }
+  .method li b.step-name { color: #e8c268; letter-spacing: .8px; font-size: 13px; text-transform: uppercase; }
+  .method li .q { color: #f3dfa4; font-style: italic; }
+  .method .example {
+    margin-top: 12px; padding: 12px; border-radius: 10px;
+    background: #2b3038; border: 1px solid #e8c268; font-size: 14.5px; color: #c6cdd6;
+  }
+  .method .example .ex-title { color: #e8c268; font-weight: 700; letter-spacing: .8px; font-size: 13px; text-transform: uppercase; display: block; margin-bottom: 6px; }
+  .method .example .ex-core { color: #ffffff; font-family: Georgia, "Times New Roman", serif; font-size: 16px; display: block; margin-top: 8px; }
   footer { text-align: center; color: #7e8894; font-size: 12px; padding-top: 8px; letter-spacing: .4px; }
 </style>
 </head>
@@ -136,6 +164,9 @@
   </header>
   <p class="fineprint">A reading system: the draw is read after it lands. It does not predict draws.</p>
   <p class="chain-note">Readings chain into one message until a <b>9</b> is established at the Outcome or the Seal. Then a new message begins.</p>
+  <p class="chain-note"><b>Power numbers</b> 11, 22, 33, 44, 55, 66 do not reduce: they read Amplified, at full strength.</p>
+  <p class="chain-note"><b>Primes</b> are indivisible: a prime ball stands alone and never merges.</p>
+  <p class="chain-note">Balls sharing the same root are one harmonic family: two or more strike <b>Resonance</b>, and that word carries the draw.</p>
 
   <div class="card">
     <h2>Enter the Draw</h2>
@@ -159,6 +190,28 @@
     <div class="lexicon" id="lexicon"></div>
   </div>
 
+  <div class="card method">
+    <h2>The Reading Method</h2>
+    <ol>
+      <li><b class="step-name">The Words:</b> every digit is a word: 1 Love, 2 Sharing, 3 Energy, 4 Self, 5 Interrupt, 6 Positive Energy, 7 Create, 8 Flow, 9 Complete, 0 Nothing.</li>
+      <li><b class="step-name">Read Each Ball Twice:</b> first the digit stream, digit by digit in order (27 reads Sharing, Create; 0 is never skipped, it reads Nothing, a pause). Then the root: add the digits down to one number (27 = 9, Complete). The root is the ball's headline word.</li>
+      <li><b class="step-name">Positions:</b> the five white balls in the order drawn are The Start, The Turn, The Middle, The Cost, The Outcome. The Powerball is The Seal, the closing word of the message.</li>
+      <li><b class="step-name">The Seal:</b> Seal root 5: <span class="q">"The seal interrupts: nothing after this is owed."</span> Seal root 9: <span class="q">"The seal completes the message."</span> Any other root: <span class="q">"The seal sets the word."</span></li>
+      <li><b class="step-name">Power Numbers:</b> 11, 22, 33, 44, 55, 66 do not reduce. They read as the digit word Amplified (44 = Self Amplified) and stand outside the root chain: a power Outcome or Seal never establishes a 9.</li>
+      <li><b class="step-name">Primes:</b> 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67 are indivisible. A prime stands alone, tagged PRIME, and never joins resonance. 11 is both prime and power.</li>
+      <li><b class="step-name">Resonance:</b> the nine roots are harmonic families. When two or more plain white balls (not prime, not power) share a root, that is RESONANCE, and that word carries the draw.</li>
+      <li><b class="step-name">The Chain:</b> readings link into one continuing message across draws. A message closes only when a 9 is established: the Outcome roots to 9, or the Seal roots to 9. The next draw after a 9 always starts a new message.</li>
+      <li><b class="step-name">Order Matters:</b> a reading uses the order the balls were drawn. Published results are often sorted smallest to largest; a sorted reading must say so.</li>
+      <li><b class="step-name">What This Is:</b> a reading system. The draw is read after it lands. It does not predict draws.</li>
+    </ol>
+    <div class="example">
+      <span class="ex-title">Worked Example</span>
+      Draw 5, 8, 15, 27, 44, Powerball 5 reads: Start Interrupt (prime), Turn Flow, Middle root 6 Positive Energy, Cost root 9 Complete, Outcome power 44 Self Amplified, Seal Interrupt.
+      <span class="ex-core">"Interrupt, Flow, Positive Energy, Complete, Self Amplified, sealed by Interrupt"</span>
+      Message stays open: no 9 established at Outcome or Seal.
+    </div>
+  </div>
+
   <div class="card">
     <div class="log-head">
       <h2>Reading Log</h2>
@@ -167,7 +220,7 @@
     <div id="logList"></div>
   </div>
 
-  <footer>BALL READER · Build BR2 · readings saved on this device only</footer>
+  <footer>BALL READER · Build BR3 · readings saved on this device only</footer>
 </div>
 
 <script>
@@ -191,10 +244,29 @@
   var LOG_KEY = "ballReaderLog.v1";
   var CHAIN_KEY = "ballReaderChain.v1";
 
+  // POWER NUMBERS (Shane, 2026-12-19): 11, 22, 33, 44, 55, 66 do NOT reduce.
+  // They read "<digit word> Amplified" in the root slot and the core sentence,
+  // stand outside the root chain (a power Outcome or Seal never establishes
+  // a 9), and cannot join resonance.
+  var POWER = { 11: true, 22: true, 33: true, 44: true, 55: true, 66: true };
+
+  // PRIMES (Shane, 2026-12-19): indivisible. A prime reduces normally for its
+  // root (except 11, which is power) but NEVER joins resonance. 11 is both
+  // PRIME and POWER.
+  var PRIMES = {};
+  [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67]
+    .forEach(function (p) { PRIMES[p] = true; });
+
+  function isPower(n) { return !!POWER[n]; }
+  function isPrime(n) { return !!PRIMES[n]; }
+  function amplifiedWord(n) { return WORDS[Number(String(n).charAt(0))] + " Amplified"; }
+
   // CHAIN RULE (Shane, 2026-12-19): readings chain into one continuing MESSAGE
   // across draws. A 9 is ESTABLISHED when the Outcome (5th white ball) roots
   // to 9 OR the Seal (Powerball) roots to 9. The draw that establishes a 9
   // CLOSES the current message; the next draw starts a NEW message.
+  // Power balls stand outside the root chain: their root is null here, so a
+  // power Outcome or power Seal can never establish a 9.
   function loadChain() {
     try {
       var raw = localStorage.getItem(CHAIN_KEY);
@@ -238,19 +310,38 @@
 
   function readDraw(whites, pb) {
     var lines = whites.map(function (n, i) {
-      var r = rootOf(n);
+      var power = isPower(n);
+      var r = power ? null : rootOf(n);
+      var word = power ? amplifiedWord(n) : WORDS[r];
       return {
         position: POSITIONS[i],
         number: n,
         stream: digitStream(n),
         root: r,
-        rootWord: WORDS[r]
+        rootWord: word,
+        power: power,
+        prime: isPrime(n)
       };
     });
-    var sealRoot = rootOf(pb);
-    var sealWord = WORDS[sealRoot];
+    // RESONANCE (harmonics): 2 or more plain balls (non-prime, non-power)
+    // sharing the same root. White balls only; the Seal never counts.
+    var rootCounts = {};
+    lines.forEach(function (l) {
+      if (!l.power && !l.prime) { rootCounts[l.root] = (rootCounts[l.root] || 0) + 1; }
+    });
+    var resonance = [];
+    Object.keys(rootCounts).forEach(function (k) {
+      if (rootCounts[k] >= 2) { resonance.push({ root: Number(k), word: WORDS[Number(k)], count: rootCounts[k] }); }
+    });
+    resonance.sort(function (a, b) { return a.root - b.root; });
+
+    var sealPower = isPower(pb);
+    var sealRoot = sealPower ? null : rootOf(pb);
+    var sealWord = sealPower ? amplifiedWord(pb) : WORDS[sealRoot];
     var sealLine;
-    if (sealRoot === 5) {
+    if (sealPower) {
+      sealLine = "The seal sets the word: " + sealWord + ".";
+    } else if (sealRoot === 5) {
       sealLine = "The seal interrupts: nothing after this is owed.";
     } else if (sealRoot === 9) {
       sealLine = "The seal completes the message.";
@@ -258,7 +349,11 @@
       sealLine = "The seal sets the word: " + sealWord + ".";
     }
     var core = lines.map(function (l) { return l.rootWord; }).join(", ") + " — sealed by " + sealWord + ".";
-    return { lines: lines, sealNumber: pb, sealRoot: sealRoot, sealWord: sealWord, sealLine: sealLine, core: core };
+    return {
+      lines: lines, resonance: resonance,
+      sealNumber: pb, sealRoot: sealRoot, sealWord: sealWord, sealLine: sealLine,
+      sealPower: sealPower, sealPrime: isPrime(pb), core: core
+    };
   }
 
   function esc(s) {
@@ -279,11 +374,24 @@
       html += '<span class="msg-tag">Message #' + chainInfo.message + "</span>";
     }
     r.lines.forEach(function (l) {
+      var rootPart = l.power
+        ? "— power " + l.number + ", <b>" + l.rootWord + "</b>."
+        : "— root " + l.root + ", <b>" + l.rootWord + "</b>.";
+      var tags = "";
+      if (l.prime) { tags += '<span class="tag prime">PRIME</span>'; }
+      if (l.power) { tags += '<span class="tag power">POWER</span>'; }
       html += '<div class="ball-line"><span class="pos">' + l.position + ":</span> " +
         '<span class="stream">' + l.stream.join(", ") + "</span> " +
-        '<span class="root">— root ' + l.root + ", <b>" + l.rootWord + "</b>.</span></div>";
+        '<span class="root">' + rootPart + "</span>" + tags + "</div>";
     });
-    html += '<div class="seal-line' + (r.sealRoot === 5 ? " interrupt" : "") + '">The Seal (' + pb + "): " + esc(r.sealLine) + "</div>";
+    r.resonance.forEach(function (res) {
+      html += '<div class="resonance-line"><b>RESONANCE: ' + res.word + " x" + res.count + "</b> — " +
+        res.word + " carries this draw.</div>";
+    });
+    var sealTags = "";
+    if (r.sealPrime) { sealTags += '<span class="tag prime">PRIME</span>'; }
+    if (r.sealPower) { sealTags += '<span class="tag power">POWER</span>'; }
+    html += '<div class="seal-line' + (r.sealRoot === 5 ? " interrupt" : "") + '">The Seal (' + pb + "): " + esc(r.sealLine) + sealTags + "</div>";
     html += '<div class="core"><span class="lbl">Core Sentence</span>' + esc(r.core) + "</div>";
     if (chainInfo && typeof chainInfo.message === "number") {
       html += '<div class="chain-line' + (chainInfo.closed ? " closed" : "") + '">' +
@@ -448,7 +556,7 @@
   renderLog();
 
   // Exposed for testing only; harmless in production.
-  window.BallReader = { readDraw: readDraw, rootOf: rootOf, digitStream: digitStream, loadChain: loadChain, establishesNine: establishesNine };
+  window.BallReader = { readDraw: readDraw, rootOf: rootOf, digitStream: digitStream, loadChain: loadChain, establishesNine: establishesNine, isPower: isPower, isPrime: isPrime };
 })();
 </script>
 </body>
