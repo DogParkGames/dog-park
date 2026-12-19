@@ -67,6 +67,10 @@
   .btn-read:active { background: #d4af4e; }
   .btn-example { width: 100%; background: #454e5c; color: #eef1f5; font-size: 14.5px; }
   .btn-example:active { background: #525c6b; }
+  .btn-refresh { width: 100%; background: #3d5a80; color: #eef1f5; font-size: 15px; margin-top: 10px; }
+  .btn-refresh:active { background: #35506f; }
+  .load-status { color: #aab4c0; font-size: 13px; margin-bottom: 12px; min-height: 18px; }
+  .order-line { color: #8b95a1; font-size: 12.5px; font-style: italic; margin: -4px 0 8px; }
   .btn-clear { background: #454e5c; color: #eef1f5; font-size: 13.5px; min-height: 40px; padding: 7px 14px; }
   .reading-card { border-left: 5px solid #e8c268; }
   .reading-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
@@ -178,9 +182,11 @@
       <div class="ballfield"><label for="w5">Ball 5</label><input id="w5" type="number" inputmode="numeric" min="1" max="69"></div>
       <div class="ballfield pb"><label for="pb">Power</label><input id="pb" type="number" inputmode="numeric" min="1" max="26"></div>
     </div>
+    <p class="load-status" id="loadStatus">Loading the latest draw...</p>
     <div class="error" id="errorBox"></div>
     <button class="btn-read" id="readBtn">READ THE DRAW</button>
-    <button class="btn-example" id="exampleBtn">Use example draw: 5 · 8 · 15 · 27 · 44 · Powerball 5</button>
+    <button class="btn-example" id="exampleBtn">Use last real draw (Dec 16)</button>
+    <button class="btn-refresh" id="refreshBtn">REFRESH LATEST DRAW</button>
   </div>
 
   <div id="readings"></div>
@@ -206,8 +212,8 @@
     </ol>
     <div class="example">
       <span class="ex-title">Worked Example</span>
-      Draw 5, 8, 15, 27, 44, Powerball 5 reads: Start Interrupt (prime), Turn Flow, Middle root 6 Positive Energy, Cost root 9 Complete, Outcome power 44 Self Amplified, Seal Interrupt.
-      <span class="ex-core">"Interrupt, Flow, Positive Energy, Complete, Self Amplified, sealed by Interrupt"</span>
+      The last real draw, Dec 16, 2026: 1, 12, 15, 28, 67, Powerball 16, in published sorted order. Start 1: Love, root 1 Love. Turn 12: stream Love, Sharing, root 3 Energy. Middle 15: stream Love, Interrupt, root 6 Positive Energy. Cost 28: stream Sharing, Flow, root 1 Love. Outcome 67: stream Positive Energy, Create, root 4 Self, PRIME. Seal 16: stream Love, Positive Energy, root 7 Create: "The seal sets the word: Create." RESONANCE: Love x2, Love carries this draw.
+      <span class="ex-core">"Love, Energy, Positive Energy, Love, Self — sealed by Create."</span>
       Message stays open: no 9 established at Outcome or Seal.
     </div>
   </div>
@@ -220,7 +226,7 @@
     <div id="logList"></div>
   </div>
 
-  <footer>BALL READER · Build BR3 · readings saved on this device only</footer>
+  <footer>BALL READER · Build BR4 · readings saved on this device only</footer>
 </div>
 
 <script>
@@ -364,12 +370,15 @@
     return whites.join(" · ") + ' · <span class="pb">PB ' + pb + "</span>";
   }
 
-  function renderReading(whites, pb, whenText, chainInfo) {
+  function renderReading(whites, pb, whenText, chainInfo, orderNote) {
     var r = readDraw(whites, pb);
     var card = document.createElement("div");
     card.className = "card reading-card";
     var html = '<div class="reading-head"><span class="draw">' + drawText(whites, pb) + '</span>' +
       (whenText ? '<span class="when">' + esc(whenText) + "</span>" : "") + "</div>";
+    if (orderNote) {
+      html += '<div class="order-line">' + esc(orderNote) + "</div>";
+    }
     if (chainInfo && typeof chainInfo.message === "number") {
       html += '<span class="msg-tag">Message #' + chainInfo.message + "</span>";
     }
@@ -485,7 +494,7 @@
     return n;
   }
 
-  function doRead(save) {
+  function doRead(save, source) {
     clearError();
     var ids = ["w1", "w2", "w3", "w4", "w5"];
     var whites = [];
@@ -517,7 +526,7 @@
       if (closed) { chain.currentMessage = msgNum + 1; }
       saveChain(chain);
     }
-    var r = renderReading(whites, pb, when, chainInfo);
+    var r = renderReading(whites, pb, when, chainInfo, source === "auto" ? "(published sorted order)" : null);
     if (save) {
       var log = loadLog();
       log.unshift({ when: when, whites: whites, pb: pb, core: r.core, message: chainInfo.message, closed: closed });
@@ -538,13 +547,13 @@
   document.getElementById("readBtn").addEventListener("click", function () { doRead(true); });
 
   document.getElementById("exampleBtn").addEventListener("click", function () {
-    document.getElementById("w1").value = "5";
-    document.getElementById("w2").value = "8";
+    document.getElementById("w1").value = "1";
+    document.getElementById("w2").value = "12";
     document.getElementById("w3").value = "15";
-    document.getElementById("w4").value = "27";
-    document.getElementById("w5").value = "44";
-    document.getElementById("pb").value = "5";
-    doRead(true);
+    document.getElementById("w4").value = "28";
+    document.getElementById("w5").value = "67";
+    document.getElementById("pb").value = "16";
+    doRead(true, "auto");
   });
 
   document.getElementById("clearLogBtn").addEventListener("click", function () {
@@ -553,10 +562,98 @@
     renderLog();
   });
 
+  // AUTO REFRESH (BR4): pull the latest posted Powerball draw from the New
+  // York Open Data Socrata API (public, CORS-enabled). The API's
+  // winning_numbers are in PUBLISHED SORTED ORDER (smallest to largest),
+  // not draw order, and every auto-loaded reading says so. A failed fetch
+  // never breaks the page: manual entry keeps working exactly as before.
+  // No timer polling: fetch runs on page load and on REFRESH taps only.
+  var API_URL = "https://data.ny.gov/resource/d6yy-54nr.json?$limit=1&$order=draw_date%20DESC";
+  var lastAutoKey = null;
+
+  function setLoadStatus(msg) {
+    var el = document.getElementById("loadStatus");
+    if (el) { el.textContent = msg; }
+  }
+
+  function autoLoadFailed() {
+    setLoadStatus("Auto-load unavailable, enter the draw by hand.");
+  }
+
+  function formatDrawDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+    if (!m) { return String(iso || ""); }
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return months[Number(m[2]) - 1] + " " + Number(m[3]) + ", " + m[1];
+  }
+
+  function parseWinning(str) {
+    var parts = String(str || "").trim().split(/\s+/).filter(function (s) { return s !== ""; });
+    if (parts.length !== 6) { return null; }
+    var nums = parts.map(function (s) { return Number(s); });
+    for (var i = 0; i < nums.length; i++) {
+      if (!isFinite(nums[i]) || Math.floor(nums[i]) !== nums[i]) { return null; }
+    }
+    var whites = nums.slice(0, 5);
+    var pb = nums[5];
+    var seen = {};
+    for (var j = 0; j < whites.length; j++) {
+      if (whites[j] < 1 || whites[j] > 69 || seen[whites[j]]) { return null; }
+      seen[whites[j]] = true;
+    }
+    if (pb < 1 || pb > 26) { return null; }
+    return { whites: whites, pb: pb };
+  }
+
+  function autoLoad(isRefresh) {
+    setLoadStatus("Loading the latest draw...");
+    var p;
+    try {
+      p = fetch(API_URL);
+    } catch (e) {
+      autoLoadFailed();
+      return Promise.resolve(false);
+    }
+    return Promise.resolve(p).then(function (res) {
+      if (!res || !res.ok) { throw new Error("bad response"); }
+      return res.json();
+    }).then(function (data) {
+      if (!Array.isArray(data) || !data.length) { throw new Error("no data"); }
+      var rec = data[0];
+      var parsed = parseWinning(rec.winning_numbers);
+      if (!parsed) { throw new Error("bad numbers"); }
+      var key = String(rec.draw_date) + "|" + String(rec.winning_numbers);
+      var dateText = formatDrawDate(rec.draw_date);
+      if (isRefresh && lastAutoKey === key) {
+        var t = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+        setLoadStatus("Latest draw already loaded: " + dateText + " (published sorted order). Checked " + t + ".");
+        return false;
+      }
+      lastAutoKey = key;
+      document.getElementById("w1").value = String(parsed.whites[0]);
+      document.getElementById("w2").value = String(parsed.whites[1]);
+      document.getElementById("w3").value = String(parsed.whites[2]);
+      document.getElementById("w4").value = String(parsed.whites[3]);
+      document.getElementById("w5").value = String(parsed.whites[4]);
+      document.getElementById("pb").value = String(parsed.pb);
+      setLoadStatus("Latest draw auto-loaded: " + dateText + " (published sorted order). Published numbers are sorted smallest to largest, not the order drawn.");
+      doRead(true, "auto");
+      return true;
+    }).catch(function () {
+      autoLoadFailed();
+      return false;
+    });
+  }
+
+  document.getElementById("refreshBtn").addEventListener("click", function () { autoLoad(true); });
+
   renderLog();
 
   // Exposed for testing only; harmless in production.
-  window.BallReader = { readDraw: readDraw, rootOf: rootOf, digitStream: digitStream, loadChain: loadChain, establishesNine: establishesNine, isPower: isPower, isPrime: isPrime };
+  window.BallReader = { readDraw: readDraw, rootOf: rootOf, digitStream: digitStream, loadChain: loadChain, establishesNine: establishesNine, isPower: isPower, isPrime: isPrime, autoLoad: autoLoad, getLastAutoKey: function () { return lastAutoKey; } };
+
+  // Auto-load the latest posted draw on page load.
+  autoLoad(false);
 })();
 </script>
 </body>
