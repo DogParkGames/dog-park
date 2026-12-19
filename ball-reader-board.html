@@ -48,6 +48,7 @@
   .chain-box .st { font-size: 12.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
   .chain-box .st.open { color: #e8c268; }
   .chain-box .st.complete { color: #8fd18a; }
+  .chain-box .dist { font-size: 11.5px; color: #8b95a1; margin-top: 4px; }
   label.f { display: block; font-size: 12px; color: #aab4c0; letter-spacing: .6px; text-transform: uppercase; margin: 10px 0 5px; }
   input[type="text"], input[type="email"] {
     width: 100%; min-height: 48px; padding: 10px 12px; font: inherit;
@@ -108,6 +109,35 @@
   .mycall .d { font-weight: 700; }
   .mycall .r { color: #aab4c0; font-size: 13px; display: block; margin-top: 2px; }
   .mycall .r b { color: #eef1f5; }
+  .msgcard {
+    background: #2b3038; border: 1px solid #454e5c; border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 10px;
+  }
+  .msgcard:last-child { margin-bottom: 0; }
+  .msgcard .mtitle { font-size: 15.5px; font-weight: 700; color: #eef1f5; }
+  .msgcard .mtitle .st { font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; margin-left: 6px; }
+  .msgcard .mtitle .st.open { color: #e8c268; }
+  .msgcard .mtitle .st.complete { color: #8fd18a; }
+  .msgcard .mdist { font-size: 12px; color: #8b95a1; margin: 2px 0 8px; }
+  .steps { list-style: none; counter-reset: step; }
+  .steps li {
+    counter-increment: step; position: relative;
+    padding: 8px 0 8px 34px; border-bottom: 1px solid #414a58; font-size: 14.5px;
+  }
+  .steps li:last-child { border-bottom: none; }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 8px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #454e5c; color: #eef1f5; font-size: 13px; font-weight: 700;
+    text-align: center; line-height: 24px;
+  }
+  .steps .dwhen { font-weight: 700; color: #e8c268; }
+  .steps .dnums { display: block; font-weight: 700; margin-top: 1px; }
+  .steps .dcore { display: block; color: #aab4c0; font-size: 13.5px; margin-top: 1px; }
+  .pathline { font-size: 14.5px; color: #c6cdd6; margin-top: 8px; }
+  .pathline .plbl { font-size: 11.5px; letter-spacing: 1px; color: #aab4c0; text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .pathline ol { margin: 0 0 0 20px; }
+  .pathline li { margin-bottom: 3px; }
   .hidden { display: none; }
   footer { text-align: center; color: #7e8894; font-size: 12px; margin-top: 18px; }
   footer a { color: #aab4c0; }
@@ -125,16 +155,24 @@
     <h2>The Chains</h2>
     <div class="chain-strip">
       <div class="chain-box">
-        <div class="lbl">Drawn Chain</div>
+        <div class="lbl">Drawn Message</div>
         <div class="msg" id="drawnMsg">Message #1</div>
         <div class="st open" id="drawnSt">Open</div>
+        <div class="dist">balls in the order they came out</div>
       </div>
       <div class="chain-box">
-        <div class="lbl">Sorted Chain</div>
+        <div class="lbl">Picked Message</div>
         <div class="msg" id="sortedMsg">Message #1</div>
         <div class="st open" id="sortedSt">Open</div>
+        <div class="dist">balls in published order, smallest to largest</div>
       </div>
     </div>
+  </div>
+
+  <div class="card">
+    <h2>Open Messages</h2>
+    <div id="openDrawnBox"><p class="empty">Loading the Drawn Message...</p></div>
+    <div id="openPickedBox"><p class="empty">Loading the Picked Message...</p></div>
   </div>
 
   <div class="card" id="accountCard">
@@ -164,10 +202,10 @@
   <div class="card" id="callCard">
     <h2>Make Your Call</h2>
     <p class="call-note" id="callNote">Loading the next draw...</p>
-    <div class="lbl" style="font-size:12px;color:#aab4c0;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;">Chain call: scored on both chains</div>
+    <div class="lbl" style="font-size:12px;color:#aab4c0;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;">Chain call: scored on both messages</div>
     <div class="pickrow">
-      <button class="pickbtn" id="pickClose">CLOSE<span class="pts">10 pts per chain that closes</span></button>
-      <button class="pickbtn" id="pickContinue">CONTINUE<span class="pts">2 pts per chain that stays open</span></button>
+      <button class="pickbtn" id="pickClose">CLOSE<span class="pts">10 pts per message that closes</span></button>
+      <button class="pickbtn" id="pickContinue">CONTINUE<span class="pts">2 pts per message that stays open</span></button>
     </div>
     <div class="lbl" style="font-size:12px;color:#aab4c0;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;">Seal call: which word seals the draw</div>
     <div class="sealgrid" id="sealGrid"></div>
@@ -180,10 +218,10 @@
     <p>The Reader reads the draw after it lands. It does not predict. Players never call the numbers. Before the draw, you call what the message will do.</p>
 
     <h3>The Chain Call: one call, scored twice</h3>
-    <p>Call <b>CLOSE</b> or <b>CONTINUE</b>. Your one call is scored once on the drawn read and once on the sorted read, so it scores on both chains.</p>
+    <p>Call <b>CLOSE</b> or <b>CONTINUE</b>. Your one call is scored once on the Drawn Message (balls in the order they came out) and once on the Picked Message (balls in published order, smallest to largest), so it scores on both messages.</p>
     <ul>
-      <li><b>CONTINUE</b> pays <b>2 points</b> for each chain that stays open.</li>
-      <li><b>CLOSE</b> pays <b>10 points</b> for each chain that closes. A chain closes when a 9 is established at that read's Outcome or at the Seal. Power numbers never close a chain.</li>
+      <li><b>CONTINUE</b> pays <b>2 points</b> for each message that stays open.</li>
+      <li><b>CLOSE</b> pays <b>10 points</b> for each message that closes. A message closes when a 9 is established at that read's Outcome or at the Seal. Power numbers never close a message.</li>
       <li>Best Chain call night: <b>20 points</b>.</li>
     </ul>
 
@@ -209,12 +247,17 @@
     </ul>
 
     <h3>Settling</h3>
-    <p>Calls settle from the official numbers after the draw. The sorted half settles the same night. The drawn half settles only when the drawn order is verified from the official drawing video, never from the sorted list, so it can land later. The Seal is the same in both reads, so it settles with the sorted half.</p>
+    <p>Calls settle from the official numbers after the draw. The Picked half settles the same night. The Drawn half settles only when the drawn order is verified from the official drawing video, never from the published list, so it can land later. The Seal is the same in both messages, so it settles with the Picked half.</p>
   </div>
 
   <div class="card">
     <h2>Standings</h2>
     <div id="standingsBox"><p class="empty">Loading standings...</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Completed Messages</h2>
+    <div id="completedBox"><p class="empty">Loading completed messages...</p></div>
   </div>
 
   <div class="card hidden" id="myCard">
@@ -335,6 +378,63 @@ function renderChains(chains) {
   s.className = "st " + (chains.sorted.status === "complete" ? "complete" : "open");
 }
 
+var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function fmtDate(dateStr) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
+  if (!m) return String(dateStr || "");
+  return MONTHS[+m[2] - 1] + " " + (+m[3]) + ", " + m[1];
+}
+function stepsHtml(draws) {
+  var html = '<ol class="steps">';
+  draws.forEach(function (d) {
+    html += '<li><span class="dwhen">' + escapeHtml(fmtDate(d.date)) + '</span>' +
+      '<span class="dnums">' + escapeHtml(d.numbers) + '</span>' +
+      '<span class="dcore">' + escapeHtml(d.core) + '</span></li>';
+  });
+  return html + "</ol>";
+}
+function renderOpenMessages(openMessages) {
+  var om = openMessages || {};
+  [["drawn", "Drawn Message", "balls in the order they came out", "openDrawnBox"],
+   ["picked", "Picked Message", "balls in published order, smallest to largest", "openPickedBox"]
+  ].forEach(function (cfg) {
+    var box = $(cfg[3]);
+    var msg = om[cfg[0]];
+    if (!msg) { box.innerHTML = '<p class="empty">Message state unavailable.</p>'; return; }
+    var head = '<div class="msgcard"><div class="mtitle">' + cfg[1] + " #" + msg.no +
+      '<span class="st open">Open</span></div><div class="mdist">' + cfg[2] + '</div>';
+    if (!msg.draws || !msg.draws.length) {
+      box.innerHTML = head + '<p class="empty">No draws yet in this message.</p></div>';
+    } else {
+      box.innerHTML = head + stepsHtml(msg.draws) + "</div>";
+    }
+  });
+}
+function renderCompletedMessages(list) {
+  var box = $("completedBox");
+  if (!list || !list.length) {
+    box.innerHTML = '<p class="empty">No completed messages yet. The first one closes when a 9 lands at an Outcome or the Seal.</p>';
+    return;
+  }
+  var html = "";
+  list.forEach(function (m) {
+    var name = m.chain === "drawn" ? "Drawn Message" : "Picked Message";
+    html += '<div class="msgcard"><div class="mtitle">' + name + " #" + m.no +
+      '<span class="st complete">Complete</span></div>' +
+      '<div class="mdist">Closed ' + escapeHtml(fmtDate(m.closedDate)) + " · " +
+      m.draws.length + (m.draws.length === 1 ? " draw" : " draws") +
+      " in the sequence below</div>";
+    if (m.draws && m.draws.length) {
+      html += stepsHtml(m.draws);
+      html += '<div class="pathline"><span class="plbl">The Path</span><ol>';
+      m.draws.forEach(function (d) { html += "<li>" + escapeHtml(d.core) + "</li>"; });
+      html += "</ol></div>";
+    }
+    html += "</div>";
+  });
+  box.innerHTML = html;
+}
+
 function renderStandings(list) {
   var box = $("standingsBox");
   if (!list || !list.length) {
@@ -368,8 +468,8 @@ function renderMyCalls(calls) {
     state.myCallByDate[c.drawDate] = c;
     var result;
     if (c.settled) {
-      result = "Settled: <b>" + c.pointsEarned + " pts</b>. Drawn chain " +
-        (c.drawnClosed ? "closed" : "stayed open") + ", sorted chain " +
+      result = "Settled: <b>" + c.pointsEarned + " pts</b>. Drawn Message " +
+        (c.drawnClosed ? "closed" : "stayed open") + ", Picked Message " +
         (c.sortedClosed ? "closed" : "stayed open") + ", sealed by <b>" +
         escapeHtml(c.sealWordActual || "?") + "</b>.";
     } else if (c.drawnSettled) {
@@ -444,6 +544,9 @@ function buildSealGrid() {
 
 function loadBoard() {
   if (!brainConfigured()) {
+    $("openDrawnBox").innerHTML = '<p class="empty">Message state unavailable: the board is not connected yet.</p>';
+    $("openPickedBox").innerHTML = "";
+    $("completedBox").innerHTML = '<p class="empty">Completed messages are unavailable: the board is not connected yet.</p>';
     $("standingsBox").innerHTML = '<p class="empty">Standings are unavailable: the board is not connected yet.</p>';
     $("callNote").textContent = "Calls are unavailable until the board is connected.";
     $("btnSave").disabled = true;
@@ -454,10 +557,15 @@ function loadBoard() {
     if (!res || !res.ok) throw new Error("bad board");
     state.board = res;
     renderChains(res.chains);
+    renderOpenMessages(res.openMessages);
+    renderCompletedMessages(res.completedMessages);
     renderStandings(res.standings);
     renderCallNote();
     updateSaveEnabled();
   }).catch(function () {
+    $("openDrawnBox").innerHTML = '<p class="empty">Message state unavailable right now. The Brain did not answer.</p>';
+    $("openPickedBox").innerHTML = "";
+    $("completedBox").innerHTML = '<p class="empty">Completed messages are unavailable right now. The Brain did not answer.</p>';
     $("standingsBox").innerHTML = '<p class="empty">Standings are unavailable right now. The Brain did not answer.</p>';
     setMsg($("callMsg"), "The board could not reach the Brain. Calls are off until it answers.", "err");
     $("btnSave").disabled = true;
