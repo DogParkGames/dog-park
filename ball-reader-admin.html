@@ -139,7 +139,7 @@
       <h2>Settle a Draw</h2>
       <label class="f" for="settleDate">Draw date</label>
       <input type="date" id="settleDate">
-      <label class="f" for="sortedClosed">Sorted chain (from the sorted read)</label>
+      <label class="f" for="sortedClosed">Picked Message (balls in published order, smallest to largest)</label>
       <select id="sortedClosed">
         <option value="false">Stayed open</option>
         <option value="true">Closed (9 established)</option>
@@ -152,19 +152,27 @@
         <option value="yes">Yes, drawn order verified</option>
       </select>
       <div id="drawnClosedRow" class="hidden">
-        <label class="f" for="drawnClosed">Drawn chain (from the drawn read)</label>
+        <label class="f" for="drawnClosed">Drawn Message (balls in the order they came out)</label>
         <select id="drawnClosed">
           <option value="false">Stayed open</option>
           <option value="true">Closed (9 established)</option>
         </select>
       </div>
+      <label class="f" for="settleDrawnNumbers">Drawn order numbers (optional, feeds the Messages archive)</label>
+      <input type="text" id="settleDrawnNumbers" placeholder="27 3 12 45 8 · PB 10">
+      <label class="f" for="settleDrawnCore">Drawn core sentence (optional)</label>
+      <input type="text" id="settleDrawnCore" placeholder="Drawn core sentence from the reading">
+      <label class="f" for="settleSortedNumbers">Picked numbers (optional, feeds the Messages archive)</label>
+      <input type="text" id="settleSortedNumbers" placeholder="3 8 12 27 45 · PB 10">
+      <label class="f" for="settleSortedCore">Picked core sentence (optional)</label>
+      <input type="text" id="settleSortedCore" placeholder="Picked core sentence from the reading">
       <div class="row2">
         <div>
-          <label class="f" for="settleDrawnMsg">Drawn message #</label>
+          <label class="f" for="settleDrawnMsg">Drawn Message #</label>
           <input type="number" id="settleDrawnMsg" min="1" step="1">
         </div>
         <div>
-          <label class="f" for="settleDrawnStatus">Drawn status after</label>
+          <label class="f" for="settleDrawnStatus">Drawn Message status after</label>
           <select id="settleDrawnStatus">
             <option value="open">Open</option>
             <option value="complete">Complete</option>
@@ -173,11 +181,11 @@
       </div>
       <div class="row2">
         <div>
-          <label class="f" for="settleSortedMsg">Sorted message #</label>
+          <label class="f" for="settleSortedMsg">Picked Message #</label>
           <input type="number" id="settleSortedMsg" min="1" step="1">
         </div>
         <div>
-          <label class="f" for="settleSortedStatus">Sorted status after</label>
+          <label class="f" for="settleSortedStatus">Picked Message status after</label>
           <select id="settleSortedStatus">
             <option value="open">Open</option>
             <option value="complete">Complete</option>
@@ -194,11 +202,15 @@
       <p class="note">For a past draw whose drawn order was verified later from the drawing video. Settles only the drawn half; points already paid stay paid.</p>
       <label class="f" for="finDate">Draw date</label>
       <input type="date" id="finDate">
-      <label class="f" for="finDrawnClosed">Drawn chain (from the drawn read)</label>
+      <label class="f" for="finDrawnClosed">Drawn Message (balls in the order they came out)</label>
       <select id="finDrawnClosed">
         <option value="false">Stayed open</option>
         <option value="true">Closed (9 established)</option>
       </select>
+      <label class="f" for="finDrawnNumbers">Drawn order numbers (optional, feeds the Messages archive)</label>
+      <input type="text" id="finDrawnNumbers" placeholder="27 3 12 45 8 · PB 10">
+      <label class="f" for="finDrawnCore">Drawn core sentence (optional)</label>
+      <input type="text" id="finDrawnCore" placeholder="Drawn core sentence from the reading">
       <button class="btn-gold" id="finBtn">Settle Drawn Half</button>
       <div class="msg" id="finMsg"></div>
     </div>
@@ -227,11 +239,11 @@
       <p class="note">Sets the chain strip on the Players Board directly. The settle form above also updates these when it runs.</p>
       <div class="row2">
         <div>
-          <label class="f" for="chainDrawnMsg">Drawn message #</label>
+          <label class="f" for="chainDrawnMsg">Drawn Message #</label>
           <input type="number" id="chainDrawnMsg" min="1" step="1">
         </div>
         <div>
-          <label class="f" for="chainDrawnStatus">Drawn status</label>
+          <label class="f" for="chainDrawnStatus">Drawn Message status</label>
           <select id="chainDrawnStatus">
             <option value="open">Open</option>
             <option value="complete">Complete</option>
@@ -240,11 +252,11 @@
       </div>
       <div class="row2">
         <div>
-          <label class="f" for="chainSortedMsg">Sorted message #</label>
+          <label class="f" for="chainSortedMsg">Picked Message #</label>
           <input type="number" id="chainSortedMsg" min="1" step="1">
         </div>
         <div>
-          <label class="f" for="chainSortedStatus">Sorted status</label>
+          <label class="f" for="chainSortedStatus">Picked Message status</label>
           <select id="chainSortedStatus">
             <option value="open">Open</option>
             <option value="complete">Complete</option>
@@ -418,6 +430,13 @@ function buildSettleParams() {
     sortedStatus: $("settleSortedStatus").value
   };
   if ($("drawnVerified").value === "yes") params.drawnClosed = $("drawnClosed").value;
+  /* Optional Messages-archive fields: sent only when filled in. */
+  var dn = $("settleDrawnNumbers").value.trim(), dc = $("settleDrawnCore").value.trim();
+  var sn = $("settleSortedNumbers").value.trim(), sc = $("settleSortedCore").value.trim();
+  if (dn) params.drawnNumbers = dn;
+  if (dc) params.drawnCore = dc;
+  if (sn) params.sortedNumbers = sn;
+  if (sc) params.sortedCore = sc;
   return params;
 }
 function settleText(res) {
@@ -445,12 +464,16 @@ function doSettle() {
 function doFinishDrawn() {
   var btn = $("finBtn");
   btn.disabled = true;
-  brainCall({
+  var finParams = {
     action: "settle", key: adminKey,
     drawDate: $("finDate").value,
     drawnHalfOnly: "1",
     drawnClosed: $("finDrawnClosed").value
-  }).then(function (res) {
+  };
+  var fn = $("finDrawnNumbers").value.trim(), fc = $("finDrawnCore").value.trim();
+  if (fn) finParams.drawnNumbers = fn;
+  if (fc) finParams.drawnCore = fc;
+  brainCall(finParams).then(function (res) {
     btn.disabled = false;
     if (!res || !res.ok) { setMsg($("finMsg"), (res && res.error) || "Settle failed.", "err"); return; }
     setMsg($("finMsg"), "Drawn half settled for " + res.drawDate + ": " + res.callsUpdated +
@@ -478,7 +501,7 @@ function renderCalls(calls) {
   }
   var tbl = document.createElement("table");
   tbl.className = "stand";
-  var html = "<tr><th>Player</th><th>Chain</th><th>Seal</th><th>Drawn</th><th>Sorted</th><th>Seal half</th><th class=\"num\">Pts</th></tr>";
+  var html = "<tr><th>Player</th><th>Chain</th><th>Seal</th><th>Drawn Message</th><th>Picked Message</th><th>Seal half</th><th class=\"num\">Pts</th></tr>";
   calls.forEach(function (c) {
     html += "<tr><td class=\"nm\"></td><td></td><td></td><td></td><td></td><td></td><td class=\"num\"></td></tr>";
   });
@@ -566,8 +589,8 @@ function doSaveChains() {
   }).then(function (res) {
     btn.disabled = false;
     if (!res || !res.ok) { setMsg($("chainsMsg"), (res && res.error) || "Save failed.", "err"); return; }
-    setMsg($("chainsMsg"), "Chains saved: drawn Message #" + res.chains.drawn.message + " (" +
-      res.chains.drawn.status + "), sorted Message #" + res.chains.sorted.message + " (" +
+    setMsg($("chainsMsg"), "Chains saved: Drawn Message #" + res.chains.drawn.message + " (" +
+      res.chains.drawn.status + "), Picked Message #" + res.chains.sorted.message + " (" +
       res.chains.sorted.status + ").", "ok");
     fillChainForms(res.chains);
   }).catch(function (err) {
