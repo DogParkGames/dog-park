@@ -189,7 +189,7 @@
     <div class="nav"><a href="ball-reader-board.html">PLAYERS BOARD</a></div>
   </header>
   <p class="fineprint">A reading system: the draw is read after it lands. It does not predict draws.</p>
-  <p class="chain-note">Every draw gets <b>two reads</b>: the drawn read first, the sorted read below it. Each read runs its own chain.</p>
+  <p class="chain-note">Every draw gets <b>two messages</b>: the <b>DRAWN MESSAGE</b> first, balls in the order they came out; below it the <b>PICKED MESSAGE</b>, balls in published order, smallest to largest. Each message runs its own chain.</p>
   <p class="chain-note">Readings chain into one message until a <b>9</b> is established at the Outcome or the Seal. Then a new message begins.</p>
   <p class="chain-note"><b>Power numbers</b> 11, 22, 33, 44, 55, 66 do not reduce: they read Amplified, at full strength.</p>
   <p class="chain-note"><b>Primes</b> are indivisible: a prime ball stands alone and never merges.</p>
@@ -231,17 +231,17 @@
       <li><b class="step-name">The Words:</b> every digit is a word: 1 Love, 2 Sharing, 3 Energy, 4 Self, 5 Interrupt, 6 Positive Energy, 7 Create, 8 Flow, 9 Complete, 0 Nothing.</li>
       <li><b class="step-name">Read Each Ball Twice:</b> first the digit stream, digit by digit in order (27 reads Sharing, Create; 0 is never skipped, it reads Nothing, a pause). Then the root: add the digits down to one number (27 = 9, Complete). The root is the ball's headline word.</li>
       <li><b class="step-name">Positions:</b> the five white balls in the order drawn are The Start, The Turn, The Middle, The Cost, The Outcome. The Powerball is The Seal, the closing word of the message.</li>
-      <li><b class="step-name">Two Reads:</b> every draw gets two reads. The DRAWN read comes first, white balls in the order they were drawn. Below it, the SORTED read: the same balls smallest to largest, the Powerball unchanged as The Seal. Each read is a full reading with its own positions, seal, and core sentence, and each read runs its OWN chain: both reads say whether they end their message or continue it. Auto-loaded numbers are published sorted order, so they give the sorted read only; the drawn read waits until the balls are entered in the order drawn.</li>
+      <li><b class="step-name">Two Messages:</b> every draw gets two reads. The DRAWN MESSAGE comes first: white balls in the order they came out. Below it, the PICKED MESSAGE: the same balls in published order, smallest to largest, the Powerball unchanged as The Seal. Each message is a full reading with its own positions, seal, and core sentence, and each runs its OWN chain: both say whether they end their message or continue it. Auto-loaded numbers are published order, so they give the Picked Message only; the Drawn Message waits until the balls are entered in the order they came out.</li>
       <li><b class="step-name">The Seal:</b> Seal root 5: <span class="q">"The seal interrupts: nothing after this is owed."</span> Seal root 9: <span class="q">"The seal completes the message."</span> Any other root: <span class="q">"The seal sets the word."</span></li>
       <li><b class="step-name">Power Numbers:</b> 11, 22, 33, 44, 55, 66 do not reduce. They read as the digit word Amplified (44 = Self Amplified) and stand outside the root chain: a power Outcome or Seal never establishes a 9.</li>
       <li><b class="step-name">Primes:</b> 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67 are indivisible. A prime stands alone, tagged PRIME, and never joins resonance. 11 is both prime and power.</li>
       <li><b class="step-name">Resonance:</b> the nine roots are harmonic families. When two or more plain white balls (not prime, not power) share a root, that is RESONANCE, and that word carries the draw.</li>
-      <li><b class="step-name">The Chain:</b> readings link into one continuing message across draws, and the drawn and sorted reads each keep their own chain and their own message numbers. A message closes only when a 9 is established in that read: its Outcome roots to 9, or the Seal roots to 9. The next draw after a 9 always starts a new message in that chain.</li>
-      <li><b class="step-name">Order Matters:</b> a reading uses the order the balls were drawn. Published results are often sorted smallest to largest; a sorted reading must say so.</li>
+      <li><b class="step-name">The Chain:</b> readings link into one continuing message across draws, and the Drawn Message and the Picked Message each keep their own chain and their own message numbers. A message closes only when a 9 is established in that read: its Outcome roots to 9, or the Seal roots to 9. The next draw after a 9 always starts a new message in that chain.</li>
+      <li><b class="step-name">Order Matters:</b> the Drawn Message uses the order the balls came out. Published results are printed smallest to largest, and that order is the Picked Message; it always says so.</li>
       <li><b class="step-name">What This Is:</b> a reading system. The draw is read after it lands. It does not predict draws.</li>
     </ol>
     <div class="example">
-      <span class="ex-title">Worked Example · Sorted Read · Dec 16, 2026 draw: 1, 12, 15, 28, 67, Powerball 16</span>
+      <span class="ex-title">Worked Example · Picked Message · Sorted Read · Dec 16, 2026 draw: 1, 12, 15, 28, 67, Powerball 16</span>
       <span class="ex-core">"Love, Energy, Positive Energy, Love, Self — sealed by Create."</span>
     </div>
   </div>
@@ -254,7 +254,7 @@
     <div id="logList"></div>
   </div>
 
-  <footer>BALL READER · Build BR10 · readings saved on this device only</footer>
+  <footer>BALL READER · Build BR11 · readings saved on this device only</footer>
 </div>
 
 <script>
@@ -422,16 +422,17 @@
     return whites.join(" · ") + ' · <span class="pb">PB ' + pb + "</span>";
   }
 
-  var WAITING_DRAWN_TEXT = "Drawn read waiting: auto-loaded numbers are published sorted order. Enter the balls in the order drawn to get the drawn read.";
+  var WAITING_DRAWN_TEXT = "Drawn Message waiting: auto-loaded numbers give the Picked Message only, balls in published order, smallest to largest. Enter the balls in the order they came out to get the Drawn Message.";
 
   function sortedCopy(whites) {
     return whites.slice().sort(function (a, b) { return a - b; });
   }
 
   // One full BR3 reading rendered as a labeled section of a dual card.
-  function readSectionHtml(label, whites, pb, chainInfo) {
+  function readSectionHtml(label, distinguisher, whites, pb, chainInfo) {
     var r = readDraw(whites, pb);
-    var html = '<div class="read-section"><span class="msg-tag">' + label + " · Message #" + chainInfo.message + "</span>";
+    var html = '<div class="read-section"><span class="msg-tag">' + label + " · Message #" + chainInfo.message + "</span>" +
+      '<div class="order-line">' + distinguisher + "</div>";
     r.lines.forEach(function (l) {
       var rootPart = l.power
         ? "— power " + l.number + ", <b>" + l.rootWord + "</b>."
@@ -471,12 +472,13 @@
       html += '<div class="order-line">' + esc(orderNote) + "</div>";
     }
     if (info.drawn) {
-      html += readSectionHtml("DRAWN READ", whites, pb, info.drawn);
+      html += readSectionHtml("DRAWN MESSAGE", "balls in the order they came out", whites, pb, info.drawn);
     } else {
-      html += '<div class="read-section"><span class="msg-tag">DRAWN READ</span>' +
+      html += '<div class="read-section"><span class="msg-tag">DRAWN MESSAGE</span>' +
+        '<div class="order-line">balls in the order they came out</div>' +
         '<div class="waiting-note">' + esc(WAITING_DRAWN_TEXT) + "</div></div>";
     }
-    html += readSectionHtml("SORTED READ", sortedCopy(whites), pb, info.sorted);
+    html += readSectionHtml("PICKED MESSAGE", "balls in published order, smallest to largest", sortedCopy(whites), pb, info.sorted);
     card.innerHTML = html;
     var box = document.getElementById("readings");
     box.insertBefore(card, box.firstChild);
@@ -539,7 +541,7 @@
         head.innerHTML = "Message #" + g.key.message + " · " +
           (g.key.closed ? '<span class="st-complete">COMPLETE</span>' : '<span class="st-open">OPEN</span>');
       } else {
-        var label = g.key.kind === "drawn" ? "DRAWN" : "SORTED";
+        var label = g.key.kind === "drawn" ? "DRAWN MESSAGE" : "PICKED MESSAGE";
         head.innerHTML = label + " · Message #" + g.key.message + " · " +
           (g.key.closed ? '<span class="st-complete">COMPLETE</span>' : '<span class="st-open">OPEN</span>');
       }
@@ -552,15 +554,15 @@
         var inner = '<span class="l-draw">' + drawText(entry.whites, entry.pb) + "</span>";
         if (entry.drawn || entry.sorted) {
           if (entry.drawn) {
-            inner += '<span class="l-msg">DRAWN READ · Message #' + entry.drawn.message + " · " + chainWord(entry.drawn) + "</span>" +
-              '<span class="l-core">Drawn: ' + esc(entry.drawn.core) + "</span>";
+            inner += '<span class="l-msg">DRAWN MESSAGE · Message #' + entry.drawn.message + " · " + chainWord(entry.drawn) + "</span>" +
+              '<span class="l-core">Drawn Message: ' + esc(entry.drawn.core) + "</span>";
           } else {
-            inner += '<span class="l-msg">DRAWN READ · waiting</span>' +
-              '<span class="l-core">Drawn read waiting: published sorted order only.</span>';
+            inner += '<span class="l-msg">DRAWN MESSAGE · waiting</span>' +
+              '<span class="l-core">Drawn Message waiting: Picked Message only, published order.</span>';
           }
           if (entry.sorted) {
-            inner += '<span class="l-msg">SORTED READ · Message #' + entry.sorted.message + " · " + chainWord(entry.sorted) + "</span>" +
-              '<span class="l-core">Sorted: ' + esc(entry.sorted.core) + "</span>";
+            inner += '<span class="l-msg">PICKED MESSAGE · Message #' + entry.sorted.message + " · " + chainWord(entry.sorted) + "</span>" +
+              '<span class="l-core">Picked Message: ' + esc(entry.sorted.core) + "</span>";
           }
         } else {
           inner =
@@ -574,7 +576,7 @@
           if (entry.drawn || entry.sorted) {
             renderDualReading(entry.whites, entry.pb, entry.when,
               { drawn: entry.drawn || null, sorted: entry.sorted },
-              entry.source === "auto" ? "(published sorted order)" : null);
+              entry.source === "auto" ? "(published order, the Picked Message)" : null);
           } else if (typeof entry.message === "number") {
             // Legacy single-chain entry: show it as a drawn-order read.
             renderDualReading(entry.whites, entry.pb, entry.when,
@@ -656,7 +658,7 @@
       info.drawn = drawnR ? { message: 0, closed: establishesNine(drawnR), core: drawnR.core } : null;
       info.sorted = { message: 0, closed: establishesNine(sortedR), core: sortedR.core };
     }
-    renderDualReading(whites, pb, when, info, isAuto ? "(published sorted order)" : null);
+    renderDualReading(whites, pb, when, info, isAuto ? "(published order, the Picked Message)" : null);
     if (save) {
       var log = loadLog();
       var primary = info.drawn || info.sorted;
@@ -762,7 +764,7 @@
       var dateText = formatDrawDate(rec.draw_date);
       if (isRefresh && lastAutoKey === key) {
         var t = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-        setLoadStatus("Latest draw already loaded: " + dateText + " (published sorted order). Checked " + t + ".");
+        setLoadStatus("Latest draw already loaded: " + dateText + " (published order, the Picked Message). Checked " + t + ".");
         return false;
       }
       lastAutoKey = key;
@@ -772,7 +774,7 @@
       document.getElementById("w4").value = String(parsed.whites[3]);
       document.getElementById("w5").value = String(parsed.whites[4]);
       document.getElementById("pb").value = String(parsed.pb);
-      setLoadStatus("Latest draw auto-loaded: " + dateText + " (published sorted order). Published numbers are sorted smallest to largest, not the order drawn.");
+      setLoadStatus("Latest draw auto-loaded: " + dateText + " (published order, the Picked Message). Published numbers are smallest to largest, not the order they came out.");
       doRead(true, "auto");
       return true;
     }).catch(function () {
