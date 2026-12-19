@@ -238,10 +238,8 @@
       <li><b class="step-name">What This Is:</b> a reading system. The draw is read after it lands. It does not predict draws.</li>
     </ol>
     <div class="example">
-      <span class="ex-title">Worked Example · Sorted Read</span>
-      The last real draw, Dec 16, 2026: 1, 12, 15, 28, 67, Powerball 16, in published sorted order, so this is its SORTED READ. Start 1: Love, root 1 Love. Turn 12: stream Love, Sharing, root 3 Energy. Middle 15: stream Love, Interrupt, root 6 Positive Energy. Cost 28: stream Sharing, Flow, root 1 Love. Outcome 67: stream Positive Energy, Create, root 4 Self, PRIME. Seal 16: stream Love, Positive Energy, root 7 Create: "The seal sets the word: Create." RESONANCE: Love x2, Love carries this draw.
+      <span class="ex-title">Worked Example · Sorted Read · Dec 16, 2026 draw: 1, 12, 15, 28, 67, Powerball 16</span>
       <span class="ex-core">"Love, Energy, Positive Energy, Love, Self — sealed by Create."</span>
-      Sorted message stays open: no 9 established at Outcome or Seal. The DRAWN read of this same draw needs the order the balls came out, which published results do not give, so it waits until the balls are entered in drawn order.
     </div>
   </div>
 
@@ -253,7 +251,7 @@
     <div id="logList"></div>
   </div>
 
-  <footer>BALL READER · Build BR6 · readings saved on this device only</footer>
+  <footer>BALL READER · Build BR8 · readings saved on this device only</footer>
 </div>
 
 <script>
@@ -606,6 +604,15 @@
     return n;
   }
 
+  // CLEAR AFTER READ (BR7, Shane's rule): once a reading is rendered and
+  // logged, the six ball inputs clear back to empty for the next draw.
+  // Validation errors return before this runs, so bad numbers stay put.
+  function clearBallInputs() {
+    ["w1", "w2", "w3", "w4", "w5", "pb"].forEach(function (id) {
+      document.getElementById(id).value = "";
+    });
+  }
+
   function doRead(save, source) {
     clearError();
     var ids = ["w1", "w2", "w3", "w4", "w5"];
@@ -658,6 +665,7 @@
       saveLog(log);
       renderLog();
     }
+    clearBallInputs();
     return { drawn: drawnR, sorted: sortedR };
   }
 
