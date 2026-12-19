@@ -73,6 +73,17 @@
   .btn-refresh { width: 100%; background: #3d5a80; color: #eef1f5; font-size: 15px; margin-top: 10px; }
   .btn-refresh:active { background: #35506f; }
   .load-status { color: #aab4c0; font-size: 13px; margin-bottom: 12px; min-height: 18px; }
+  .gate-row { display: flex; align-items: center; gap: 12px; background: #2b3038; border: 1px solid #454e5c; border-radius: 12px; padding: 12px; margin-bottom: 12px; cursor: pointer; }
+  .gate-row .gate-label { font-size: 14px; color: #c6cdd6; }
+  .switch { position: relative; flex: none; width: 52px; height: 30px; display: inline-block; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .switch .slider { position: absolute; inset: 0; background: #454e5c; border-radius: 999px; transition: background .15s; }
+  .switch .slider::before { content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px; background: #eef1f5; border-radius: 50%; transition: transform .15s; }
+  .switch input:checked + .slider { background: #e8c268; }
+  .switch input:checked + .slider::before { transform: translateX(22px); background: #22262d; }
+  .gate-banner { font-size: 12.5px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; text-align: center; }
+  .gate-banner.official { background: #e8c268; color: #22262d; }
+  .gate-banner.personal { background: #3d5a80; color: #d7e7fa; }
   .order-line { color: #8b95a1; font-size: 12.5px; font-style: italic; margin: -4px 0 8px; }
   .btn-clear { background: #454e5c; color: #eef1f5; font-size: 13.5px; min-height: 40px; padding: 7px 14px; }
   .reading-card { border-left: 5px solid #e8c268; }
@@ -213,6 +224,10 @@
     </div>
     <p class="load-status" id="loadStatus">Loading the latest draw...</p>
     <div class="error" id="errorBox"></div>
+    <label class="gate-row" for="officialToggle">
+      <span class="switch"><input type="checkbox" id="officialToggle"><span class="slider"></span></span>
+      <span class="gate-label">Official drawn order: I took this order from the official drawing video.</span>
+    </label>
     <button class="btn-read" id="readBtn">READ THE DRAW</button>
     <button class="btn-example" id="exampleBtn">Use last real draw (Dec 16)</button>
     <button class="btn-refresh" id="refreshBtn">REFRESH LATEST DRAW</button>
@@ -228,6 +243,7 @@
   <div class="card method">
     <h2>The Reading Method</h2>
     <ol>
+      <li><b class="step-name">The Two Gates:</b> official draws are the only numbers that move the messages. The published draw (auto-loaded, REFRESH, or the last real draw button) is official and moves the Picked Message. A drawn order you enter by hand is official only with the OFFICIAL DRAWN ORDER toggle on, meaning you took that order from the official drawing video; it moves both messages. Any other numbers anyone types in, toggle off, return a personal reading only: full words, yours alone, and they never touch the Drawn Message, the Picked Message, the board, or the archive.</li>
       <li><b class="step-name">The Words:</b> every digit is a word: 1 Love, 2 Sharing, 3 Energy, 4 Self, 5 Interrupt, 6 Positive Energy, 7 Create, 8 Flow, 9 Complete, 0 Nothing.</li>
       <li><b class="step-name">Read Each Ball Twice:</b> first the digit stream, digit by digit in order (27 reads Sharing, Create; 0 is never skipped, it reads Nothing, a pause). Then the root: add the digits down to one number (27 = 9, Complete). The root is the ball's headline word.</li>
       <li><b class="step-name">Positions:</b> the five white balls in the order drawn are The Start, The Turn, The Middle, The Cost, The Outcome. The Powerball is The Seal, the closing word of the message.</li>
@@ -254,7 +270,7 @@
     <div id="logList"></div>
   </div>
 
-  <footer>BALL READER · Build BR11 · readings saved on this device only</footer>
+  <footer>BALL READER · Build BR12 · readings saved on this device only</footer>
 </div>
 
 <script>
@@ -431,7 +447,12 @@
   // One full BR3 reading rendered as a labeled section of a dual card.
   function readSectionHtml(label, distinguisher, whites, pb, chainInfo) {
     var r = readDraw(whites, pb);
-    var html = '<div class="read-section"><span class="msg-tag">' + label + " · Message #" + chainInfo.message + "</span>" +
+    // chainInfo with a null message number means NOT CHAINED (personal
+    // read, BR12 Gate 2): the full read renders, but no message number is
+    // claimed and the status line says so.
+    var chained = !!chainInfo && typeof chainInfo.message === "number";
+    var tagText = chained ? label + " · Message #" + chainInfo.message : label;
+    var html = '<div class="read-section"><span class="msg-tag">' + tagText + "</span>" +
       '<div class="order-line">' + distinguisher + "</div>";
     r.lines.forEach(function (l) {
       var rootPart = l.power
@@ -453,8 +474,12 @@
     if (r.sealPower) { sealTags += '<span class="tag power">POWER</span>'; }
     html += '<div class="seal-line' + (r.sealRoot === 5 ? " interrupt" : "") + '">The Seal (' + pb + "): " + esc(r.sealLine) + sealTags + "</div>";
     html += '<div class="core"><span class="lbl">Core Sentence</span>' + esc(r.core) + "</div>";
-    html += '<div class="chain-line' + (chainInfo.closed ? " closed" : "") + '">' +
-      esc(chainStatusText(chainInfo.message, chainInfo.closed)) + "</div>";
+    if (chained) {
+      html += '<div class="chain-line' + (chainInfo.closed ? " closed" : "") + '">' +
+        esc(chainStatusText(chainInfo.message, chainInfo.closed)) + "</div>";
+    } else {
+      html += '<div class="chain-line">Not chained: this is a personal read. The official messages do not move.</div>';
+    }
     html += "</div>";
     return html;
   }
@@ -463,10 +488,19 @@
   // (whites smallest to largest, Powerball unchanged). info.drawn is null
   // for auto-loaded (published sorted) numbers: the drawn read is never
   // faked from sorted numbers, a waiting note stands in its place.
-  function renderDualReading(whites, pb, whenText, info, orderNote) {
+  function renderDualReading(whites, pb, whenText, info, orderNote, gate) {
     var card = document.createElement("div");
     card.className = "card reading-card";
-    var html = '<div class="reading-head"><span class="draw">' + drawText(whites, pb) + '</span>' +
+    var html = "";
+    // THE TWO GATES (BR12): every card is headed by its gate so an official
+    // draw and a personal read can never be mistaken for each other.
+    if (gate === "official") {
+      html += '<div class="gate-banner official">Official Draw</div>';
+    } else if (gate === "personal") {
+      html += '<div class="gate-banner personal">Personal Read</div>' +
+        '<div class="order-line">Numbers you entered: this reading is yours only. The official messages do not move.</div>';
+    }
+    html += '<div class="reading-head"><span class="draw">' + drawText(whites, pb) + '</span>' +
       (whenText ? '<span class="when">' + esc(whenText) + "</span>" : "") + "</div>";
     if (orderNote) {
       html += '<div class="order-line">' + esc(orderNote) + "</div>";
@@ -503,6 +537,9 @@
   // auto-loaded ones), and the group head names that chain so every status
   // is clearly owned. Legacy entries group by their single message number.
   function logGroupKey(entry) {
+    if (entry.gate === "personal") {
+      return { kind: "personal", message: null, closed: false };
+    }
     if (entry.drawn && typeof entry.drawn.message === "number") {
       return { kind: "drawn", message: entry.drawn.message, closed: !!entry.drawn.closed };
     }
@@ -524,7 +561,15 @@
       return;
     }
     var groups = [];
+    // Personal reads (BR12 Gate 2) collect into ONE PERSONAL READS group of
+    // their own, separate from the message groups, wherever they fall in
+    // the log's order.
+    var personalGroup = { gk: "personal", key: { kind: "personal", message: null, closed: false }, items: [] };
     log.forEach(function (entry, idx) {
+      if (entry.gate === "personal") {
+        personalGroup.items.push({ entry: entry, idx: idx });
+        return;
+      }
       var k = logGroupKey(entry);
       var gk = k.kind + "#" + k.message;
       if (!groups.length || groups[groups.length - 1].gk !== gk) {
@@ -532,10 +577,13 @@
       }
       groups[groups.length - 1].items.push({ entry: entry, idx: idx });
     });
+    if (personalGroup.items.length) { groups.push(personalGroup); }
     groups.forEach(function (g) {
       var head = document.createElement("div");
       head.className = "log-group-head";
-      if (g.key.kind === "earlier") {
+      if (g.key.kind === "personal") {
+        head.textContent = "Personal Reads";
+      } else if (g.key.kind === "earlier") {
         head.textContent = "Earlier readings";
       } else if (g.key.kind === "legacy") {
         head.innerHTML = "Message #" + g.key.message + " · " +
@@ -552,7 +600,15 @@
         b.className = "log-item";
         b.setAttribute("data-idx", String(it.idx));
         var inner = '<span class="l-draw">' + drawText(entry.whites, entry.pb) + "</span>";
-        if (entry.drawn || entry.sorted) {
+        if (entry.gate === "personal") {
+          inner += '<span class="l-msg">PERSONAL READ · not chained</span>';
+          if (entry.drawn) {
+            inner += '<span class="l-core">Drawn Message: ' + esc(entry.drawn.core) + "</span>";
+          }
+          if (entry.sorted) {
+            inner += '<span class="l-core">Picked Message: ' + esc(entry.sorted.core) + "</span>";
+          }
+        } else if (entry.drawn || entry.sorted) {
           if (entry.drawn) {
             inner += '<span class="l-msg">DRAWN MESSAGE · Message #' + entry.drawn.message + " · " + chainWord(entry.drawn) + "</span>" +
               '<span class="l-core">Drawn Message: ' + esc(entry.drawn.core) + "</span>";
@@ -576,7 +632,8 @@
           if (entry.drawn || entry.sorted) {
             renderDualReading(entry.whites, entry.pb, entry.when,
               { drawn: entry.drawn || null, sorted: entry.sorted },
-              entry.source === "auto" ? "(published order, the Picked Message)" : null);
+              entry.source === "auto" ? "(published order, the Picked Message)" : null,
+              entry.gate === "personal" ? "personal" : "official");
           } else if (typeof entry.message === "number") {
             // Legacy single-chain entry: show it as a drawn-order read.
             renderDualReading(entry.whites, entry.pb, entry.when,
@@ -640,6 +697,18 @@
     var when = now.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + " · " +
       now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
     var isAuto = source === "auto";
+    // THE TWO GATES (BR12, Shane, 2026-12-19): real drawn numbers and random
+    // numbers people type in are gated apart. GATE 1, OFFICIAL: the
+    // auto-loaded published draw is official and chains the Picked Message;
+    // a hand entry is official ONLY with the OFFICIAL DRAWN ORDER toggle on
+    // (order taken from the official drawing video) and chains BOTH
+    // messages, exactly like BR11 hand entry. GATE 2, OPEN: a hand entry
+    // with the toggle OFF is a PERSONAL READ: the full dual reading is
+    // computed the same way, but it never advances either chain, claims no
+    // message numbers, and logs under PERSONAL READS.
+    var toggleEl = document.getElementById("officialToggle");
+    var gate = isAuto ? "official" : (toggleEl && toggleEl.checked ? "official" : "personal");
+    var personal = gate === "personal";
     // DUAL READ (BR5): hand-entered numbers are drawn order and produce
     // BOTH reads. Auto-loaded numbers are published sorted order: only the
     // sorted read is real, the drawn read waits (never faked).
@@ -647,7 +716,10 @@
     var sortedWhites = sortedCopy(whites);
     var sortedR = readDraw(sortedWhites, pb);
     var info = { drawn: null, sorted: null };
-    if (save) {
+    if (personal) {
+      info.drawn = { message: null, closed: false, core: drawnR.core };
+      info.sorted = { message: null, closed: false, core: sortedR.core };
+    } else if (save) {
       var chains = loadChain();
       if (drawnR) {
         info.drawn = advanceChain(chains.drawn, drawnR, when, whites, pb);
@@ -658,14 +730,17 @@
       info.drawn = drawnR ? { message: 0, closed: establishesNine(drawnR), core: drawnR.core } : null;
       info.sorted = { message: 0, closed: establishesNine(sortedR), core: sortedR.core };
     }
-    renderDualReading(whites, pb, when, info, isAuto ? "(published order, the Picked Message)" : null);
+    renderDualReading(whites, pb, when, info, isAuto ? "(published order, the Picked Message)" : null, gate);
     if (save) {
       var log = loadLog();
       var primary = info.drawn || info.sorted;
       log.unshift({
         when: when, whites: whites, pb: pb, source: isAuto ? "auto" : "manual",
+        gate: gate,
         drawn: info.drawn, sorted: info.sorted,
-        core: primary.core, message: primary.message, closed: primary.closed
+        core: personal ? sortedR.core : primary.core,
+        message: personal ? null : primary.message,
+        closed: personal ? false : primary.closed
       });
       saveLog(log);
       renderLog();
