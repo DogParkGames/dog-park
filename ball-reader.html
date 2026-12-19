@@ -24,6 +24,8 @@
   }
   header .sub { color: #aab4c0; font-size: 13.5px; margin-top: 4px; letter-spacing: .4px; }
   .fineprint { text-align: center; color: #7e8894; font-size: 12px; margin: 8px auto 14px; max-width: 440px; }
+  .chain-note { text-align: center; color: #c6cdd6; font-size: 13px; margin: 0 auto 14px; max-width: 460px; }
+  .chain-note b { color: #e8c268; }
   .card {
     background: #343b46;
     border: 1px solid #454e5c;
@@ -103,6 +105,24 @@
   .log-item .l-draw .pb { color: #ff8d84; }
   .log-item .l-core { display: block; color: #c6cdd6; font-size: 13.5px; margin-top: 3px; }
   .log-item .l-when { display: block; color: #7e8894; font-size: 11.5px; margin-top: 3px; }
+  .log-item .l-msg { display: inline-block; color: #e8c268; font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; margin-bottom: 3px; }
+  .log-group-head {
+    font-size: 12.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: #aab4c0; margin: 14px 0 8px; padding-bottom: 5px; border-bottom: 1px solid #454e5c;
+  }
+  .log-group-head:first-child { margin-top: 0; }
+  .log-group-head .st-open { color: #e8c268; }
+  .log-group-head .st-complete { color: #8fd18a; }
+  .msg-tag {
+    display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 1.2px;
+    text-transform: uppercase; color: #22262d; background: #e8c268;
+    border-radius: 999px; padding: 3px 10px; margin-bottom: 10px;
+  }
+  .chain-line {
+    margin-top: 12px; padding: 11px 12px; border-radius: 10px;
+    background: #2b3038; border: 1px solid #454e5c; color: #c6cdd6; font-size: 14px;
+  }
+  .chain-line.closed { border-color: #8fd18a; color: #cdeacb; }
   .log-empty { color: #8b95a1; font-size: 14px; }
   footer { text-align: center; color: #7e8894; font-size: 12px; padding-top: 8px; letter-spacing: .4px; }
 </style>
@@ -115,6 +135,7 @@
     <div class="sub">The draw, read as words.</div>
   </header>
   <p class="fineprint">A reading system: the draw is read after it lands. It does not predict draws.</p>
+  <p class="chain-note">Readings chain into one message until a <b>9</b> is established at the Outcome or the Seal. Then a new message begins.</p>
 
   <div class="card">
     <h2>Enter the Draw</h2>
@@ -146,7 +167,7 @@
     <div id="logList"></div>
   </div>
 
-  <footer>BALL READER · Build BR1 · readings saved on this device only</footer>
+  <footer>BALL READER · Build BR2 · readings saved on this device only</footer>
 </div>
 
 <script>
@@ -168,6 +189,40 @@
 
   var POSITIONS = ["The Start", "The Turn", "The Middle", "The Cost", "The Outcome"];
   var LOG_KEY = "ballReaderLog.v1";
+  var CHAIN_KEY = "ballReaderChain.v1";
+
+  // CHAIN RULE (Shane, 2026-12-19): readings chain into one continuing MESSAGE
+  // across draws. A 9 is ESTABLISHED when the Outcome (5th white ball) roots
+  // to 9 OR the Seal (Powerball) roots to 9. The draw that establishes a 9
+  // CLOSES the current message; the next draw starts a NEW message.
+  function loadChain() {
+    try {
+      var raw = localStorage.getItem(CHAIN_KEY);
+      if (raw) {
+        var c = JSON.parse(raw);
+        if (c && typeof c.currentMessage === "number" && c.currentMessage >= 1 && Array.isArray(c.readings)) {
+          return c;
+        }
+      }
+    } catch (e) {}
+    return { currentMessage: 1, readings: [] };
+  }
+
+  function saveChain(chain) {
+    try { localStorage.setItem(CHAIN_KEY, JSON.stringify(chain)); } catch (e) {}
+  }
+
+  function establishesNine(r) {
+    return r.lines[4].root === 9 || r.sealRoot === 9;
+  }
+
+  function chainStatusText(message, closed) {
+    if (closed) {
+      return "This draw establishes a 9 (Outcome/Seal root 9): Message #" + message +
+        " is COMPLETE. The next draw starts Message #" + (message + 1) + ".";
+    }
+    return "No 9 established: Message #" + message + " stays open, the next draw continues it.";
+  }
 
   function digitStream(n) {
     return String(n).split("").map(function (ch) { return WORDS[Number(ch)]; });
@@ -214,12 +269,15 @@
     return whites.join(" · ") + ' · <span class="pb">PB ' + pb + "</span>";
   }
 
-  function renderReading(whites, pb, whenText) {
+  function renderReading(whites, pb, whenText, chainInfo) {
     var r = readDraw(whites, pb);
     var card = document.createElement("div");
     card.className = "card reading-card";
     var html = '<div class="reading-head"><span class="draw">' + drawText(whites, pb) + '</span>' +
       (whenText ? '<span class="when">' + esc(whenText) + "</span>" : "") + "</div>";
+    if (chainInfo && typeof chainInfo.message === "number") {
+      html += '<span class="msg-tag">Message #' + chainInfo.message + "</span>";
+    }
     r.lines.forEach(function (l) {
       html += '<div class="ball-line"><span class="pos">' + l.position + ":</span> " +
         '<span class="stream">' + l.stream.join(", ") + "</span> " +
@@ -227,6 +285,10 @@
     });
     html += '<div class="seal-line' + (r.sealRoot === 5 ? " interrupt" : "") + '">The Seal (' + pb + "): " + esc(r.sealLine) + "</div>";
     html += '<div class="core"><span class="lbl">Core Sentence</span>' + esc(r.core) + "</div>";
+    if (chainInfo && typeof chainInfo.message === "number") {
+      html += '<div class="chain-line' + (chainInfo.closed ? " closed" : "") + '">' +
+        esc(chainStatusText(chainInfo.message, chainInfo.closed)) + "</div>";
+    }
     card.innerHTML = html;
     var box = document.getElementById("readings");
     box.insertBefore(card, box.firstChild);
@@ -253,17 +315,45 @@
       list.innerHTML = '<p class="log-empty">No readings yet. Read a draw and it lands here.</p>';
       return;
     }
+    // Group consecutive entries by message number. BR1 entries have no
+    // message number; they stay visible under "Earlier readings".
+    var groups = [];
     log.forEach(function (entry, idx) {
-      var b = document.createElement("button");
-      b.className = "log-item";
-      b.setAttribute("data-idx", String(idx));
-      b.innerHTML = '<span class="l-draw">' + drawText(entry.whites, entry.pb) + "</span>" +
-        '<span class="l-core">' + esc(entry.core) + "</span>" +
-        '<span class="l-when">' + esc(entry.when) + "</span>";
-      b.addEventListener("click", function () {
-        renderReading(entry.whites, entry.pb, entry.when);
+      var m = (typeof entry.message === "number") ? entry.message : null;
+      if (!groups.length || groups[groups.length - 1].message !== m) {
+        groups.push({ message: m, items: [] });
+      }
+      groups[groups.length - 1].items.push({ entry: entry, idx: idx });
+    });
+    groups.forEach(function (g) {
+      var head = document.createElement("div");
+      head.className = "log-group-head";
+      if (g.message === null) {
+        head.textContent = "Earlier readings";
+      } else {
+        var complete = g.items.some(function (it) { return !!it.entry.closed; });
+        head.innerHTML = "Message #" + g.message + " · " +
+          (complete ? '<span class="st-complete">COMPLETE</span>' : '<span class="st-open">OPEN</span>');
+      }
+      list.appendChild(head);
+      g.items.forEach(function (it) {
+        var entry = it.entry;
+        var b = document.createElement("button");
+        b.className = "log-item";
+        b.setAttribute("data-idx", String(it.idx));
+        b.innerHTML =
+          (typeof entry.message === "number" ? '<span class="l-msg">Message #' + entry.message + "</span>" : "") +
+          '<span class="l-draw">' + drawText(entry.whites, entry.pb) + "</span>" +
+          '<span class="l-core">' + esc(entry.core) + "</span>" +
+          '<span class="l-when">' + esc(entry.when) + "</span>";
+        b.addEventListener("click", function () {
+          var ci = (typeof entry.message === "number")
+            ? { message: entry.message, closed: !!entry.closed }
+            : null;
+          renderReading(entry.whites, entry.pb, entry.when, ci);
+        });
+        list.appendChild(b);
       });
-      list.appendChild(b);
     });
   }
 
@@ -308,10 +398,21 @@
     var now = new Date();
     var when = now.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + " · " +
       now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-    var r = renderReading(whites, pb, when);
+    var probe = readDraw(whites, pb);
+    var closed = establishesNine(probe);
+    var chainInfo = null;
+    if (save) {
+      var chain = loadChain();
+      var msgNum = chain.currentMessage;
+      chainInfo = { message: msgNum, closed: closed };
+      chain.readings.push({ message: msgNum, closed: closed, when: when, whites: whites.slice(), pb: pb, core: probe.core });
+      if (closed) { chain.currentMessage = msgNum + 1; }
+      saveChain(chain);
+    }
+    var r = renderReading(whites, pb, when, chainInfo);
     if (save) {
       var log = loadLog();
-      log.unshift({ when: when, whites: whites, pb: pb, core: r.core });
+      log.unshift({ when: when, whites: whites, pb: pb, core: r.core, message: chainInfo.message, closed: closed });
       saveLog(log);
       renderLog();
     }
@@ -340,13 +441,14 @@
 
   document.getElementById("clearLogBtn").addEventListener("click", function () {
     saveLog([]);
+    saveChain({ currentMessage: 1, readings: [] });
     renderLog();
   });
 
   renderLog();
 
   // Exposed for testing only; harmless in production.
-  window.BallReader = { readDraw: readDraw, rootOf: rootOf, digitStream: digitStream };
+  window.BallReader = { readDraw: readDraw, rootOf: rootOf, digitStream: digitStream, loadChain: loadChain, establishesNine: establishesNine };
 })();
 </script>
 </body>
