@@ -95,7 +95,10 @@
     font-size: 16px; font-weight: 700; min-height: 44px; padding: 6px 0;
   }
   .letterbtn.sel { border-color: #e8c268; background: #413d2c; color: #f3dfa4; }
-  table.stand { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.stand { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14.5px; }
+  table.stand th, table.stand td { white-space: nowrap; }
+  table.stand td.nm { min-width: 110px; }
   table.stand th {
     text-align: left; color: #aab4c0; font-size: 11.5px; letter-spacing: .8px;
     text-transform: uppercase; padding: 6px 6px; border-bottom: 1px solid #454e5c;
@@ -461,21 +464,32 @@ function renderCompletedMessages(list) {
   box.innerHTML = html;
 }
 
+/* Whole percent of settled calls; an em dash while nothing has settled. */
+function pctOf(num, den) {
+  den = Number(den) || 0;
+  if (!den) return "—";
+  return Math.round(100 * (Number(num) || 0) / den) + "%";
+}
 function renderStandings(list) {
   var box = $("standingsBox");
   if (!list || !list.length) {
     box.innerHTML = '<p class="empty">No players on the board yet. Be the first name up.</p>';
     return;
   }
-  var html = '<table class="stand"><tr><th>Player</th><th class="num">Points</th>' +
+  var html = '<div class="tscroll"><table class="stand"><tr><th>Player</th><th class="num">Points</th>' +
     '<th class="num">Calls</th><th class="num">Chain right</th><th class="num">Seal hits</th>' +
-    '<th class="num">Letter hits</th></tr>';
+    '<th class="num">Seal %</th><th class="num">Close right</th><th class="num">Close %</th>' +
+    '<th class="num">Letter hits</th><th class="num">Letter %</th></tr>';
   list.forEach(function (p) {
     html += "<tr><td class='nm'>" + escapeHtml(p.name) + "</td><td class='num'>" + p.points +
       "</td><td class='num'>" + p.callsMade + "</td><td class='num'>" + p.chainRight +
-      "</td><td class='num'>" + p.sealHits + "</td><td class='num'>" + (p.letterHits || 0) + "</td></tr>";
+      "</td><td class='num'>" + p.sealHits + "</td><td class='num'>" + pctOf(p.sealHits, p.settledCalls) +
+      "</td><td class='num'>" + p.closeRight + "</td><td class='num'>" + pctOf(p.closeRight, p.closeSettled) +
+      "</td><td class='num'>" + (p.letterHits || 0) + "</td><td class='num'>" +
+      pctOf(p.letterHits, p.letterSettledCalls) + "</td></tr>";
   });
-  box.innerHTML = html + "</table>";
+  box.innerHTML = html + "</table></div>" +
+    '<p class="empty" style="margin-top:8px;">Percents count settled calls only.</p>';
 }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
@@ -640,7 +654,8 @@ function loadMyCalls() {
     }
     setMsg($("whoStats"),
       res.player.points + " points · " + res.player.callsMade + " calls · " +
-      res.player.chainRight + " chain right · " + res.player.sealHits + " seal hits", "");
+      res.player.chainRight + " chain right · " + res.player.sealHits + " seal hits · " +
+      (res.player.letterHits || 0) + " letter hits", "");
     renderMyCalls(res.calls);
     renderCallNote();
   }).catch(function () { /* board load already reports Brain trouble */ });
