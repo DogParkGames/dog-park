@@ -87,6 +87,14 @@
   .sealbtn .pts { display: block; font-size: 11.5px; color: #aab4c0; font-weight: 400; margin-top: 2px; }
   .sealbtn.sel { border-color: #e8c268; background: #413d2c; color: #f3dfa4; }
   .sealbtn.sel .pts { color: #e8c268; }
+  .lettergroup { font-size: 12px; color: #aab4c0; letter-spacing: .6px; text-transform: uppercase; margin: 10px 0 5px; }
+  .lettergroup b { color: #e8c268; }
+  .lettergrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 4px; }
+  .letterbtn {
+    background: #2b3038; border: 2px solid #454e5c; color: #eef1f5;
+    font-size: 16px; font-weight: 700; min-height: 44px; padding: 6px 0;
+  }
+  .letterbtn.sel { border-color: #e8c268; background: #413d2c; color: #f3dfa4; }
   table.stand { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   table.stand th {
     text-align: left; color: #aab4c0; font-size: 11.5px; letter-spacing: .8px;
@@ -212,6 +220,11 @@
     </div>
     <div class="lbl" style="font-size:12px;color:#aab4c0;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;">Seal call: which word seals the draw</div>
     <div class="sealgrid" id="sealGrid"></div>
+    <div class="lbl" style="font-size:12px;color:#aab4c0;letter-spacing:.6px;text-transform:uppercase;margin-bottom:2px;">Letter call (optional): one letter, from the ball numbers</div>
+    <div class="lettergroup">A to Q: <b>+3</b> per appearance, <b>+5</b> Seal</div>
+    <div class="lettergrid" id="letterGridAQ"></div>
+    <div class="lettergroup">R to Z: <b>+4</b> per appearance, <b>+7</b> Seal</div>
+    <div class="lettergrid" id="letterGridRZ"></div>
     <button class="btn-gold" id="btnSave" disabled>Save my call</button>
     <div class="msg" id="callMsg"></div>
   </div>
@@ -235,11 +248,19 @@
       <li><b>12 points:</b> Sharing, Self, Complete, Amplified. They seal fewer Powerballs, so they pay more.</li>
     </ul>
 
-    <h3>Max per draw: 32 points</h3>
-    <p>20 from the Chain call plus 12 from the Seal call is the biggest night a player can have.</p>
+    <h3>The Letter Call</h3>
+    <p>Every ball carries a letter from its number: 1 is A, 2 is B, up to 26 is Z, then it wraps, 27 is A again. Call one letter, A to Z, or skip it. After the draw, your letter pays for each time it appears among the five white balls (counted once, the two messages share the same balls), plus a bonus when your letter is the Seal's letter. It settles with the Picked half, the same night as the Seal call.</p>
+    <ul>
+      <li><b>A to Q:</b> <b>3 points</b> per appearance, <b>5 points</b> Seal bonus. Three balls carry each of these letters.</li>
+      <li><b>R to Z:</b> <b>4 points</b> per appearance, <b>7 points</b> Seal bonus. Only two balls carry each, so they pay more.</li>
+      <li>Best Letter call night: <b>15 points</b> (a rare letter, twice, plus the Seal).</li>
+    </ul>
+
+    <h3>Max per draw: 47 points</h3>
+    <p>20 from the Chain call plus 12 from the Seal call plus 15 from the Letter Call is the biggest night a player can have.</p>
 
     <h3>What the board tracks</h3>
-    <p>The board tracks season points, calls made, Chain calls right, Seal hits, and Close calls right. Standings sort by points, and ties break by Seal hits, then Close calls right. The board shows standings only. Your own calls live under <b>My Calls</b>.</p>
+    <p>The board tracks season points, calls made, Chain calls right, Seal hits, Close calls right, and Letter hits. Standings sort by points, and ties break by Seal hits, then Close calls right. The board shows standings only. Your own calls live under <b>My Calls</b>.</p>
 
     <h3>Rules of play</h3>
     <ul>
@@ -289,6 +310,7 @@ var state = {
   board: null,          /* last getBoard payload */
   chainCall: null,
   sealCall: null,
+  letterCall: null,
   myCallByDate: {}
 };
 
@@ -446,11 +468,12 @@ function renderStandings(list) {
     return;
   }
   var html = '<table class="stand"><tr><th>Player</th><th class="num">Points</th>' +
-    '<th class="num">Calls</th><th class="num">Chain right</th><th class="num">Seal hits</th></tr>';
+    '<th class="num">Calls</th><th class="num">Chain right</th><th class="num">Seal hits</th>' +
+    '<th class="num">Letter hits</th></tr>';
   list.forEach(function (p) {
     html += "<tr><td class='nm'>" + escapeHtml(p.name) + "</td><td class='num'>" + p.points +
       "</td><td class='num'>" + p.callsMade + "</td><td class='num'>" + p.chainRight +
-      "</td><td class='num'>" + p.sealHits + "</td></tr>";
+      "</td><td class='num'>" + p.sealHits + "</td><td class='num'>" + (p.letterHits || 0) + "</td></tr>";
   });
   box.innerHTML = html + "</table>";
 }
@@ -476,6 +499,10 @@ function renderMyCalls(calls) {
         (c.drawnClosed ? "closed" : "stayed open") + ", Picked Message " +
         (c.sortedClosed ? "closed" : "stayed open") + ", sealed by <b>" +
         escapeHtml(c.sealWordActual || "?") + "</b>.";
+      if (c.letterCall) {
+        result += " Letter <b>" + escapeHtml(c.letterCall) + "</b> paid <b>" +
+          (c.letterPoints || 0) + " pts</b>.";
+      }
     } else if (c.drawnSettled) {
       result = "Drawn half settled. Waiting on the rest.";
     } else {
@@ -483,6 +510,7 @@ function renderMyCalls(calls) {
     }
     html += '<div class="mycall"><span class="d">' + c.drawDate + "</span>: Chain " +
       escapeHtml(c.chainCall) + ", Seal " + escapeHtml(c.sealCall) +
+      (c.letterCall ? ", Letter <b>" + escapeHtml(c.letterCall) + "</b>" : "") +
       '<span class="r">' + result + "</span></div>";
   });
   box.innerHTML = html;
@@ -509,10 +537,12 @@ function renderCallNote() {
   var txt = "Next draw: <b>" + nd.date + "</b> (Mon / Wed / Sat). Calls lock at <b>7:59 PM Pacific</b>. " +
     "You can change your call any time before the lock.";
   if (locked) txt += " This draw is locked.";
-  if (mine) txt += " Your saved call: <b>" + escapeHtml(mine.chainCall) + "</b> / Seal <b>" + escapeHtml(mine.sealCall) + "</b>.";
+  if (mine) txt += " Your saved call: <b>" + escapeHtml(mine.chainCall) + "</b> / Seal <b>" + escapeHtml(mine.sealCall) + "</b>" +
+    (mine.letterCall ? " / Letter <b>" + escapeHtml(mine.letterCall) + "</b>" : "") + ".";
   $("callNote").innerHTML = txt;
   if (mine && !state.chainCall && !state.sealCall) {
     state.chainCall = mine.chainCall; state.sealCall = mine.sealCall;
+    state.letterCall = mine.letterCall || null;
     markPicks();
   }
 }
@@ -523,6 +553,12 @@ function markPicks() {
   for (var i = 0; i < btns.length; i++) {
     btns[i].className = "sealbtn" + (btns[i].getAttribute("data-word") === state.sealCall ? " sel" : "");
   }
+  ["letterGridAQ", "letterGridRZ"].forEach(function (gid) {
+    var lb = $(gid).children;
+    for (var j = 0; j < lb.length; j++) {
+      lb[j].className = "letterbtn" + (lb[j].getAttribute("data-letter") === state.letterCall ? " sel" : "");
+    }
+  });
   updateSaveEnabled();
 }
 function updateSaveEnabled() {
@@ -540,6 +576,24 @@ function buildSealGrid() {
     b.innerHTML = escapeHtml(word) + '<span class="pts">' + SEAL_POINTS[word] + " pts</span>";
     b.addEventListener("click", function () {
       state.sealCall = word;
+      markPicks();
+    });
+    grid.appendChild(b);
+  });
+}
+
+function buildLetterGrid() {
+  /* 26 letters in two tier groups. The Letter Call is optional: clicking
+     the selected letter again clears it. */
+  var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  letters.forEach(function (letter) {
+    var grid = $(letter <= "Q" ? "letterGridAQ" : "letterGridRZ");
+    var b = document.createElement("button");
+    b.className = "letterbtn";
+    b.setAttribute("data-letter", letter);
+    b.textContent = letter;
+    b.addEventListener("click", function () {
+      state.letterCall = state.letterCall === letter ? null : letter;
       markPicks();
     });
     grid.appendChild(b);
@@ -594,6 +648,7 @@ function loadMyCalls() {
 
 /* ---- wire up ---- */
 buildSealGrid();
+buildLetterGrid();
 loadSession();
 renderAccount();
 $("pickClose").addEventListener("click", function () { state.chainCall = "Close"; markPicks(); });
@@ -632,10 +687,12 @@ $("btnSave").addEventListener("click", function () {
   }
   setMsg($("callMsg"), "Saving your call...", "");
   brainCall({ action: "saveCall", token: state.session.token, drawDate: nd.date,
-    chainCall: state.chainCall, sealCall: state.sealCall }).then(function (res) {
+    chainCall: state.chainCall, sealCall: state.sealCall,
+    letterCall: state.letterCall || "" }).then(function (res) {
     if (!res.ok) { setMsg($("callMsg"), res.error || "Save failed.", "err"); return; }
     setMsg($("callMsg"), "Call saved for " + nd.date + ": " + state.chainCall + " / Seal " +
-      state.sealCall + ". You can change it until 7:59 PM Pacific.", "ok");
+      state.sealCall + (state.letterCall ? " / Letter " + state.letterCall : "") +
+      ". You can change it until 7:59 PM Pacific.", "ok");
     loadMyCalls(); loadBoard();
   }).catch(function () { setMsg($("callMsg"), "The Brain did not answer. Your call was not saved.", "err"); });
 });
