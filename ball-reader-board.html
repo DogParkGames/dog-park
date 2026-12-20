@@ -95,6 +95,20 @@
     font-size: 16px; font-weight: 700; min-height: 44px; padding: 6px 0;
   }
   .letterbtn.sel { border-color: #e8c268; background: #413d2c; color: #f3dfa4; }
+  .numrow { display: flex; gap: 6px; margin-bottom: 10px; }
+  .numfield { flex: 1; text-align: center; min-width: 0; }
+  .numfield label { display: block; font-size: 10.5px; color: #aab4c0; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 4px; }
+  .numfield input {
+    width: 100%; min-height: 48px; text-align: center; font: inherit;
+    font-size: 17px; font-weight: 700; background: #f4f6f8; color: #22262d;
+    border: 2px solid #98a2ae; border-radius: 10px;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .numfield input::-webkit-outer-spin-button, .numfield input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .numfield.pb input { background: #b3372f; color: #fff; border-color: #e8c268; }
+  .numfield.pb label { color: #e8c268; }
+  .numrow-btns { display: flex; gap: 8px; margin-bottom: 4px; }
+  .numrow-btns button { flex: 1; }
   .tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   table.stand { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14.5px; }
   table.stand th, table.stand td { white-space: nowrap; }
@@ -228,13 +242,27 @@
     <div class="lettergrid" id="letterGridAQ"></div>
     <div class="lettergroup">R to Z: <b>+4</b> per appearance, <b>+7</b> Seal</div>
     <div class="lettergrid" id="letterGridRZ"></div>
+    <div class="lbl" style="font-size:12px;color:#aab4c0;letter-spacing:.6px;text-transform:uppercase;margin-bottom:2px;">Number call (optional): guess the numbers, free</div>
+    <p class="call-note" style="margin-bottom:8px;">Five whites (1 to 69) and one Powerball (1 to 26), typed in or rolled with QUICK PICK. Leave all six empty to skip it. It settles with the Picked half.</p>
+    <div class="numrow">
+      <div class="numfield"><label for="numW1">W1</label><input type="number" id="numW1" min="1" max="69" inputmode="numeric"></div>
+      <div class="numfield"><label for="numW2">W2</label><input type="number" id="numW2" min="1" max="69" inputmode="numeric"></div>
+      <div class="numfield"><label for="numW3">W3</label><input type="number" id="numW3" min="1" max="69" inputmode="numeric"></div>
+      <div class="numfield"><label for="numW4">W4</label><input type="number" id="numW4" min="1" max="69" inputmode="numeric"></div>
+      <div class="numfield"><label for="numW5">W5</label><input type="number" id="numW5" min="1" max="69" inputmode="numeric"></div>
+      <div class="numfield pb"><label for="numPB">Power</label><input type="number" id="numPB" min="1" max="26" inputmode="numeric"></div>
+    </div>
+    <div class="numrow-btns">
+      <button class="btn-plain" id="btnQuick">QUICK PICK</button>
+      <button class="btn-plain" id="btnClearNum">CLEAR</button>
+    </div>
     <button class="btn-gold" id="btnSave" disabled>Save my call</button>
     <div class="msg" id="callMsg"></div>
   </div>
 
   <div class="card rules">
     <h2>How Scoring Works</h2>
-    <p>The Reader reads the draw after it lands. It does not predict. Players never call the numbers. Before the draw, you call what the message will do.</p>
+    <p>The Reader reads the draw after it lands. It does not predict. Before the draw, you call what the message will do. The one exception is the Number Call below: a free side guess at the numbers themselves, points only.</p>
 
     <h3>The Chain Call: one call, scored twice</h3>
     <p>Call <b>CLOSE</b> or <b>CONTINUE</b>. Your one call is scored once on the Drawn Message (balls in the order they came out) and once on the Picked Message (balls in published order, smallest to largest), so it scores on both messages.</p>
@@ -259,8 +287,21 @@
       <li>Best Letter call night: <b>15 points</b> (a rare letter, twice, plus the Seal).</li>
     </ul>
 
+    <h3>The Number Call</h3>
+    <p>Guess the numbers themselves: five whites (1 to 69) plus one Powerball (1 to 26), typed in or rolled with QUICK PICK. It is optional, free, and points only, and it settles with the Picked half, the same night as the Seal call. Order does not matter.</p>
+    <ul>
+      <li><b>Powerball only:</b> <b>3 points</b>.</li>
+      <li><b>1 white + Powerball:</b> <b>4 points</b>. <b>2 whites + Powerball:</b> <b>8 points</b>.</li>
+      <li><b>3 whites:</b> <b>5 points</b>. <b>3 whites + Powerball:</b> <b>15 points</b>.</li>
+      <li><b>4 whites:</b> <b>25 points</b>. <b>4 whites + Powerball:</b> <b>60 points</b>.</li>
+      <li><b>All 5 whites:</b> <b>250 points</b>. <b>All 5 whites + Powerball:</b> <b>1,500 points</b>.</li>
+      <li>0, 1, or 2 whites without the Powerball pay nothing.</li>
+    </ul>
+    <p>Honest odds: any pay at all lands about 1 draw in 25, and the table averages about 0.14 points a draw. It is the long-shot chase beside the skill calls.</p>
+
     <h3>Max per draw: 47 points</h3>
-    <p>20 from the Chain call plus 12 from the Seal call plus 15 from the Letter Call is the biggest night a player can have.</p>
+    <p>20 from the Chain call plus 12 from the Seal call plus 15 from the Letter Call is the biggest night a player can have on those three calls.</p>
+    <p>The Number Call stands apart from that 47: a perfect Number Call, all five whites plus the Powerball, pays <b>1,500 points</b> on its own.</p>
 
     <h3>What the board tracks</h3>
     <p>The board tracks season points, calls made, Chain calls right, Seal hits, Close calls right, and Letter hits. Standings sort by points, and ties break by Seal hits, then Close calls right. The board shows standings only. Your own calls live under <b>My Calls</b>.</p>
@@ -497,6 +538,81 @@ function escapeHtml(s) {
   });
 }
 
+/* ---- Number Call helpers ---- */
+var NUM_WHITE_IDS = ["numW1", "numW2", "numW3", "numW4", "numW5"];
+/* Read the six Number Call inputs. Returns { state: "empty" } when all
+   six are blank (no Number Call), { state: "invalid", msg } for a
+   partial or bad set, or { state: "ok", whites, pb } for a full set. */
+function readNumberCall() {
+  var raw = NUM_WHITE_IDS.map(function (id) { return $(id).value.trim(); });
+  var pbRaw = $("numPB").value.trim();
+  if (raw.concat([pbRaw]).every(function (v) { return v === ""; })) return { state: "empty" };
+  function bad(msg) { return { state: "invalid", msg: msg }; }
+  var partial = "Number Call: fill all five whites and the Powerball, or clear all six to skip it.";
+  var whites = [];
+  for (var i = 0; i < 5; i++) {
+    if (raw[i] === "") return bad(partial);
+    var n = Number(raw[i]);
+    if (!isFinite(n) || Math.floor(n) !== n || n < 1 || n > 69)
+      return bad("Number Call: whites must be whole numbers from 1 to 69.");
+    if (whites.indexOf(n) >= 0)
+      return bad("Number Call: the five whites must all be different.");
+    whites.push(n);
+  }
+  if (pbRaw === "") return bad(partial);
+  var pb = Number(pbRaw);
+  if (!isFinite(pb) || Math.floor(pb) !== pb || pb < 1 || pb > 26)
+    return bad("Number Call: the Powerball must be a whole number from 1 to 26.");
+  return { state: "ok", whites: whites, pb: pb };
+}
+function clearNumberInputs() {
+  NUM_WHITE_IDS.forEach(function (id) { $(id).value = ""; });
+  $("numPB").value = "";
+}
+/* Prefill the form from a saved call, but never over typed input: if any
+   of the six fields already holds something, leave the form alone. */
+function fillNumberInputs(call) {
+  if (!call || !call.numWhites) return;
+  var ids = NUM_WHITE_IDS.concat(["numPB"]);
+  for (var i = 0; i < ids.length; i++) if ($(ids[i]).value.trim() !== "") return;
+  var parts = String(call.numWhites).match(/\d+/g) || [];
+  if (parts.length !== 5) return;
+  NUM_WHITE_IDS.forEach(function (id, i) { $(id).value = parts[i]; });
+  if (call.numPb) $("numPB").value = call.numPb;
+}
+/* The settled draw's actual numbers for a date, from the board archive
+   (open or completed messages), or null when the page does not have them. */
+function findDrawNumbers(dateStr) {
+  if (!state.board) return null;
+  var lists = [];
+  var om = state.board.openMessages || {};
+  if (om.drawn) lists.push(om.drawn.draws || []);
+  if (om.picked) lists.push(om.picked.draws || []);
+  (state.board.completedMessages || []).forEach(function (mm) { lists.push(mm.draws || []); });
+  for (var i = 0; i < lists.length; i++) {
+    for (var j = 0; j < lists[i].length; j++) {
+      if (String(lists[i][j].date).slice(0, 10) === dateStr) {
+        var nums = (String(lists[i][j].numbers).match(/\d+/g) || []).map(Number);
+        if (nums.length === 6) return { whites: nums.slice(0, 5), pb: nums[5] };
+      }
+    }
+  }
+  return null;
+}
+function numberCallResultText(c) {
+  var pts = Number(c.numPoints) || 0;
+  var actual = findDrawNumbers(c.drawDate);
+  if (!actual) return "Number Call: " + pts + " points.";
+  var pick = (String(c.numWhites).match(/\d+/g) || []).map(Number);
+  var m = 0;
+  pick.forEach(function (n) { if (actual.whites.indexOf(n) >= 0) m += 1; });
+  var pbHit = Number(c.numPb) === actual.pb;
+  var mWord = m + (m === 1 ? " white" : " whites");
+  if (pts === 0) return "Number Call: no paying match (" + mWord + (pbHit ? " + Powerball" : "") + "), 0 points.";
+  var desc = (m === 0 && pbHit) ? "Powerball only" : mWord + (pbHit ? " + Powerball" : "");
+  return "Number Call: " + desc + ", " + pts + " points.";
+}
+
 function renderMyCalls(calls) {
   var box = $("myCallsBox");
   state.myCallByDate = {};
@@ -521,6 +637,11 @@ function renderMyCalls(calls) {
       result = "Drawn half settled. Waiting on the rest.";
     } else {
       result = "Waiting for the draw to settle.";
+    }
+    if (c.numWhites) {
+      result += " Numbers: <b>" + escapeHtml(c.numWhites) + " · PB " +
+        escapeHtml(String(c.numPb)) + "</b>. " +
+        (c.numSettled ? numberCallResultText(c) : "Number Call: pending.");
     }
     html += '<div class="mycall"><span class="d">' + c.drawDate + "</span>: Chain " +
       escapeHtml(c.chainCall) + ", Seal " + escapeHtml(c.sealCall) +
@@ -552,11 +673,13 @@ function renderCallNote() {
     "You can change your call any time before the lock.";
   if (locked) txt += " This draw is locked.";
   if (mine) txt += " Your saved call: <b>" + escapeHtml(mine.chainCall) + "</b> / Seal <b>" + escapeHtml(mine.sealCall) + "</b>" +
-    (mine.letterCall ? " / Letter <b>" + escapeHtml(mine.letterCall) + "</b>" : "") + ".";
+    (mine.letterCall ? " / Letter <b>" + escapeHtml(mine.letterCall) + "</b>" : "") +
+    (mine.numWhites ? " / Numbers <b>" + escapeHtml(mine.numWhites) + " · PB " + escapeHtml(String(mine.numPb)) + "</b>" : "") + ".";
   $("callNote").innerHTML = txt;
   if (mine && !state.chainCall && !state.sealCall) {
     state.chainCall = mine.chainCall; state.sealCall = mine.sealCall;
     state.letterCall = mine.letterCall || null;
+    fillNumberInputs(mine);
     markPicks();
   }
 }
@@ -693,6 +816,15 @@ $("btnOut").addEventListener("click", function () {
   state.session = null; saveSession(); renderAccount();
   $("myCallsBox").innerHTML = '<p class="empty">No calls yet.</p>';
 });
+$("btnQuick").addEventListener("click", function () {
+  var pool = [];
+  for (var n = 1; n <= 69; n++) pool.push(n);
+  var whites = [];
+  for (var i = 0; i < 5; i++) whites.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  NUM_WHITE_IDS.forEach(function (id, i) { $(id).value = whites[i]; });
+  $("numPB").value = 1 + Math.floor(Math.random() * 26);
+});
+$("btnClearNum").addEventListener("click", function () { clearNumberInputs(); });
 $("btnSave").addEventListener("click", function () {
   var nd = currentDraw();
   if (!nd || !state.session) return;
@@ -700,13 +832,18 @@ $("btnSave").addEventListener("click", function () {
     setMsg($("callMsg"), "That draw locked at 7:59 PM Pacific. No late calls.", "err");
     return;
   }
+  var num = readNumberCall();
+  if (num.state === "invalid") { setMsg($("callMsg"), num.msg, "err"); return; }
   setMsg($("callMsg"), "Saving your call...", "");
   brainCall({ action: "saveCall", token: state.session.token, drawDate: nd.date,
     chainCall: state.chainCall, sealCall: state.sealCall,
-    letterCall: state.letterCall || "" }).then(function (res) {
+    letterCall: state.letterCall || "",
+    numWhites: num.state === "ok" ? num.whites.join(" ") : "",
+    numPb: num.state === "ok" ? String(num.pb) : "" }).then(function (res) {
     if (!res.ok) { setMsg($("callMsg"), res.error || "Save failed.", "err"); return; }
     setMsg($("callMsg"), "Call saved for " + nd.date + ": " + state.chainCall + " / Seal " +
       state.sealCall + (state.letterCall ? " / Letter " + state.letterCall : "") +
+      (num.state === "ok" ? " / Numbers " + num.whites.join(" ") + " · PB " + num.pb : "") +
       ". You can change it until 7:59 PM Pacific.", "ok");
     loadMyCalls(); loadBoard();
   }).catch(function () { setMsg($("callMsg"), "The Brain did not answer. Your call was not saved.", "err"); });
