@@ -42,7 +42,7 @@
   }
   .card p.note { color: #aab4c0; font-size: 13.5px; margin-bottom: 10px; }
   label.f { display: block; font-size: 12px; color: #aab4c0; letter-spacing: .6px; text-transform: uppercase; margin: 10px 0 5px; }
-  input[type="text"], input[type="password"], input[type="date"], input[type="number"], select {
+  input[type="text"], input[type="password"], input[type="email"], input[type="date"], input[type="number"], select {
     width: 100%; min-height: 48px; padding: 10px 12px; font: inherit;
     background: #f4f6f8; color: #22262d; border: 2px solid #98a2ae; border-radius: 10px;
   }
@@ -77,7 +77,7 @@
   /* Key gate stays a centered reading-width card at every size. */
   #gateCard { max-width: 520px; margin-left: auto; margin-right: auto; }
   /* Tables scroll sideways inside their card instead of breaking the layout. */
-  #callsTableWrap, #playersTableWrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #callsTableWrap, #playersTableWrap, #securityTableWrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
   @media (min-width: 761px) {
     body { padding: 0 24px 48px; }
@@ -96,13 +96,14 @@
     #deskMain > .card:nth-child(4) { grid-column: 1; grid-row: 3; }      /* Calls Viewer */
     #deskMain > .card:nth-child(6) { grid-column: 2; grid-row: 3; }      /* Chains */
     #deskMain > .card:nth-child(5) { grid-column: 1 / -1; grid-row: 4; } /* Players, full width */
+    #deskMain > .card:nth-child(7) { grid-column: 1 / -1; grid-row: 5; } /* Security Log, full width */
   }
 
   @media (max-width: 760px) {
     body { padding: 0 10px 32px; overflow-x: hidden; }
     .card { padding: 15px; margin-bottom: 12px; }
     header h1 { font-size: 25px; }
-    input[type="text"], input[type="password"], input[type="date"], input[type="number"], select {
+    input[type="text"], input[type="password"], input[type="email"], input[type="date"], input[type="number"], select {
       font-size: 16px; /* 16px stops iOS/Android auto-zoom on focus */
     }
     button { min-height: 48px; }
@@ -119,22 +120,33 @@
     <h1>Word Play</h1>
     <div class="sub">Ball Reader · admin only · <a href="ball-reader-board.html">Players Board</a> · <a href="ball-reader.html">Reader</a></div>
   </header>
-  <p class="fineprint">Settle draws, finish drawn halves, view calls, set the chains. The admin key lives only in this browser and is sent only to the Brain.</p>
+  <p class="fineprint">Settle draws, finish drawn halves, view calls, set the chains. Two locks open this desk: your code sign-in and the admin key. Both live only in this browser and are sent only to the Brain.</p>
 
-  <!-- KEY GATE -->
+  <!-- TWO-LOCK SIGN-IN GATE -->
   <div class="card" id="gateCard">
-    <h2>Admin Key</h2>
+    <h2>Desk Sign-In</h2>
+    <p class="note">Lock 1: sign in with the emailed code. Lock 2: the admin key. The Brain checks both before anything opens.</p>
+    <label class="f" for="adminName">@name</label>
+    <input type="text" id="adminName" autocomplete="username" placeholder="@DogPark">
+    <label class="f" for="adminEmail">Email on file for that @name</label>
+    <input type="email" id="adminEmail" autocomplete="email" placeholder="Email on file">
+    <button class="btn-gold" id="sendCodeBtn">Send My Code</button>
+    <label class="f" for="adminCode">6-digit code from the email</label>
+    <input type="text" id="adminCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email">
+    <button class="btn-gold" id="verifyBtn">Verify</button>
+    <div class="msg" id="signInMsg"></div>
     <label class="f" for="adminKey">Admin key</label>
     <input type="password" id="adminKey" autocomplete="off" placeholder="Type the admin key">
     <button class="btn-gold" id="unlockBtn">Unlock Desk</button>
     <div class="msg" id="gateMsg"></div>
+    <p class="note">@name and email alone never open this desk. The email only sends a code to the address on file; the desk needs that code's sign-in AND the admin key.</p>
   </div>
 
   <div id="deskMain" class="hidden">
     <div class="card">
       <h2>Desk Open</h2>
       <p class="note" id="brainStatus">Brain: not checked yet.</p>
-      <button class="btn-plain" id="lockBtn">Lock Desk (forget key on this browser)</button>
+      <button class="btn-plain" id="lockBtn">Lock desk (forget the code sign-in on this browser)</button>
     </div>
 
     <!-- SETTLE -->
@@ -269,6 +281,15 @@
       <button class="btn-gold" id="chainsBtn">Save Chains</button>
       <div class="msg" id="chainsMsg"></div>
     </div>
+
+    <!-- SECURITY LOG (Brain v5) -->
+    <div class="card">
+      <h2>Security Log</h2>
+      <p class="note">Failed codes, code requests for your name, and desk unlocks are logged here with times. Google Apps Script does not pass visitor IP addresses, so no IPs exist to show; times and what was tried is what an attempt leaves behind.</p>
+      <button class="btn-gold" id="secBtn">Refresh Security Log</button>
+      <div class="msg" id="secMsg"></div>
+      <div id="securityTableWrap"></div>
+    </div>
   </div>
 
   <footer>BALL READER · Admin Desk v1 · admin only · the key is never shown here</footer>
@@ -364,41 +385,112 @@ function loadKey() {
   return "";
 }
 
-/* ---------- key gate ---------- */
+/* ---------- two-lock gate (Brain v4 adminCheck) ----------
+   Lock 1: a verified player token for the admin @name, minted only by the
+   emailed 6-digit code (signup sends it, verify trades it for the token).
+   @name + email alone hold no token and open nothing.
+   Lock 2: the admin key. The Brain's adminCheck verifies BOTH server-side;
+   this page only stores what the Brain has already accepted. */
+var LS_TOKEN = "wp_admin_token";
+var LS_NAME = "wp_admin_name";
+var adminToken = "";   /* the verified token, once the Brain accepts it */
+var adminName = "";    /* the @name that token belongs to */
+function saveToken() {
+  try {
+    if (adminToken) {
+      localStorage.setItem(LS_TOKEN, adminToken);
+      localStorage.setItem(LS_NAME, adminName || "");
+    } else {
+      localStorage.removeItem(LS_TOKEN);
+      localStorage.removeItem(LS_NAME);
+    }
+  } catch (e) { /* private mode: sign-in lives in memory only */ }
+}
+function loadToken() {
+  try { return String(localStorage.getItem(LS_TOKEN) || ""); } catch (e) { return ""; }
+}
+function loadName() {
+  try { return String(localStorage.getItem(LS_NAME) || ""); } catch (e) { return ""; }
+}
+
 function openDesk() {
   $("gateCard").classList.add("hidden");
   $("deskMain").classList.remove("hidden");
   refreshChainsPrefill();
 }
+/* The one unlock path: stored token + key -> Brain adminCheck -> desk. */
 function tryUnlock(key, quiet) {
   if (!brainConfigured()) {
     setMsg($("gateMsg"), "The Brain is not wired into this page yet (BRAIN_URL is not set).", "err");
     return Promise.resolve(false);
   }
-  if (!key) {
-    if (!quiet) setMsg($("gateMsg"), "Type the admin key first.", "err");
+  var token = adminToken || loadToken();
+  if (!token) {
+    if (!quiet) setMsg($("gateMsg"), "Lock 1 first: send yourself a code above and verify it.", "err");
     return Promise.resolve(false);
   }
-  return brainCall({ action: "ping" }).then(function (ping) {
-    if (!ping || !ping.ok) throw new Error("Brain did not answer the ping.");
-    $("brainStatus").textContent = "Brain: " + (ping.service || "Ball Reader Brain") + ", answering.";
-    return brainCall({ action: "getCalls", key: key, drawDate: BRDesk.lastDrawDate(Date.now()) });
-  }).then(function (res) {
+  if (!key) {
+    if (!quiet) setMsg($("gateMsg"), "Lock 2: type the admin key.", "err");
+    return Promise.resolve(false);
+  }
+  return brainCall({ action: "adminCheck", token: token, key: key }).then(function (res) {
     if (!res || !res.ok) {
-      adminKey = "";
-      saveKey();
-      if (!quiet) setMsg($("gateMsg"), (res && res.error) ? res.error : "The Brain refused that key.", "err");
+      if (!quiet) setMsg($("gateMsg"), (res && res.error) ? res.error : "The Brain refused those locks.", "err");
       return false;
     }
+    adminToken = token;
+    adminName = res.name || adminName;
+    saveToken();
     adminKey = key;
     saveKey();
     $("adminKey").value = "";   /* the field never keeps or shows the key after entry */
+    $("brainStatus").textContent = "Brain: answering. Signed in as " + (res.name || "@DogPark") + " with the admin key.";
     setMsg($("gateMsg"), "", "");
     openDesk();
     return true;
   }).catch(function (err) {
     if (!quiet) setMsg($("gateMsg"), "Could not reach the Brain: " + err.message, "err");
     return false;
+  });
+}
+/* Lock 1, step 1: the email only sends the code; it opens nothing. */
+function doSendCode() {
+  var name = $("adminName").value.trim();
+  var email = $("adminEmail").value.trim();
+  if (!name || !email) { setMsg($("signInMsg"), "Type your @name and the email on file first.", "err"); return; }
+  var btn = $("sendCodeBtn");
+  btn.disabled = true;
+  brainCall({ action: "signup", name: name, email: email }).then(function (res) {
+    btn.disabled = false;
+    if (!res || !res.ok) { setMsg($("signInMsg"), (res && res.error) || "Could not send the code.", "err"); return; }
+    adminName = res.name || name;
+    setMsg($("signInMsg"), res.msg || "Code sent. Check your email, then enter the code.", "ok");
+  }).catch(function (err) {
+    btn.disabled = false;
+    setMsg($("signInMsg"), "Could not reach the Brain: " + err.message, "err");
+  });
+}
+/* Lock 1, step 2: the code trades for the token. Then, if a key is already
+   at hand (typed or saved), try the full unlock right away. */
+function doVerify() {
+  var name = $("adminName").value.trim();
+  var code = $("adminCode").value.trim();
+  if (!name || !code) { setMsg($("signInMsg"), "Type your @name and the 6-digit code first.", "err"); return; }
+  var btn = $("verifyBtn");
+  btn.disabled = true;
+  brainCall({ action: "verify", name: name, code: code }).then(function (res) {
+    btn.disabled = false;
+    if (!res || !res.ok) { setMsg($("signInMsg"), (res && res.error) || "That code did not verify.", "err"); return; }
+    adminToken = res.token;
+    adminName = res.name || name;
+    saveToken();
+    $("adminCode").value = "";
+    setMsg($("signInMsg"), "Lock 1 open: signed in as " + adminName + ". Now Lock 2, the admin key.", "ok");
+    var key = $("adminKey").value.trim() || loadKey();
+    if (key) tryUnlock(key, false);
+  }).catch(function (err) {
+    btn.disabled = false;
+    setMsg($("signInMsg"), "Could not reach the Brain: " + err.message, "err");
   });
 }
 
@@ -602,6 +694,58 @@ function doSaveChains() {
   });
 }
 
+/* ---------- security log (Brain v5 getSecurity) ---------- */
+function pacificTimeText(iso) {
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso || "");
+  try {
+    return new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles",
+      month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+      second: "2-digit", hour12: true }).format(d);
+  } catch (e) {
+    return d.toISOString();
+  }
+}
+function renderSecurity(rows) {
+  var wrap = $("securityTableWrap");
+  wrap.innerHTML = "";
+  if (!rows || !rows.length) {
+    var p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "Nothing logged yet.";
+    wrap.appendChild(p);
+    return;
+  }
+  var tbl = document.createElement("table");
+  tbl.className = "stand";
+  var html = "<tr><th>Time (Pacific)</th><th>Action</th><th>Name</th><th>Result</th><th>Detail</th></tr>";
+  rows.forEach(function () { html += "<tr><td></td><td></td><td></td><td></td><td></td></tr>"; });
+  tbl.innerHTML = html;
+  var trs = tbl.querySelectorAll("tr");
+  rows.forEach(function (r, i) {
+    var cells = trs[i + 1].querySelectorAll("td");
+    cells[0].textContent = pacificTimeText(r.time);
+    cells[1].textContent = r.action;
+    cells[2].textContent = r.name;
+    cells[3].textContent = r.result;
+    cells[4].textContent = r.detail;
+  });
+  wrap.appendChild(tbl);
+}
+function doLoadSecurity() {
+  var btn = $("secBtn");
+  btn.disabled = true;
+  brainCall({ action: "getSecurity", key: adminKey }).then(function (res) {
+    btn.disabled = false;
+    if (!res || !res.ok) { setMsg($("secMsg"), (res && res.error) || "Load failed.", "err"); return; }
+    setMsg($("secMsg"), res.rows.length + " most recent event(s), newest first.", "ok");
+    renderSecurity(res.rows);
+  }).catch(function (err) {
+    btn.disabled = false;
+    setMsg($("secMsg"), "Could not reach the Brain: " + err.message, "err");
+  });
+}
+
 /* ---------- wire up ---------- */
 function init() {
   var sealSel = $("sealWord");
@@ -617,22 +761,35 @@ function init() {
   $("drawnVerified").addEventListener("change", function () {
     $("drawnClosedRow").classList.toggle("hidden", $("drawnVerified").value !== "yes");
   });
+  $("sendCodeBtn").addEventListener("click", doSendCode);
+  $("verifyBtn").addEventListener("click", doVerify);
+  $("adminCode").addEventListener("keydown", function (e) { if (e.key === "Enter") doVerify(); });
   $("unlockBtn").addEventListener("click", function () { tryUnlock($("adminKey").value.trim(), false); });
   $("adminKey").addEventListener("keydown", function (e) { if (e.key === "Enter") tryUnlock($("adminKey").value.trim(), false); });
   $("lockBtn").addEventListener("click", function () {
-    adminKey = "";
-    saveKey();
+    /* Lock desk clears the code sign-in (the token) only; the key stays. */
+    adminToken = "";
+    saveToken();
     $("deskMain").classList.add("hidden");
     $("gateCard").classList.remove("hidden");
-    setMsg($("gateMsg"), "Desk locked. Key forgotten on this browser.", "");
+    setMsg($("gateMsg"), "Desk locked. Code sign-in forgotten on this browser; the admin key is still saved here.", "");
   });
   $("settleBtn").addEventListener("click", doSettle);
   $("finBtn").addEventListener("click", doFinishDrawn);
   $("viewBtn").addEventListener("click", doLoadCalls);
   $("playersBtn").addEventListener("click", doLoadPlayers);
   $("chainsBtn").addEventListener("click", doSaveChains);
+  $("secBtn").addEventListener("click", doLoadSecurity);
+  /* @name prefill: the ?name= link wins, else the stored sign-in name. */
+  adminToken = loadToken();
+  adminName = loadName();
+  var qName = "";
+  try { qName = new URLSearchParams(location.search).get("name") || ""; } catch (e) { /* ignore */ }
+  if (qName) $("adminName").value = qName.charAt(0) === "@" ? qName : "@" + qName;
+  else if (adminName) $("adminName").value = adminName;
+  /* Silent unlock: a stored token + key that still pass adminCheck. */
   var saved = loadKey();
-  if (saved) tryUnlock(saved, true);
+  if (adminToken && saved) tryUnlock(saved, true);
 }
 document.addEventListener("DOMContentLoaded", init);
 </script>
