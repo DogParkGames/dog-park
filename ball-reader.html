@@ -85,6 +85,7 @@
   .gate-banner.official { background: #e8c268; color: #22262d; }
   .gate-banner.personal { background: #3d5a80; color: #d7e7fa; }
   .order-line { color: #8b95a1; font-size: 12.5px; font-style: italic; margin: -4px 0 8px; }
+  .prov-line { color: #e8c268; font-size: 12.5px; font-weight: 700; letter-spacing: .4px; margin-bottom: 8px; }
   .reading-card { border-left: 5px solid #e8c268; }
   .reading-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
   .reading-head .draw { font-weight: 700; font-size: 16px; letter-spacing: .4px; }
@@ -280,7 +281,7 @@
     </div>
   </div>
 
-  <footer>WORD PLAY · Build BR26 · messages chain on this device only</footer>
+  <footer>WORD PLAY · Build BR27 · messages chain on this device only</footer>
 </div>
 
 <script>
@@ -843,6 +844,8 @@
       document.getElementById("pb").value = String(parsed.pb);
       setLoadStatus("Latest draw auto-loaded: " + dateText + " via the " + best.source + " (published order, the Picked Message). Published numbers are smallest to largest, not the order they came out.");
       doRead(true, "auto");
+      // BR27: fill the Drawn panel from the saved board archive (below).
+      loadSavedDrawn(best.date, document.querySelector("#readings .reading-card"));
       return true;
     }).catch(function () {
       autoLoadFailed();
@@ -850,8 +853,117 @@
     });
   }
 
+  // SAVED DRAWN MESSAGE (BR27, Shane, 2026-12-19): no feed publishes the
+  // drawn order, so an auto-loaded draw normally leaves the Drawn panel
+  // waiting. Once the drawing video is verified and the board settles, the
+  // official drawn read is SAVED in the Players Board archive (the Brain's
+  // Messages). After an auto-load renders the Picked read, pull getBoard
+  // and, if the archive holds a Drawn entry for THIS draw's date, render
+  // that saved Drawn Message into the Drawn panel through the normal read
+  // logic, exactly like a hand-entered official read, with one provenance
+  // line naming its source. Scope guard: this only ever touches the card
+  // the auto-load itself rendered (checked by element identity), and only
+  // the auto-loaded latest draw; manual reads are never overwritten. A
+  // failed getBoard fetch leaves the page exactly as BR26.
+  var SAVED_DRAWN_PENDING_TEXT = "Drawn Message pending: the drawn order is saved here after the drawing video is verified and the board settles.";
+
+  // Find the Drawn archive entry for a draw date ("yyyy-MM-dd") in a
+  // getBoard response. Open messages first, then completed ones. Returns
+  // { no, entry } or null.
+  function findDrawnArchive(board, date) {
+    if (!board) { return null; }
+    function scan(listOwner) {
+      if (!listOwner || !Array.isArray(listOwner.draws)) { return null; }
+      for (var i = 0; i < listOwner.draws.length; i++) {
+        var d = listOwner.draws[i];
+        if (d && String(d.date || "").slice(0, 10) === date) {
+          var no = listOwner.no;
+          if (typeof no !== "number" && typeof listOwner.message === "number") { no = listOwner.message; }
+          return { no: no, entry: d };
+        }
+      }
+      return null;
+    }
+    var hit = scan(board.openMessages && board.openMessages.drawn);
+    if (hit) { return hit; }
+    var cm = board.completedMessages;
+    var owners = [];
+    if (Array.isArray(cm)) {
+      cm.forEach(function (m) {
+        if (!m) { return; }
+        if (m.drawn && Array.isArray(m.drawn.draws)) { owners.push(m.drawn); }
+        if ((m.kind === "drawn" || m.type === "drawn") && Array.isArray(m.draws)) { owners.push(m); }
+      });
+    } else if (cm && cm.drawn) {
+      owners.push(cm.drawn);
+    }
+    for (var j = 0; j < owners.length; j++) {
+      hit = scan(owners[j]);
+      if (hit) { return hit; }
+    }
+    return null;
+  }
+
+  function loadSavedDrawn(date, cardEl) {
+    if (!cardEl) { return; }
+    fetchJson(BRAIN_URL + "?action=getBoard").then(function (board) {
+      // Scope guard: if anything (a manual read, a newer auto-load) has
+      // replaced the auto-load's card, this render no longer applies.
+      if (document.querySelector("#readings .reading-card") !== cardEl) { return; }
+      var section = cardEl.querySelector(".drawn-section");
+      if (!section) { return; }
+      var found = findDrawnArchive(board, date);
+      var parsed = found ? parseWinning(found.entry.numbers) : null;
+      if (!found || !parsed) {
+        var note = section.querySelector(".waiting-note");
+        if (note) { note.textContent = SAVED_DRAWN_PENDING_TEXT; }
+        return;
+      }
+      var dWhites = parsed.whites, dPb = parsed.pb;
+      var drawnR = readDraw(dWhites, dPb);
+      var pickedR = readDraw(sortedCopy(dWhites), dPb);
+      var cmp = compareReads(drawnR, pickedR);
+      var tmp = document.createElement("div");
+      tmp.innerHTML = readSectionHtml("DRAWN MESSAGE", "balls in the order they came out", dWhites, dPb,
+        { message: found.no, closed: establishesNine(drawnR), core: drawnR.core }, cmp.flags, "drawn");
+      var newSection = tmp.firstChild;
+      if (!newSection) { return; }
+      // The archive core is the canonical saved sentence; show it verbatim.
+      var coreEl = newSection.querySelector(".core");
+      if (coreEl && found.entry.core) {
+        coreEl.innerHTML = '<span class="lbl">Core Sentence</span>' + esc(found.entry.core);
+      }
+      var prov = document.createElement("div");
+      prov.className = "prov-line";
+      prov.textContent = "Saved official Drawn Message #" + found.no + ", from the Players Board archive.";
+      newSection.insertBefore(prov, newSection.firstChild);
+      section.parentNode.replaceChild(newSection, section);
+      // CHANGE WORDS, as a hand-entered official read renders them: the
+      // Picked section's changed lines get their highlights too, and the
+      // strip closes the card.
+      var pickedSection = cardEl.querySelector(".picked-section");
+      if (pickedSection) {
+        var pLines = pickedSection.querySelectorAll(".ball-line");
+        cmp.flags.forEach(function (f, i) {
+          if (f && pLines[i] && !pLines[i].querySelector(".tag.changed")) {
+            pLines[i].classList.add("changed");
+            var tag = document.createElement("span");
+            tag.className = "tag changed";
+            tag.textContent = "◆ CHANGED";
+            pLines[i].appendChild(tag);
+          }
+        });
+      }
+      var strip = document.createElement("div");
+      strip.innerHTML = changeStripHtml(cmp);
+      if (strip.firstChild) { cardEl.appendChild(strip.firstChild); }
+    }).catch(function () {
+      // getBoard failed: the page stays exactly as BR26 left it.
+    });
+  }
+
   // Exposed for testing only; harmless in production.
-  window.BallReader = { readDraw: readDraw, rootOf: rootOf, digitStream: digitStream, loadChain: loadChain, establishesNine: establishesNine, isPower: isPower, isPrime: isPrime, letterOf: letterOf, letterNumberOf: letterNumberOf, letterWordOf: letterWordOf, autoLoad: autoLoad, getLastAutoKey: function () { return lastAutoKey; } };
+  window.BallReader = { readDraw: readDraw, rootOf: rootOf, digitStream: digitStream, loadChain: loadChain, establishesNine: establishesNine, isPower: isPower, isPrime: isPrime, letterOf: letterOf, letterNumberOf: letterNumberOf, letterWordOf: letterWordOf, autoLoad: autoLoad, loadSavedDrawn: loadSavedDrawn, findDrawnArchive: findDrawnArchive, getLastAutoKey: function () { return lastAutoKey; } };
 
   // Auto-load the latest posted draw on page load.
   autoLoad(false);
