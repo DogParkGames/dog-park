@@ -70,8 +70,6 @@
   .btn-read:active { background: #d4af4e; }
   .btn-example { width: 100%; background: #454e5c; color: #eef1f5; font-size: 14.5px; }
   .btn-example:active { background: #525c6b; }
-  .btn-refresh { width: 100%; background: #3d5a80; color: #eef1f5; font-size: 15px; margin-top: 10px; }
-  .btn-refresh:active { background: #35506f; }
   .load-status { color: #aab4c0; font-size: 13px; margin-bottom: 12px; min-height: 18px; }
   .gate-row { display: flex; align-items: center; gap: 12px; background: #2b3038; border: 1px solid #454e5c; border-radius: 12px; padding: 12px; margin-bottom: 12px; cursor: pointer; }
   .gate-row .gate-label { font-size: 14px; color: #c6cdd6; }
@@ -233,7 +231,6 @@
     </label>
     <button class="btn-read" id="readBtn">READ THE DRAW</button>
     <button class="btn-example" id="exampleBtn">Use last real draw (Dec 16)</button>
-    <button class="btn-refresh" id="refreshBtn">REFRESH LATEST DRAW</button>
   </div>
 
   <div id="readings"></div>
@@ -246,7 +243,7 @@
   <div class="card method">
     <h2>The Reading Method</h2>
     <ol>
-      <li><b class="step-name">The Two Gates:</b> official draws are the only numbers that move the messages. The published draw (auto-loaded, REFRESH, or the last real draw button) is official and moves the Picked Message. A drawn order you enter by hand is official only with the OFFICIAL DRAWN ORDER toggle on, meaning you took that order from the official drawing video; it moves both messages. Any other numbers anyone types in, toggle off, return a personal reading only: full words, yours alone, and they never touch the Drawn Message, the Picked Message, the board, or the archive.</li>
+      <li><b class="step-name">The Two Gates:</b> official draws are the only numbers that move the messages. The published draw (loaded automatically when the page opens, or via the last real draw button) is official and moves the Picked Message. A drawn order you enter by hand is official only with the OFFICIAL DRAWN ORDER toggle on, meaning you took that order from the official drawing video; it moves both messages. Any other numbers anyone types in, toggle off, return a personal reading only: full words, yours alone, and they never touch the Drawn Message, the Picked Message, the board, or the archive.</li>
       <li><b class="step-name">The Words:</b> every digit is a word: 1 Love, 2 Sharing, 3 Energy, 4 Self, 5 Interrupt, 6 Positive Energy, 7 Create, 8 Flow, 9 Complete, 0 Nothing.</li>
       <li><b class="step-name">Read Each Ball Twice:</b> first the digit stream, digit by digit in order (27 reads Sharing, Create; 0 is never skipped, it reads Nothing, a pause). Then the root: add the digits down to one number (27 = 9, Complete). The root is the ball's headline word.</li>
       <li><b class="step-name">Positions:</b> the five white balls in the order drawn are The Start, The Turn, The Middle, The Cost, The Outcome. The Powerball is The Seal, the closing word of the message.</li>
@@ -266,7 +263,7 @@
     </div>
   </div>
 
-  <footer>BALL READER · Build BR15 · messages chain on this device only</footer>
+  <footer>BALL READER · Build BR16 · messages chain on this device only</footer>
 </div>
 
 <script>
@@ -678,7 +675,7 @@
   // winning_numbers are in PUBLISHED SORTED ORDER (smallest to largest),
   // not draw order, and every auto-loaded reading says so. A failed fetch
   // never breaks the page: manual entry keeps working exactly as before.
-  // No timer polling: fetch runs on page load and on REFRESH taps only.
+  // No timer polling: the fetch runs once, when the page opens (BR16 removed the REFRESH button).
   var API_URL = "https://data.ny.gov/resource/d6yy-54nr.json?$limit=1&$order=draw_date%20DESC";
   var lastAutoKey = null;
 
@@ -755,8 +752,6 @@
       return false;
     });
   }
-
-  document.getElementById("refreshBtn").addEventListener("click", function () { autoLoad(true); });
 
   // Exposed for testing only; harmless in production.
   window.BallReader = { readDraw: readDraw, rootOf: rootOf, digitStream: digitStream, loadChain: loadChain, establishesNine: establishesNine, isPower: isPower, isPrime: isPrime, autoLoad: autoLoad, getLastAutoKey: function () { return lastAutoKey; } };
