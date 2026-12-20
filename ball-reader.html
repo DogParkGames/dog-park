@@ -85,7 +85,6 @@
   .gate-banner.official { background: #e8c268; color: #22262d; }
   .gate-banner.personal { background: #3d5a80; color: #d7e7fa; }
   .order-line { color: #8b95a1; font-size: 12.5px; font-style: italic; margin: -4px 0 8px; }
-  .btn-clear { background: #454e5c; color: #eef1f5; font-size: 13.5px; min-height: 40px; padding: 7px 14px; }
   .reading-card { border-left: 5px solid #e8c268; }
   .reading-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
   .reading-head .draw { font-weight: 700; font-size: 16px; letter-spacing: .4px; }
@@ -112,27 +111,19 @@
   .lexicon div { background: #2b3038; border: 1px solid #454e5c; border-radius: 10px; padding: 7px 4px; text-align: center; }
   .lexicon .d { color: #e8c268; font-weight: 800; font-size: 16px; display: block; }
   .lexicon .w { color: #c6cdd6; font-size: 11.5px; display: block; margin-top: 2px; }
-  .log-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .log-head h2 { margin-bottom: 0; }
-  .log-item {
-    width: 100%; text-align: left; background: #2b3038; border: 1px solid #454e5c;
-    border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; color: #eef1f5;
-    min-height: 0; font-weight: 400;
+  /* BR15: each read sits in its own thick, unmistakable outline so a
+     reader sees at a glance where one read ends and the other begins.
+     DRAWN MESSAGE: gold panel. PICKED MESSAGE: steel-blue panel. */
+  .read-section { margin-top: 16px; border-radius: 14px; padding: 14px; }
+  .read-section:first-of-type { margin-top: 0; }
+  .read-section.drawn-section { border: 3px solid #e8c268; background: rgba(232,194,104,.06); }
+  .read-section.picked-section { border: 3px solid #5b8db8; background: rgba(91,141,184,.08); }
+  .read-section .msg-tag {
+    display: block; text-align: center; border-radius: 8px;
+    padding: 7px 10px; font-size: 13px;
   }
-  .log-item .l-draw { font-weight: 700; font-size: 14.5px; }
-  .log-item .l-draw .pb { color: #ff8d84; }
-  .log-item .l-core { display: block; color: #c6cdd6; font-size: 13.5px; margin-top: 3px; }
-  .log-item .l-when { display: block; color: #7e8894; font-size: 11.5px; margin-top: 3px; }
-  .log-item .l-msg { display: inline-block; color: #e8c268; font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; margin-bottom: 3px; }
-  .log-group-head {
-    font-size: 12.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-    color: #aab4c0; margin: 14px 0 8px; padding-bottom: 5px; border-bottom: 1px solid #454e5c;
-  }
-  .log-group-head:first-child { margin-top: 0; }
-  .log-group-head .st-open { color: #e8c268; }
-  .log-group-head .st-complete { color: #8fd18a; }
-  .read-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid #454e5c; }
-  .read-section:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+  .read-section.drawn-section .msg-tag { background: #e8c268; color: #22262d; }
+  .read-section.picked-section .msg-tag { background: #5b8db8; color: #eef6fd; }
   .waiting-note {
     padding: 11px 12px; border-radius: 10px;
     background: #2b3038; border: 1px dashed #98a2ae; color: #c6cdd6; font-size: 14px;
@@ -172,8 +163,8 @@
   }
   .ball-line.changed .root b { color: #e8c268; text-decoration: underline; text-underline-offset: 3px; }
   .change-strip {
-    margin-top: 14px; padding: 11px 12px; border-radius: 10px;
-    background: #2b3038; border: 1px solid #e8c268; color: #c6cdd6; font-size: 14px;
+    margin-top: 14px; padding: 12px; border-radius: 12px;
+    background: #2b3038; border: 3px solid #aab4c0; color: #c6cdd6; font-size: 14px;
   }
   .change-strip .cs-head { color: #f3dfa4; font-weight: 700; display: block; margin-bottom: 2px; }
   .change-strip .cs-item { display: block; margin-top: 3px; }
@@ -183,7 +174,6 @@
     background: #2b3038; border: 1px solid #3d5a80; color: #d7e7fa; font-size: 14.5px;
   }
   .resonance-line b { color: #ffffff; letter-spacing: .6px; }
-  .log-empty { color: #8b95a1; font-size: 14px; }
   .method ol { list-style: none; counter-reset: step; }
   .method li { counter-increment: step; padding: 10px 0 10px 0; border-bottom: 1px solid #414a58; font-size: 14.5px; color: #c6cdd6; }
   .method li:last-child { border-bottom: none; }
@@ -276,15 +266,7 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="log-head">
-      <h2>Reading Log</h2>
-      <button class="btn-clear" id="clearLogBtn">Clear log</button>
-    </div>
-    <div id="logList"></div>
-  </div>
-
-  <footer>BALL READER · Build BR14 · readings saved on this device only</footer>
+  <footer>BALL READER · Build BR15 · messages chain on this device only</footer>
 </div>
 
 <script>
@@ -305,7 +287,6 @@
   };
 
   var POSITIONS = ["The Start", "The Turn", "The Middle", "The Cost", "The Outcome"];
-  var LOG_KEY = "ballReaderLog.v1";
   var CHAIN_KEY = "ballReaderChain.v1";
 
   // POWER NUMBERS (Shane, 2026-12-19): 11, 22, 33, 44, 55, 66 do NOT reduce.
@@ -462,7 +443,7 @@
   // Picked Message use the same balls, so most positions speak the same
   // root word. Where the two reads speak a DIFFERENT root word at the same
   // position, that position is a change word. Computed at render from the
-  // two reads' word arrays, so log redisplay reproduces it exactly. The
+  // two reads' word arrays at render time. The
   // Seal is identical in both reads and never counts.
   function compareReads(drawnR, pickedR) {
     var flags = [], items = [];
@@ -494,14 +475,14 @@
   // One full BR3 reading rendered as a labeled section of a dual card.
   // changedFlags (BR14): per-position booleans from compareReads; a true
   // flag highlights that position's line in this section.
-  function readSectionHtml(label, distinguisher, whites, pb, chainInfo, changedFlags) {
+  function readSectionHtml(label, distinguisher, whites, pb, chainInfo, changedFlags, kind) {
     var r = readDraw(whites, pb);
     // chainInfo with a null message number means NOT CHAINED (personal
     // read, BR12 Gate 2): the full read renders, but no message number is
     // claimed and the status line says so.
     var chained = !!chainInfo && typeof chainInfo.message === "number";
     var tagText = chained ? label + " · Message #" + chainInfo.message : label;
-    var html = '<div class="read-section"><span class="msg-tag">' + tagText + "</span>" +
+    var html = '<div class="read-section ' + (kind === "picked" ? "picked-section" : "drawn-section") + '"><span class="msg-tag">' + tagText + "</span>" +
       '<div class="order-line">' + distinguisher + "</div>";
     r.lines.forEach(function (l, i) {
       var rootPart = l.power
@@ -563,147 +544,22 @@
       cmp = compareReads(readDraw(whites, pb), readDraw(sortedCopy(whites), pb));
     }
     if (info.drawn) {
-      html += readSectionHtml("DRAWN MESSAGE", "balls in the order they came out", whites, pb, info.drawn, cmp.flags);
+      html += readSectionHtml("DRAWN MESSAGE", "balls in the order they came out", whites, pb, info.drawn, cmp.flags, "drawn");
     } else {
-      html += '<div class="read-section"><span class="msg-tag">DRAWN MESSAGE</span>' +
+      html += '<div class="read-section drawn-section"><span class="msg-tag">DRAWN MESSAGE</span>' +
         '<div class="order-line">balls in the order they came out</div>' +
         '<div class="waiting-note">' + esc(WAITING_DRAWN_TEXT) + "</div></div>";
     }
-    html += readSectionHtml("PICKED MESSAGE", "balls in published order, smallest to largest", sortedCopy(whites), pb, info.sorted, cmp ? cmp.flags : null);
+    html += readSectionHtml("PICKED MESSAGE", "balls in published order, smallest to largest", sortedCopy(whites), pb, info.sorted, cmp ? cmp.flags : null, "picked");
     if (cmp) {
       html += changeStripHtml(cmp);
     }
     card.innerHTML = html;
+    // BR15 (Shane, 2026-12-19): ONLY the current reading shows. A new read
+    // replaces whatever was on the page, completely. No history display.
     var box = document.getElementById("readings");
-    box.insertBefore(card, box.firstChild);
-  }
-
-  function loadLog() {
-    try {
-      var raw = localStorage.getItem(LOG_KEY);
-      var arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) { return []; }
-  }
-
-  function saveLog(arr) {
-    try { localStorage.setItem(LOG_KEY, JSON.stringify(arr)); } catch (e) {}
-  }
-
-  function chainWord(info) { return info.closed ? "COMPLETE" : "OPEN"; }
-
-  // Group key for a log entry: BR5 entries group under their primary chain
-  // (the drawn chain for hand-entered draws, the sorted chain for
-  // auto-loaded ones), and the group head names that chain so every status
-  // is clearly owned. Legacy entries group by their single message number.
-  function logGroupKey(entry) {
-    if (entry.gate === "personal") {
-      return { kind: "personal", message: null, closed: false };
-    }
-    if (entry.drawn && typeof entry.drawn.message === "number") {
-      return { kind: "drawn", message: entry.drawn.message, closed: !!entry.drawn.closed };
-    }
-    if (entry.sorted && typeof entry.sorted.message === "number") {
-      return { kind: "sorted", message: entry.sorted.message, closed: !!entry.sorted.closed };
-    }
-    if (typeof entry.message === "number") {
-      return { kind: "legacy", message: entry.message, closed: !!entry.closed };
-    }
-    return { kind: "earlier", message: null, closed: false };
-  }
-
-  function renderLog() {
-    var list = document.getElementById("logList");
-    var log = loadLog();
-    list.innerHTML = "";
-    if (!log.length) {
-      list.innerHTML = '<p class="log-empty">No readings yet. Read a draw and it lands here.</p>';
-      return;
-    }
-    var groups = [];
-    // Personal reads (BR12 Gate 2) collect into ONE PERSONAL READS group of
-    // their own, separate from the message groups, wherever they fall in
-    // the log's order.
-    var personalGroup = { gk: "personal", key: { kind: "personal", message: null, closed: false }, items: [] };
-    log.forEach(function (entry, idx) {
-      if (entry.gate === "personal") {
-        personalGroup.items.push({ entry: entry, idx: idx });
-        return;
-      }
-      var k = logGroupKey(entry);
-      var gk = k.kind + "#" + k.message;
-      if (!groups.length || groups[groups.length - 1].gk !== gk) {
-        groups.push({ gk: gk, key: k, items: [] });
-      }
-      groups[groups.length - 1].items.push({ entry: entry, idx: idx });
-    });
-    if (personalGroup.items.length) { groups.push(personalGroup); }
-    groups.forEach(function (g) {
-      var head = document.createElement("div");
-      head.className = "log-group-head";
-      if (g.key.kind === "personal") {
-        head.textContent = "Personal Reads";
-      } else if (g.key.kind === "earlier") {
-        head.textContent = "Earlier readings";
-      } else if (g.key.kind === "legacy") {
-        head.innerHTML = "Message #" + g.key.message + " · " +
-          (g.key.closed ? '<span class="st-complete">COMPLETE</span>' : '<span class="st-open">OPEN</span>');
-      } else {
-        var label = g.key.kind === "drawn" ? "DRAWN MESSAGE" : "PICKED MESSAGE";
-        head.innerHTML = label + " · Message #" + g.key.message + " · " +
-          (g.key.closed ? '<span class="st-complete">COMPLETE</span>' : '<span class="st-open">OPEN</span>');
-      }
-      list.appendChild(head);
-      g.items.forEach(function (it) {
-        var entry = it.entry;
-        var b = document.createElement("button");
-        b.className = "log-item";
-        b.setAttribute("data-idx", String(it.idx));
-        var inner = '<span class="l-draw">' + drawText(entry.whites, entry.pb) + "</span>";
-        if (entry.gate === "personal") {
-          inner += '<span class="l-msg">PERSONAL READ · not chained</span>';
-          if (entry.drawn) {
-            inner += '<span class="l-core">Drawn Message: ' + esc(entry.drawn.core) + "</span>";
-          }
-          if (entry.sorted) {
-            inner += '<span class="l-core">Picked Message: ' + esc(entry.sorted.core) + "</span>";
-          }
-        } else if (entry.drawn || entry.sorted) {
-          if (entry.drawn) {
-            inner += '<span class="l-msg">DRAWN MESSAGE · Message #' + entry.drawn.message + " · " + chainWord(entry.drawn) + "</span>" +
-              '<span class="l-core">Drawn Message: ' + esc(entry.drawn.core) + "</span>";
-          } else {
-            inner += '<span class="l-msg">DRAWN MESSAGE · waiting</span>' +
-              '<span class="l-core">Drawn Message waiting: Picked Message only, published order.</span>';
-          }
-          if (entry.sorted) {
-            inner += '<span class="l-msg">PICKED MESSAGE · Message #' + entry.sorted.message + " · " + chainWord(entry.sorted) + "</span>" +
-              '<span class="l-core">Picked Message: ' + esc(entry.sorted.core) + "</span>";
-          }
-        } else {
-          inner =
-            (typeof entry.message === "number" ? '<span class="l-msg">Message #' + entry.message + "</span>" : "") +
-            inner +
-            '<span class="l-core">' + esc(entry.core) + "</span>";
-        }
-        inner += '<span class="l-when">' + esc(entry.when) + "</span>";
-        b.innerHTML = inner;
-        b.addEventListener("click", function () {
-          if (entry.drawn || entry.sorted) {
-            renderDualReading(entry.whites, entry.pb, entry.when,
-              { drawn: entry.drawn || null, sorted: entry.sorted },
-              entry.source === "auto" ? "(published order, the Picked Message)" : null,
-              entry.gate === "personal" ? "personal" : "official");
-          } else if (typeof entry.message === "number") {
-            // Legacy single-chain entry: show it as a drawn-order read.
-            renderDualReading(entry.whites, entry.pb, entry.when,
-              { drawn: { message: entry.message, closed: !!entry.closed },
-                sorted: { message: entry.message, closed: !!entry.closed } }, null);
-          }
-        });
-        list.appendChild(b);
-      });
-    });
+    box.innerHTML = "";
+    box.appendChild(card);
   }
 
   function showError(msg) {
@@ -727,7 +583,7 @@
   }
 
   // CLEAR AFTER READ (BR7, Shane's rule): once a reading is rendered and
-  // logged, the six ball inputs clear back to empty for the next draw.
+  // shown, the six ball inputs clear back to empty for the next draw.
   // Validation errors return before this runs, so bad numbers stay put.
   function clearBallInputs() {
     ["w1", "w2", "w3", "w4", "w5", "pb"].forEach(function (id) {
@@ -765,7 +621,7 @@
     // messages, exactly like BR11 hand entry. GATE 2, OPEN: a hand entry
     // with the toggle OFF is a PERSONAL READ: the full dual reading is
     // computed the same way, but it never advances either chain, claims no
-    // message numbers, and logs under PERSONAL READS.
+    // message numbers.
     var toggleEl = document.getElementById("officialToggle");
     var gate = isAuto ? "official" : (toggleEl && toggleEl.checked ? "official" : "personal");
     var personal = gate === "personal";
@@ -791,20 +647,8 @@
       info.sorted = { message: 0, closed: establishesNine(sortedR), core: sortedR.core };
     }
     renderDualReading(whites, pb, when, info, isAuto ? "(published order, the Picked Message)" : null, gate);
-    if (save) {
-      var log = loadLog();
-      var primary = info.drawn || info.sorted;
-      log.unshift({
-        when: when, whites: whites, pb: pb, source: isAuto ? "auto" : "manual",
-        gate: gate,
-        drawn: info.drawn, sorted: info.sorted,
-        core: personal ? sortedR.core : primary.core,
-        message: personal ? null : primary.message,
-        closed: personal ? false : primary.closed
-      });
-      saveLog(log);
-      renderLog();
-    }
+    // BR15: no reading log is kept or shown. Chain state was already
+    // recorded invisibly above (advanceChain + saveChain) when save is on.
     clearBallInputs();
     return { drawn: drawnR, sorted: sortedR };
   }
@@ -827,12 +671,6 @@
     document.getElementById("w5").value = "67";
     document.getElementById("pb").value = "16";
     doRead(true, "auto");
-  });
-
-  document.getElementById("clearLogBtn").addEventListener("click", function () {
-    saveLog([]);
-    saveChain({ drawn: freshChain(), sorted: freshChain() });
-    renderLog();
   });
 
   // AUTO REFRESH (BR4, kept in BR5): pull the latest posted Powerball draw from the New
@@ -919,8 +757,6 @@
   }
 
   document.getElementById("refreshBtn").addEventListener("click", function () { autoLoad(true); });
-
-  renderLog();
 
   // Exposed for testing only; harmless in production.
   window.BallReader = { readDraw: readDraw, rootOf: rootOf, digitStream: digitStream, loadChain: loadChain, establishesNine: establishesNine, isPower: isPower, isPrime: isPrime, autoLoad: autoLoad, getLastAutoKey: function () { return lastAutoKey; } };
