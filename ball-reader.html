@@ -85,7 +85,6 @@
   .gate-banner.official { background: #e8c268; color: #22262d; }
   .gate-banner.personal { background: #3d5a80; color: #d7e7fa; }
   .order-line { color: #8b95a1; font-size: 12.5px; font-style: italic; margin: -4px 0 8px; }
-  .prov-line { color: #e8c268; font-size: 12.5px; font-weight: 700; letter-spacing: .4px; margin-bottom: 8px; }
   .reading-card { border-left: 5px solid #e8c268; }
   .reading-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
   .reading-head .draw { font-weight: 700; font-size: 16px; letter-spacing: .4px; }
@@ -281,7 +280,7 @@
     </div>
   </div>
 
-  <footer>WORD PLAY · Build BR27 · messages chain on this device only</footer>
+  <footer>WORD PLAY · Build BR28 · messages chain on this device only</footer>
 </div>
 
 <script>
@@ -844,7 +843,8 @@
       document.getElementById("pb").value = String(parsed.pb);
       setLoadStatus("Latest draw auto-loaded: " + dateText + " via the " + best.source + " (published order, the Picked Message). Published numbers are smallest to largest, not the order they came out.");
       doRead(true, "auto");
-      // BR27: fill the Drawn panel from the saved board archive (below).
+      // BR28: complete the Drawn panel from the verified drawn order
+      // (below).
       loadSavedDrawn(best.date, document.querySelector("#readings .reading-card"));
       return true;
     }).catch(function () {
@@ -853,19 +853,18 @@
     });
   }
 
-  // SAVED DRAWN MESSAGE (BR27, Shane, 2026-12-19): no feed publishes the
-  // drawn order, so an auto-loaded draw normally leaves the Drawn panel
-  // waiting. Once the drawing video is verified and the board settles, the
-  // official drawn read is SAVED in the Players Board archive (the Brain's
-  // Messages). After an auto-load renders the Picked read, pull getBoard
-  // and, if the archive holds a Drawn entry for THIS draw's date, render
-  // that saved Drawn Message into the Drawn panel through the normal read
-  // logic, exactly like a hand-entered official read, with one provenance
-  // line naming its source. Scope guard: this only ever touches the card
-  // the auto-load itself rendered (checked by element identity), and only
-  // the auto-loaded latest draw; manual reads are never overwritten. A
-  // failed getBoard fetch leaves the page exactly as BR26.
-  var SAVED_DRAWN_PENDING_TEXT = "Drawn Message pending: the drawn order is saved here after the drawing video is verified and the board settles.";
+  // DRAWN ORDER COMPLETION (BR28, Shane, 2026-12-19): no feed publishes
+  // the drawn order, so an auto-loaded draw starts as the Picked Message
+  // alone. Once the drawing video is verified and the board settles, the
+  // Brain's archive holds the drawn order for that date. The Reader takes
+  // ONLY those numbers as a fresh starting point and generates the Drawn
+  // Message itself, in its own native format, exactly as it reads any
+  // official draw: no archive text, core, or wording is copied onto the
+  // page. Scope guard: this only ever touches the card the auto-load
+  // itself rendered (checked by element identity), and only the
+  // auto-loaded latest draw; manual reads are never overwritten. A failed
+  // getBoard fetch leaves the page exactly as the auto-load left it.
+  var SAVED_DRAWN_PENDING_TEXT = "Drawn Message pending: the drawn order joins this reading once the official drawing is verified.";
 
   // Find the Drawn archive entry for a draw date ("yyyy-MM-dd") in a
   // getBoard response. Open messages first, then completed ones. Returns
@@ -928,15 +927,8 @@
         { message: found.no, closed: establishesNine(drawnR), core: drawnR.core }, cmp.flags, "drawn");
       var newSection = tmp.firstChild;
       if (!newSection) { return; }
-      // The archive core is the canonical saved sentence; show it verbatim.
-      var coreEl = newSection.querySelector(".core");
-      if (coreEl && found.entry.core) {
-        coreEl.innerHTML = '<span class="lbl">Core Sentence</span>' + esc(found.entry.core);
-      }
-      var prov = document.createElement("div");
-      prov.className = "prov-line";
-      prov.textContent = "Saved official Drawn Message #" + found.no + ", from the Players Board archive.";
-      newSection.insertBefore(prov, newSection.firstChild);
+      // BR28: the section the page just generated stands exactly as
+      // generated. Nothing from the archive is pasted onto it.
       section.parentNode.replaceChild(newSection, section);
       // CHANGE WORDS, as a hand-entered official read renders them: the
       // Picked section's changed lines get their highlights too, and the
