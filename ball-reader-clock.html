@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORD PLAY: The 24 Hour Clock (Test)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #2b3038; color: #ece5cf; font-family: Georgia, 'Times New Roman', serif; padding: 16px 12px 32px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { text-align: center; color: #e8c268; font-size: 1.45rem; letter-spacing: 2px; margin: 6px 0 2px; }
+  .sub { text-align: center; color: #b9b29a; font-size: 0.92rem; margin-bottom: 6px; }
+  .tag { text-align: center; color: #5b8db8; font-style: italic; margin-bottom: 16px; font-size: 0.95rem; }
+  .note { background: #343a44; border: 1px solid #4a5160; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.93rem; line-height: 1.45; }
+  .note b { color: #e8c268; }
+  .contested { border: 1px dashed #e8c268; border-radius: 8px; padding: 8px 10px; margin-top: 9px; font-size: 0.86rem; line-height: 1.4; }
+  .contested .lab { color: #e8c268; font-size: 0.7rem; letter-spacing: 1.5px; display: block; margin-bottom: 2px; }
+  .panel { background: #343a44; border: 1px solid #4a5160; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .inputs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+  .inputs input { width: 52px; padding: 9px 4px; text-align: center; font-size: 1.05rem; border-radius: 8px; border: 1px solid #4a5160; background: #2b3038; color: #ece5cf; }
+  .inputs input.pb { border-color: #a33; color: #f0b1b1; }
+  .btns { text-align: center; }
+  button { background: #e8c268; color: #2b3038; border: none; border-radius: 8px; padding: 10px 16px; font-size: 0.95rem; font-weight: bold; cursor: pointer; margin: 2px; }
+  button.ghost { background: #454c59; color: #ece5cf; }
+  .err { color: #f0b1b1; text-align: center; min-height: 1.2em; margin-top: 8px; font-size: 0.9rem; }
+  .dialbox { text-align: center; }
+  svg { max-width: 420px; width: 100%; height: auto; }
+  .legend { text-align: center; font-size: 0.86rem; color: #b9b29a; margin-top: 4px; }
+  .legend .g { color: #e8c268; } .legend .s { color: #5b8db8; }
+  .lines { font-size: 0.94rem; line-height: 1.55; }
+  .lines .g { color: #e8c268; } .lines .s { color: #5b8db8; }
+  .res { color: #e8c268; font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 6px; }
+  th, td { border-bottom: 1px solid #454c59; padding: 6px 4px; text-align: left; }
+  th { color: #b9b29a; font-size: 0.74rem; letter-spacing: 1px; }
+  .foot { text-align: center; color: #8f8a76; font-size: 0.82rem; margin-top: 16px; line-height: 1.5; }
+  a { color: #e8c268; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>THE 24 HOUR CLOCK</h1>
+  <div class="sub">WORD PLAY &middot; Ball Reader &middot; TEST PAGE</div>
+  <div class="tag">The same draw, placed in time</div>
+
+  <div class="note"><b>The mapping.</b> Each ball's hour is its number wrapped at 24, the clock's own arithmetic: 24 and 48 land at 00:00, the Seal 25 lands at 01:00. Position is space: Start, Turn, Middle, Cost, Outcome. Hour is time. Drawn and Picked hold the same five hours; the paths differ because the order differs. When two or more white balls share an hour, that is a <b>TIME RESONANCE</b>. Reference only: this page scores nothing.
+    <div class="contested"><span class="lab">CONTESTED</span>The wrap at 24 is our rule, not Hebrew. Plain Hebrew never folds a number. The clock folds at 24 the way the Reader folds roots at 9, knowingly.</div>
+  </div>
+
+  <div class="panel">
+    <div class="inputs">
+      <input id="w1" type="number" min="1" max="69" placeholder="W1">
+      <input id="w2" type="number" min="1" max="69" placeholder="W2">
+      <input id="w3" type="number" min="1" max="69" placeholder="W3">
+      <input id="w4" type="number" min="1" max="69" placeholder="W4">
+      <input id="w5" type="number" min="1" max="69" placeholder="W5">
+      <input id="pb" class="pb" type="number" min="1" max="26" placeholder="PB">
+    </div>
+    <div class="btns">
+      <button id="plot">PLOT THE DRAW</button>
+      <button id="test" class="ghost">LOAD THE DEC 19 TEST DRAW</button>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="dialbox"><svg id="dial" viewBox="0 0 400 400" aria-label="24 hour clock dial"></svg></div>
+    <div class="legend"><span class="g">&#9644; Drawn path</span> &nbsp; <span class="s">&#9644; Picked path</span> &nbsp; &#9733; The Seal</div>
+  </div>
+
+  <div class="panel lines" id="out"><i>Plot a draw and its hours will read here.</i></div>
+
+  <div class="note"><b>The counts behind it</b>, over all 11,238,513 possible white sets: hours 01 to 21 each own 3 ball numbers; hours 22, 23, and 00 own 2. At least two whites share an hour in 26.15 percent of draws; three or more share one in 0.40 percent. Seal hours 01 and 02 are twice as likely as any other Seal hour, because 1 and 25, and 2 and 26, both land there.</div>
+
+  <div class="foot">A test page for Shane to judge. Nothing here changes the Reader, the Board, or any score.<br>
+  <a href="ball-reader.html">Ball Reader</a> &middot; <a href="ball-reader-board.html">Players Board</a> &middot; <a href="ball-reader-origins.html">Origin Cards</a> &middot; <a href="ball-reader-hebrew.html">Hebrew Number Table</a></div>
+</div>
+<script>
+var HEB = {"1":"Aleph","2":"Bet","3":"Gimel","4":"Dalet","5":"He","6":"Vav","7":"Zayin","8":"Chet","9":"Tet","10":"Yod","11":"Yod + Aleph","12":"Yod + Bet","13":"Yod + Gimel","14":"Yod + Dalet","15":"Tet + Vav","16":"Tet + Zayin","17":"Yod + Zayin","18":"Yod + Chet","19":"Yod + Tet","20":"Kaph","21":"Kaph + Aleph","22":"Kaph + Bet","23":"Kaph + Gimel","24":"Kaph + Dalet","25":"Kaph + He","26":"Kaph + Vav","27":"Kaph + Zayin","28":"Kaph + Chet","29":"Kaph + Tet","30":"Lamed","31":"Lamed + Aleph","32":"Lamed + Bet","33":"Lamed + Gimel","34":"Lamed + Dalet","35":"Lamed + He","36":"Lamed + Vav","37":"Lamed + Zayin","38":"Lamed + Chet","39":"Lamed + Tet","40":"Mem","41":"Mem + Aleph","42":"Mem + Bet","43":"Mem + Gimel","44":"Mem + Dalet","45":"Mem + He","46":"Mem + Vav","47":"Mem + Zayin","48":"Mem + Chet","49":"Mem + Tet","50":"Nun","51":"Nun + Aleph","52":"Nun + Bet","53":"Nun + Gimel","54":"Nun + Dalet","55":"Nun + He","56":"Nun + Vav","57":"Nun + Zayin","58":"Nun + Chet","59":"Nun + Tet","60":"Samekh","61":"Samekh + Aleph","62":"Samekh + Bet","63":"Samekh + Gimel","64":"Samekh + Dalet","65":"Samekh + He","66":"Samekh + Vav","67":"Samekh + Zayin","68":"Samekh + Chet","69":"Samekh + Tet"};
+function hourOf(n) { return n % 24; }
+function hh(n) { var h = hourOf(n); return (h < 10 ? "0" + h : "" + h) + ":00"; }
+function pt(cx, cy, r, hour) { var a = (hour / 24) * Math.PI * 2 - Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+function drawDial(drawn, pb) {
+  var svg = document.getElementById("dial"), cx = 200, cy = 200, R = 168, s = "";
+  s += '<circle cx="200" cy="200" r="188" fill="#343a44" stroke="#4a5160"/>';
+  for (var h = 0; h < 24; h++) {
+    var p1 = pt(cx, cy, R - 8, h), p2 = pt(cx, cy, R + 4, h), pt3 = pt(cx, cy, R - 26, h);
+    s += '<line x1="' + p1[0] + '" y1="' + p1[1] + '" x2="' + p2[0] + '" y2="' + p2[1] + '" stroke="#8f8a76" stroke-width="' + (h % 6 === 0 ? 2.4 : 1) + '"/>';
+    if (h % 3 === 0) s += '<text x="' + pt3[0] + '" y="' + (pt3[1] + 4) + '" fill="#b9b29a" font-size="12" text-anchor="middle">' + (h < 10 ? "0" + h : h) + '</text>';
+  }
+  if (drawn) {
+    var sorted = drawn.slice().sort(function (a, b) { return a - b; });
+    function path(nums, color) {
+      var pts = nums.map(function (n) { return pt(cx, cy, R - 46, hourOf(n)); });
+      var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+      var dots = pts.map(function (p, i) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="11" fill="#2b3038" stroke="' + color + '" stroke-width="2"/><text x="' + p[0] + '" y="' + (p[1] + 4) + '" fill="' + color + '" font-size="11" text-anchor="middle">' + nums[i] + '</text>'; }).join("");
+      return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2" opacity="0.85"/>' + dots;
+    }
+    s += path(sorted, "#5b8db8");
+    s += path(drawn, "#e8c268");
+    var sp = pt(cx, cy, R - 46, hourOf(pb));
+    s += '<text x="' + sp[0] + '" y="' + (sp[1] - 16) + '" fill="#f0b1b1" font-size="17" text-anchor="middle">&#9733;</text>';
+    s += '<text x="200" y="204" fill="#ece5cf" font-size="13" text-anchor="middle">Seal ' + pb + ' at ' + hh(pb) + '</text>';
+  } else {
+    s += '<text x="200" y="204" fill="#b9b29a" font-size="13" text-anchor="middle">00 at the top, hours run clockwise</text>';
+  }
+  svg.innerHTML = s;
+}
+function plot() {
+  var err = document.getElementById("err"); err.textContent = "";
+  var w = [1, 2, 3, 4, 5].map(function (i) { return Number(document.getElementById("w" + i).value); });
+  var pb = Number(document.getElementById("pb").value);
+  if (w.some(function (n) { return !n || n < 1 || n > 69; }) || !pb || pb < 1 || pb > 26) { err.textContent = "Five white balls, 1 to 69, all different, and a Powerball 1 to 26."; return; }
+  if (new Set(w).size !== 5) { err.textContent = "The five white balls must all be different."; return; }
+  drawDial(w, pb);
+  var sorted = w.slice().sort(function (a, b) { return a - b; });
+  var counts = {}; w.forEach(function (n) { counts[hourOf(n)] = (counts[hourOf(n)] || 0) + 1; });
+  var res = Object.keys(counts).filter(function (h) { return counts[h] > 1; });
+  var pos = ["The Start", "The Turn", "The Middle", "The Cost", "The Outcome"];
+  var rows = w.map(function (n, i) { return "<tr><td>" + pos[i] + "</td><td>" + n + "</td><td>" + hh(n) + "</td><td>" + (HEB[n] || "") + "</td></tr>"; }).join("");
+  rows += "<tr><td>The Seal</td><td>" + pb + "</td><td>" + hh(pb) + "</td><td>" + (HEB[pb] || "") + "</td></tr>";
+  var out = '<div><span class="g">DRAWN HOURS:</span> ' + w.map(hh).join(", ") + ', sealed at ' + hh(pb) + '.</div>';
+  out += '<div><span class="s">PICKED HOURS:</span> ' + sorted.map(hh).join(", ") + ', sealed at ' + hh(pb) + '.</div>';
+  out += res.length ? '<div class="res">TIME RESONANCE: ' + res.map(function (h) { return (Number(h) < 10 ? "0" + h : h) + ":00 lands " + counts[h] + " times"; }).join("; ") + '.</div>' : '<div>No shared hour in this draw.</div>';
+  out += '<table><tr><th>POSITION</th><th>BALL</th><th>HOUR</th><th>HEBREW</th></tr>' + rows + '</table>';
+  document.getElementById("out").innerHTML = out;
+}
+document.getElementById("plot").addEventListener("click", plot);
+document.getElementById("test").addEventListener("click", function () {
+  [58, 54, 66, 6, 50].forEach(function (n, i) { document.getElementById("w" + (i + 1)).value = n; });
+  document.getElementById("pb").value = 25; plot();
+});
+drawDial(null, 0);
+</script>
+</body>
+</html>
