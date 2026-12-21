@@ -110,7 +110,7 @@
   .numrow-btns { display: flex; gap: 8px; margin-bottom: 4px; }
   .numrow-btns button { flex: 1; }
   .tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  table.stand { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14.5px; }
+  table.stand { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 14.5px; }
   table.stand th, table.stand td { white-space: nowrap; }
   table.stand td.nm { min-width: 110px; }
   table.stand th {
@@ -230,10 +230,15 @@
   <div class="card" id="callCard">
     <h2>Make Your Call</h2>
     <p class="call-note" id="callNote">Loading the next draw...</p>
-    <div class="lbl" style="font-size:12px;color:#aab4c0;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;">Chain call: scored on both messages</div>
+    <div class="lbl" style="font-size:12px;color:#aab4c0;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;">Chain call: Drawn Message</div>
     <div class="pickrow">
-      <button class="pickbtn" id="pickClose">CLOSE<span class="pts">10 pts per message that closes</span></button>
-      <button class="pickbtn" id="pickContinue">CONTINUE<span class="pts">2 pts per message that stays open</span></button>
+      <button class="pickbtn" id="pickDrawnClose">CLOSE<span class="pts">10 pts if the Drawn Message closes</span></button>
+      <button class="pickbtn" id="pickDrawnContinue">CONTINUE<span class="pts">2 pts if the Drawn Message stays open</span></button>
+    </div>
+    <div class="lbl" style="font-size:12px;color:#aab4c0;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;">Chain call: Picked Message</div>
+    <div class="pickrow">
+      <button class="pickbtn" id="pickPickedClose">CLOSE<span class="pts">10 pts if the Picked Message closes</span></button>
+      <button class="pickbtn" id="pickPickedContinue">CONTINUE<span class="pts">2 pts if the Picked Message stays open</span></button>
     </div>
     <div class="lbl" style="font-size:12px;color:#aab4c0;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;">Seal call: which word seals the draw</div>
     <div class="sealgrid" id="sealGrid"></div>
@@ -264,12 +269,13 @@
     <h2>How Scoring Works</h2>
     <p>The Reader reads the draw after it lands. It does not predict. Before the draw, you call what the message will do. The one exception is the Number Call below: a free side guess at the numbers themselves, points only.</p>
 
-    <h3>The Chain Call: one call, scored twice</h3>
-    <p>Call <b>CLOSE</b> or <b>CONTINUE</b>. Your one call is scored once on the Drawn Message (balls in the order they came out) and once on the Picked Message (balls in published order, smallest to largest), so it scores on both messages.</p>
+    <h3>The Chain Call: two calls, one per message</h3>
+    <p>Call <b>CLOSE</b> or <b>CONTINUE</b> on each message separately: one call for the Drawn Message (balls in the order they came out) and one for the Picked Message (balls in published order, smallest to largest). Each call scores only on its own message.</p>
     <ul>
-      <li><b>CONTINUE</b> pays <b>2 points</b> for each message that stays open.</li>
-      <li><b>CLOSE</b> pays <b>10 points</b> for each message that closes. A message closes when a 9 is established at that read's Outcome or at the Seal. Power numbers never close a message.</li>
-      <li>Best Chain call night: <b>20 points</b>.</li>
+      <li><b>CONTINUE</b> pays <b>2 points</b> when that message stays open.</li>
+      <li><b>CLOSE</b> pays <b>10 points</b> when that message closes. A message closes when a 9 is established at that read's Outcome or at the Seal. Power numbers never close a message.</li>
+      <li>Read both right on a mixed night, one message closing and the other staying open, and the two calls pay <b>12 points</b> together.</li>
+      <li>Best Chain call night: <b>20 points</b> (Close right on both messages).</li>
     </ul>
 
     <h3>The Seal Call</h3>
@@ -300,11 +306,11 @@
     <p>Honest odds: any pay at all lands about 1 draw in 25, and the table averages about 0.14 points a draw. It is the long-shot chase beside the skill calls.</p>
 
     <h3>Max per draw: 47 points</h3>
-    <p>20 from the Chain call plus 12 from the Seal call plus 15 from the Letter Call is the biggest night a player can have on those three calls.</p>
+    <p>20 from the Chain calls (10 + 10 across the two messages) plus 12 from the Seal call plus 15 from the Letter Call is the biggest night a player can have on those three calls.</p>
     <p>The Number Call stands apart from that 47: a perfect Number Call, all five whites plus the Powerball, pays <b>1,500 points</b> on its own.</p>
 
     <h3>What the board tracks</h3>
-    <p>The board tracks season points, calls made, Chain calls right, Seal hits, Close calls right, and Letter hits. Standings sort by points, and ties break by Seal hits, then Close calls right. The board shows standings only. Your own calls live under <b>My Calls</b>.</p>
+    <p>The board tracks season points, calls made, Chain calls right (with the Drawn and Picked halves counted apart, as Drawn right and Picked right), Seal hits, Close calls right, and Letter hits. Standings sort by points, and ties break by Seal hits, then Close calls right. The board shows standings only. Your own calls live under <b>My Calls</b>.</p>
 
     <h3>Rules of play</h3>
     <ul>
@@ -352,7 +358,8 @@ var LS_KEY = "ballReaderBoard.v1";
 var state = {
   session: null,        /* { name, token } */
   board: null,          /* last getBoard payload */
-  chainCall: null,
+  drawnChainCall: null,
+  pickedChainCall: null,
   sealCall: null,
   letterCall: null,
   myCallByDate: {}
@@ -518,12 +525,14 @@ function renderStandings(list) {
     return;
   }
   var html = '<div class="tscroll"><table class="stand"><tr><th>Player</th><th class="num">Points</th>' +
-    '<th class="num">Calls</th><th class="num">Chain right</th><th class="num">Seal hits</th>' +
+    '<th class="num">Calls</th><th class="num">Chain right</th><th class="num">Drawn right</th>' +
+    '<th class="num">Picked right</th><th class="num">Seal hits</th>' +
     '<th class="num">Seal %</th><th class="num">Close right</th><th class="num">Close %</th>' +
     '<th class="num">Letter hits</th><th class="num">Letter %</th></tr>';
   list.forEach(function (p) {
     html += "<tr><td class='nm'>" + escapeHtml(p.name) + "</td><td class='num'>" + p.points +
       "</td><td class='num'>" + p.callsMade + "</td><td class='num'>" + p.chainRight +
+      "</td><td class='num'>" + (p.drawnRight || 0) + "</td><td class='num'>" + (p.pickedRight || 0) +
       "</td><td class='num'>" + p.sealHits + "</td><td class='num'>" + pctOf(p.sealHits, p.settledCalls) +
       "</td><td class='num'>" + p.closeRight + "</td><td class='num'>" + pctOf(p.closeRight, p.closeSettled) +
       "</td><td class='num'>" + (p.letterHits || 0) + "</td><td class='num'>" +
@@ -643,8 +652,15 @@ function renderMyCalls(calls) {
         escapeHtml(String(c.numPb)) + "</b>. " +
         (c.numSettled ? numberCallResultText(c) : "Number Call: pending.");
     }
-    html += '<div class="mycall"><span class="d">' + c.drawDate + "</span>: Chain " +
-      escapeHtml(c.chainCall) + ", Seal " + escapeHtml(c.sealCall) +
+    /* Chain picks (v11 split): a legacy row carries one pick for both
+       chains and says so; a split row names each message's pick. When
+       the Brain gives no per-chain fields at all (older Brain), both
+       effective picks fall back to the saved chainCall, shown plainly. */
+    var chainTxt = c.legacyChain
+      ? "Chain " + escapeHtml(c.chainCall) + " (the original one-pick call)"
+      : "Drawn " + escapeHtml(c.drawnChainCall || c.chainCall) +
+        ", Picked " + escapeHtml(c.pickedChainCall || c.chainCall);
+    html += '<div class="mycall"><span class="d">' + c.drawDate + "</span>: " + chainTxt + ", Seal " + escapeHtml(c.sealCall) +
       (c.letterCall ? ", Letter <b>" + escapeHtml(c.letterCall) + "</b>" : "") +
       '<span class="r">' + result + "</span></div>";
   });
@@ -672,20 +688,30 @@ function renderCallNote() {
   var txt = "Next draw: <b>" + nd.date + "</b> (Mon / Wed / Sat). Calls lock at <b>7:59 PM Pacific</b>. " +
     "You can change your call any time before the lock.";
   if (locked) txt += " This draw is locked.";
-  if (mine) txt += " Your saved call: <b>" + escapeHtml(mine.chainCall) + "</b> / Seal <b>" + escapeHtml(mine.sealCall) + "</b>" +
-    (mine.letterCall ? " / Letter <b>" + escapeHtml(mine.letterCall) + "</b>" : "") +
-    (mine.numWhites ? " / Numbers <b>" + escapeHtml(mine.numWhites) + " · PB " + escapeHtml(String(mine.numPb)) + "</b>" : "") + ".";
+  if (mine) {
+    var chainSummary = mine.legacyChain
+      ? "Chain <b>" + escapeHtml(mine.chainCall) + "</b> (one-pick call)"
+      : "Drawn <b>" + escapeHtml(mine.drawnChainCall || mine.chainCall) + "</b> / Picked <b>" +
+        escapeHtml(mine.pickedChainCall || mine.chainCall) + "</b>";
+    txt += " Your saved call: " + chainSummary + " / Seal <b>" + escapeHtml(mine.sealCall) + "</b>" +
+      (mine.letterCall ? " / Letter <b>" + escapeHtml(mine.letterCall) + "</b>" : "") +
+      (mine.numWhites ? " / Numbers <b>" + escapeHtml(mine.numWhites) + " · PB " + escapeHtml(String(mine.numPb)) + "</b>" : "") + ".";
+  }
   $("callNote").innerHTML = txt;
-  if (mine && !state.chainCall && !state.sealCall) {
-    state.chainCall = mine.chainCall; state.sealCall = mine.sealCall;
+  if (mine && !state.drawnChainCall && !state.pickedChainCall && !state.sealCall) {
+    state.drawnChainCall = mine.drawnChainCall || mine.chainCall;
+    state.pickedChainCall = mine.pickedChainCall || mine.chainCall;
+    state.sealCall = mine.sealCall;
     state.letterCall = mine.letterCall || null;
     fillNumberInputs(mine);
     markPicks();
   }
 }
 function markPicks() {
-  $("pickClose").className = "pickbtn" + (state.chainCall === "Close" ? " sel" : "");
-  $("pickContinue").className = "pickbtn" + (state.chainCall === "Continue" ? " sel" : "");
+  $("pickDrawnClose").className = "pickbtn" + (state.drawnChainCall === "Close" ? " sel" : "");
+  $("pickDrawnContinue").className = "pickbtn" + (state.drawnChainCall === "Continue" ? " sel" : "");
+  $("pickPickedClose").className = "pickbtn" + (state.pickedChainCall === "Close" ? " sel" : "");
+  $("pickPickedContinue").className = "pickbtn" + (state.pickedChainCall === "Continue" ? " sel" : "");
   var btns = $("sealGrid").children;
   for (var i = 0; i < btns.length; i++) {
     btns[i].className = "sealbtn" + (btns[i].getAttribute("data-word") === state.sealCall ? " sel" : "");
@@ -701,7 +727,10 @@ function markPicks() {
 function updateSaveEnabled() {
   var nd = currentDraw();
   var locked = nd ? BRBoard.isLocked(nd.date, Date.now()) : true;
-  $("btnSave").disabled = !(state.session && state.chainCall && state.sealCall && !locked && brainConfigured());
+  /* The button arms on sign-in alone; the save handler itself checks
+     the picks (both Chain rows and the Seal) and says what is missing,
+     so a player who taps early gets a plain message, not a dead end. */
+  $("btnSave").disabled = !(state.session && !locked && brainConfigured());
 }
 
 function buildSealGrid() {
@@ -789,8 +818,10 @@ buildSealGrid();
 buildLetterGrid();
 loadSession();
 renderAccount();
-$("pickClose").addEventListener("click", function () { state.chainCall = "Close"; markPicks(); });
-$("pickContinue").addEventListener("click", function () { state.chainCall = "Continue"; markPicks(); });
+$("pickDrawnClose").addEventListener("click", function () { state.drawnChainCall = "Close"; markPicks(); });
+$("pickDrawnContinue").addEventListener("click", function () { state.drawnChainCall = "Continue"; markPicks(); });
+$("pickPickedClose").addEventListener("click", function () { state.pickedChainCall = "Close"; markPicks(); });
+$("pickPickedContinue").addEventListener("click", function () { state.pickedChainCall = "Continue"; markPicks(); });
 
 $("btnCode").addEventListener("click", function () {
   var name = $("inName").value.trim(), email = $("inEmail").value.trim();
@@ -832,16 +863,26 @@ $("btnSave").addEventListener("click", function () {
     setMsg($("callMsg"), "That draw locked at 7:59 PM Pacific. No late calls.", "err");
     return;
   }
+  if (!state.drawnChainCall || !state.pickedChainCall) {
+    setMsg($("callMsg"), "Pick Close or Continue for both messages: the Drawn Message and the Picked Message each need their own call.", "err");
+    return;
+  }
+  if (!state.sealCall) {
+    setMsg($("callMsg"), "Pick a Seal word: which word seals the draw.", "err");
+    return;
+  }
   var num = readNumberCall();
   if (num.state === "invalid") { setMsg($("callMsg"), num.msg, "err"); return; }
   setMsg($("callMsg"), "Saving your call...", "");
   brainCall({ action: "saveCall", token: state.session.token, drawDate: nd.date,
-    chainCall: state.chainCall, sealCall: state.sealCall,
+    chainCall: state.drawnChainCall, sealCall: state.sealCall,
+    drawnChainCall: state.drawnChainCall, pickedChainCall: state.pickedChainCall,
     letterCall: state.letterCall || "",
     numWhites: num.state === "ok" ? num.whites.join(" ") : "",
     numPb: num.state === "ok" ? String(num.pb) : "" }).then(function (res) {
     if (!res.ok) { setMsg($("callMsg"), res.error || "Save failed.", "err"); return; }
-    setMsg($("callMsg"), "Call saved for " + nd.date + ": " + state.chainCall + " / Seal " +
+    setMsg($("callMsg"), "Call saved for " + nd.date + ": Drawn " + state.drawnChainCall +
+      " / Picked " + state.pickedChainCall + " / Seal " +
       state.sealCall + (state.letterCall ? " / Letter " + state.letterCall : "") +
       (num.state === "ok" ? " / Numbers " + num.whites.join(" ") + " · PB " + num.pb : "") +
       ". You can change it until 7:59 PM Pacific.", "ok");
