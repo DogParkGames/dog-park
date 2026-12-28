@@ -172,8 +172,8 @@
   <div class="card">
     <h2>How The Walk Works</h2>
     <p class="rule">Walk the King Wen sequence from hexagram 1, adding each <b>first-order difference</b> (the number of lines that change from one hexagram to the next) to a running total. Every time the total reaches the next <b>multiple of 26</b>, write down the hexagram you are standing on. The walk never resets.</p>
-    <p class="rule">The first line takes six crossings: five make the white balls, and the <b>sixth crossing</b> deals the Powerball, that hexagram mod 26 + 1. Every line after that <b>opens with the last white ball dealt in the line before it</b>, the fifth white in the walk's own order, held over as its first ball, then takes five fresh crossings: four more whites, and a sixth that deals the Powerball. So no line stands alone. Each one starts inside the last.</p>
-    <p class="rule"><b>Two lines, one walk.</b> The generated line above is the walk read from the start and dealt to the draw date, the same for everyone. Your <b>personal line</b> is the same walk read from your own starting point: your birth date and time make a seed number, the seed sets your offset into the walk (the seed, mod 64, is how many crossings in you step on), and your line advances five fresh crossings per draw from there, each line opening with the last white dealt in the one before, same as the generated line. Anyone born at the exact same moment gets the same line. It does not change the odds; it makes the deal yours. Your pick is one of two: <b>keep your personal line</b>, or <b>pick your own numbers</b>.</p>
+    <p class="rule">The first line takes six crossings: five make the white balls, and the <b>sixth crossing</b> deals the Powerball, that hexagram mod 26 + 1. Every line after that <b>starts from the last read</b>: its first ball is the previous line's sixth crossing, the hexagram that dealt the last Powerball, now dealt fresh as a white ball. Then it takes five fresh crossings: four more whites, and a sixth that deals the Powerball. So no line stands alone. Each one starts where the last read ended.</p>
+    <p class="rule"><b>Two lines, one walk.</b> The generated line above is the walk read from the start and dealt to the draw date, the same for everyone. Your <b>personal line</b> is the same walk read from your own starting point: your birth date and time make a seed number, the seed sets your offset into the walk (the seed, mod 64, is how many crossings in you step on), and your line advances five fresh crossings per draw from there, each line opening with the last crossing of the one before, dealt fresh as a white, same as the generated line. Anyone born at the exact same moment gets the same line. It does not change the odds; it makes the deal yours. Your pick is one of two: <b>keep your personal line</b>, or <b>pick your own numbers</b>.</p>
     <p class="rule"><b>Points.</b> Powerball matched: with 0 whites 3, 1 white 4, 2 whites 8, 3 whites 15, 4 whites 60, 5 whites 1500. No Powerball: 3 whites 5, 4 whites 25, 5 whites 250.</p>
     <div id="crossDetail"></div>
   </div>
@@ -192,7 +192,7 @@
 
   <footer>
     A pick built on the King Wen sequence.<br>
-    WORD PLAY · Ball Reader BR36
+    WORD PLAY · Ball Reader BR37
   </footer>
 </div>
 <script>
@@ -206,10 +206,10 @@ var BRAIN = "https://script.google.com/macros/s/AKfycbwnRulGMRbT8VofwjhXcsZsU10P
 
 var walk = { step: 0, total: 0, next: 26 };
 var lines = [null];
-var prevCarryHex = null; // carry rule (Shane, 2026-12-27): the next line opens with the last white dealt
+var prevSixthHex = null; // start rule (Shane, 2026-12-27): the next line opens with the last crossing of the previous line, dealt fresh as a white
 function computeLine(n) {
   while (lines.length <= n) {
-    var carriedHex = prevCarryHex;
+    var carriedHex = prevSixthHex;
     var crossings = [], balls = [];
     if (carriedHex !== null) balls.push(carriedHex);
     var need = carriedHex !== null ? 5 : 6; // fresh crossings this line takes
@@ -224,7 +224,7 @@ function computeLine(n) {
       }
     }
     var sixthHex = crossings[crossings.length - 1].hex;
-    prevCarryHex = balls[balls.length - 1]; // last white in deal order (balls is unsorted here)
+    prevSixthHex = sixthHex; // this line's sixth crossing starts the next line, as a white
     lines.push({
       balls: balls.slice().sort(function(a,b){return a-b;}),
       pb: (sixthHex % 26) + 1, pbHex: sixthHex,
@@ -296,7 +296,7 @@ function render() {
   document.getElementById("prevBtn").disabled = (view <= 1);
   var rows = "";
   if (line.carried) {
-    rows += "<tr><td class='n'>Held over</td><td>·</td><td class='n'>" + line.carried + "</td><td>" + NAMES[line.carried] + " · opens this line</td></tr>";
+    rows += "<tr><td class='n'>Last read</td><td>·</td><td class='n'>" + line.carried + "</td><td>" + NAMES[line.carried] + " · dealt the last Powerball, opens this line as a white</td></tr>";
   }
   line.crossings.forEach(function(c, idx){
     var isSixth = (idx === line.crossings.length - 1);
@@ -374,16 +374,15 @@ function ensureCrossings(n) {
 function personalLineFor(lineNo) {
   if (!mySeed) return null;
   var off = mySeed % 64;
-  /* Same carry rule as the generated stream: line 1 takes six crossings
-     from the offset; every later line opens with the previous line's last
-     white dealt (the fifth white in deal order) and takes five fresh
-     crossings. */
-  var idx = off, prevCarry = null, result = null;
+  /* Same start rule as the generated stream: line 1 takes six crossings
+     from the offset; every later line opens with the previous line's sixth
+     crossing, dealt fresh as a white, and takes five fresh crossings. */
+  var idx = off, prevSixth = null, result = null;
   for (var n = 1; n <= lineNo; n++) {
     var hexes = [];
-    if (prevCarry !== null) hexes.push(prevCarry);
+    if (prevSixth !== null) hexes.push(prevSixth);
     while (hexes.length < 6) { idx += 1; ensureCrossings(idx); hexes.push(cList[idx]); }
-    prevCarry = hexes[4];
+    prevSixth = hexes[5];
     result = {
       balls: hexes.slice(0, 5).sort(function(a,b){return a-b;}),
       pb: (hexes[5] % 26) + 1, pbHex: hexes[5], hexes: hexes, offset: off
