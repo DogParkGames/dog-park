@@ -125,7 +125,7 @@
     <div class="lineno" id="lineNo"></div>
     <div class="balls" id="balls"></div>
     <div class="pblabel">The generated line · red is the Powerball</div>
-    <div class="stepper">
+    <div class="stepper hidden">
       <button id="prevBtn" type="button">&#8592; Prev draw</button>
       <button id="nextBtn" type="button">Next draw &#8594;</button>
     </div>
@@ -172,9 +172,9 @@
   <div class="card">
     <h2>How The Walk Works</h2>
     <p class="rule">The walk begins at <b>hexagram 1</b> and walks the King Wen sequence, adding each <b>first-order difference</b> (the number of lines that change from one hexagram to the next) to a running total. Every time the total reaches the next <b>multiple of 26</b>, write down the hexagram you are standing on. Those are the crossings. The walk never resets.</p>
-    <p class="rule">The generated line <b>steps onto the walk at crossing 3</b>: the Powerball dealt by the last drawing before this game began, Saturday, December 26, 2026. Three crossings in is where the reading starts, the way a personal line steps on at its own offset. From that step-on point the walk runs on its own, and no later drawing reseeds it.</p>
+    <p class="rule">Every draw, the generated line <b>steps onto the walk at the crossing named by the previous drawing's Powerball</b>: if the last drawing dealt Powerball 3, the reading skips the first 3 crossings and takes the next six. The walk itself always runs from hexagram 1, and a draw's line does not exist until the drawing before it has landed.</p>
     <p class="rule">The first line takes six crossings: five make the white balls, and the <b>sixth crossing</b> deals the Powerball, that hexagram mod 26 + 1. Every line takes <b>six fresh crossings of its own</b>. Nothing is shared between lines and nothing repeats: the sixth crossing deals the Powerball, the walk moves on, and the next line begins at the very next crossing.</p>
-    <p class="rule"><b>Two lines, one walk.</b> The generated line above steps onto the walk at crossing 3, the last drawing's Powerball, the same for everyone. Your <b>personal line</b> is the same walk read from your own starting point: your birth date and time make a seed number, the seed sets your offset into the walk (the seed, mod 64, is how many crossings in you step on), and your line advances six fresh crossings per draw from there, nothing shared with the line before, same as the generated line. Anyone born at the exact same moment gets the same line. It does not change the odds; it makes the deal yours. Your pick is one of two: <b>keep your personal line</b>, or <b>pick your own numbers</b>.</p>
+    <p class="rule"><b>Two lines, one walk.</b> The generated line above steps onto the walk at the previous drawing's Powerball, the same for everyone. Your <b>personal line</b> is the same walk read from your own starting point: your birth date and time make a seed number, the seed sets your offset into the walk (the seed, mod 64, is how many crossings in you step on), and your line advances six fresh crossings per draw from there, nothing shared with the line before, same as the generated line. Anyone born at the exact same moment gets the same line. It does not change the odds; it makes the deal yours. Your pick is one of two: <b>keep your personal line</b>, or <b>pick your own numbers</b>.</p>
     <p class="rule"><b>Points.</b> Powerball matched: with 0 whites 3, 1 white 4, 2 whites 8, 3 whites 15, 4 whites 60, 5 whites 1500. No Powerball: 3 whites 5, 4 whites 25, 5 whites 250.</p>
     <div id="crossDetail"></div>
   </div>
@@ -193,7 +193,7 @@
 
   <footer>
     A pick built on the King Wen sequence.<br>
-    WORD PLAY · Ball Reader BR40
+    WORD PLAY · Ball Reader BR41
   </footer>
 </div>
 <script>
@@ -205,31 +205,39 @@ var NAMES = ["","Qian","Kun","Zhun","Meng","Xu","Song","Shi","Bi","Xiao Xu","Lü
 var CYCLE_TOTAL = 214;
 var BRAIN = "https://script.google.com/macros/s/AKfycbwnRulGMRbT8VofwjhXcsZsU10PyAQ--qiCjJFxVKzPEQaAMsOdw9nbyhHn9YUXo2QK/exec";
 
-/* The walk runs from hexagram 1. The generated line steps onto it at
-   crossing 3 (Shane, 2026-12-27): the Powerball dealt by the last drawing
-   before the game began, Saturday, December 26, 2026, dealt to everyone
-   like an offset. From that step-on point the walk runs on its own: no
-   sharing seam, every line takes six fresh crossings of its own.
-   The crossing list itself is built once, below, and shared with the
-   personal lines: cList[k] is the kth crossing of the walk from hexagram 1. */
-var GEN_OFFSET = 3;
-var lines = [null];
-function computeLine(n) {
-  while (lines.length <= n) {
-    var first = GEN_OFFSET + 6 * (lines.length - 1) + 1; // 1-based index of this line's first crossing
-    ensureCrossings(first + 5);
-    var crossings = [];
-    for (var k = 0; k < 6; k++) crossings.push(cList[first + k]);
-    var sixthHex = crossings[5].hex;
-    lines.push({
-      balls: crossings.slice(0, 5).map(function(c){ return c.hex; }).sort(function(a,b){return a-b;}),
-      pb: (sixthHex % 26) + 1, pbHex: sixthHex,
-      crossings: crossings, carried: null,
-      endTotal: crossings[5].total, endStep: crossings[5].step,
-      cycle: Math.floor((crossings[5].step - 1) / 64) + 1
-    });
-  }
-  return lines[n];
+/* The walk always runs from hexagram 1 (cList, built in the personal-line
+   section below: cList[k] is the kth crossing). Every draw, the generated
+   line steps onto the walk at the crossing named by the previous drawing's
+   Powerball (Shane, 2026-12-27): skip that many crossings, take the next
+   six. So a draw's line exists only once the previous drawing has landed.
+   genLine is dealt on load from the Brain's latestDraw feed. No sharing
+   seam: every line takes six fresh crossings of its own. */
+var genLine = null, genSeed = null; // genSeed: {pb, date} of the previous real drawing
+function dealGenerated(pb) {
+  ensureCrossings(pb + 6);
+  var crossings = [];
+  for (var k = 1; k <= 6; k++) crossings.push(cList[pb + k]);
+  var sixthHex = crossings[5].hex;
+  return {
+    balls: crossings.slice(0, 5).map(function(c){ return c.hex; }).sort(function(a,b){return a-b;}),
+    pb: (sixthHex % 26) + 1, pbHex: sixthHex,
+    crossings: crossings, carried: null,
+    endTotal: crossings[5].total, endStep: crossings[5].step,
+    cycle: Math.floor((crossings[5].step - 1) / 64) + 1,
+    seedPb: pb
+  };
+}
+function prevDrawDate(d) { var cur = strip(d); do { cur.setDate(cur.getDate() - 1); } while (!isDrawDay(cur)); return cur; }
+function loadGenerated() {
+  api({ action: "latestDraw" }).then(function(r){
+    if (!r || !r.ok) return;
+    var nums = parseWhitesStr(r.winningNumbers);
+    if (nums.length !== 6) return;
+    if (String(r.drawDate).slice(0, 10) !== isoDate(prevDrawDate(nextDate))) return; // the drawing before the next draw is not in yet
+    genSeed = { pb: nums[5], date: String(r.drawDate).slice(0, 10) };
+    genLine = dealGenerated(nums[5]);
+    render();
+  }).catch(function(){});
 }
 
 var EPOCH = new Date(2026, 11, 28); // Line 1: Monday 2026-12-28
@@ -283,32 +291,41 @@ function pickBallsHTML(whites, pb, sm) {
 }
 
 function render() {
-  var line = computeLine(view);
   var d = dateForLine(view);
+  var line = (view === nextIdx) ? genLine : null;
   document.getElementById("drawTitle").textContent = (view === nextIdx) ? "Next Draw" : "Draw";
   document.getElementById("drawDate").innerHTML = "<b>" + fmtDate(d) + "</b>";
-  document.getElementById("lineNo").textContent = "Line " + view + " · Cycle " + line.cycle + " · Running total " + line.endTotal;
-  document.getElementById("balls").innerHTML = ballsHTML(line, false);
-  document.getElementById("prevBtn").disabled = (view <= 1);
+  if (line) {
+    document.getElementById("lineNo").textContent = "Steps on at crossing " + line.seedPb + " · " + fmtShort(dateFromISO(genSeed.date)) + " Powerball " + line.seedPb + " · Running total " + line.endTotal;
+    document.getElementById("balls").innerHTML = ballsHTML(line, false);
+  } else {
+    document.getElementById("lineNo").textContent = "Dealt when the previous drawing lands";
+    document.getElementById("balls").innerHTML = "";
+  }
+  document.getElementById("prevBtn").disabled = true;
+  document.getElementById("nextBtn").disabled = true;
   var rows = "";
-
-  line.crossings.forEach(function(c, idx){
-    var isSixth = (idx === line.crossings.length - 1);
-    rows += "<tr><td class='n'>" + c.target + "</td><td>" + c.total + "</td><td class='n'>" + c.hex + "</td><td>" + NAMES[c.hex] + (isSixth ? " · Powerball " + line.pb : "") + "</td></tr>";
-  });
-  document.getElementById("crossDetail").innerHTML =
-    "<table class='cross'><tr><th>Crossing</th><th>Total</th><th>Hexagram</th><th>Name</th></tr>" + rows + "</table>";
+  if (line) {
+    line.crossings.forEach(function(c, idx){
+      var isSixth = (idx === line.crossings.length - 1);
+      rows += "<tr><td class='n'>" + c.target + "</td><td>" + c.total + "</td><td class='n'>" + c.hex + "</td><td>" + NAMES[c.hex] + (isSixth ? " · Powerball " + line.pb : "") + "</td></tr>";
+    });
+  }
+  document.getElementById("crossDetail").innerHTML = line ?
+    "<table class='cross'><tr><th>Crossing</th><th>Total</th><th>Hexagram</th><th>Name</th></tr>" + rows + "</table>" : "";
   var monday = strip(d); monday.setDate(monday.getDate() - ((d.getDay() + 6) % 7));
   var weekHTML = "";
   [0, 2, 5].forEach(function(off){
     var wd = strip(monday); wd.setDate(wd.getDate() + off);
     var wi = lineIndexForDate(wd);
     if (wi < 1) return;
-    var wl = computeLine(wi);
-    var nums = wl.balls.join(", ") + ' · <span class="pb">' + wl.pb + "</span>";
+    var nums, tag = "";
+    if (wi === nextIdx && line) { nums = line.balls.join(", ") + ' · <span class="pb">' + line.pb + "</span>"; tag = "<div class='tag'>Next</div>"; }
+    else if (wi === nextIdx) { nums = "Dealt when the previous drawing lands"; tag = "<div class='tag'>Next</div>"; }
+    else if (wd > today) { nums = "Dealt after the previous drawing"; }
+    else { nums = "Dealt from the drawing before it"; }
     weekHTML += "<div class='weekrow" + (wi === nextIdx ? " next" : "") + "'><div class='wd'><div class='dow'>" +
-      DOW[wd.getDay()] + "</div><div class='dt'>" + fmtShort(wd) + "</div></div><div class='nums'>" + nums + "</div>" +
-      (wi === nextIdx ? "<div class='tag'>Next</div>" : "") + "</div>";
+      DOW[wd.getDay()] + "</div><div class='dt'>" + fmtShort(wd) + "</div></div><div class='nums'>" + nums + "</div>" + tag + "</div>";
   });
   document.getElementById("week").innerHTML = weekHTML;
   renderPick();
@@ -490,7 +507,6 @@ function renderPersonal() {
 
 function renderPick() {
   if (!token) return;
-  var line = computeLine(view);
   var d = dateForLine(view);
   var iso = isoDate(d);
   var call = myCallFor(iso);
@@ -562,7 +578,6 @@ function renderProfile() {
   var h = "";
   picks.forEach(function(c){
     var d = dateFromISO(c.drawDate);
-    var line = computeLine(lineIndexForDate(d));
     var w = parseWhitesStr(c.numWhites);
     h += '<div class="pickline"><div class="pd"><div class="dow">' + DOW[d.getDay()] + '</div><div class="dt">' + fmtShort(d) + '</div></div>' +
       pickBallsHTML(w, Number(c.numPb), true) +
@@ -617,6 +632,7 @@ document.getElementById("prevBtn").addEventListener("click", function(){ if (vie
 document.getElementById("nextBtn").addEventListener("click", function(){ view += 1; render(); });
 document.getElementById("diffs").textContent = DIFFS.join(" · ");
 render();
+loadGenerated();
 if (token) loadProfile();
 </script>
 </body>
