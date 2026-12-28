@@ -117,7 +117,7 @@
     <div class="sub">Ball Reader · The King Wen Walk</div>
     <div class="nav"><a href="ball-reader-board.html">Players Board</a></div>
   </header>
-  <p class="fineprint">The Ball Reader walks the King Wen sequence of the I Ching and deals every Powerball draw a line. Keep the line as your pick, or pick your own numbers. Picks lock at 7:59 PM Pacific on draw day.</p>
+  <p class="fineprint">The Ball Reader walks the King Wen sequence of the I Ching and deals every Powerball draw a line. Keep the line, keep your personal line, or pick your own numbers. Picks lock at 7:59 PM Pacific on draw day.</p>
 
   <div class="card">
     <h2 id="drawTitle">Next Draw</h2>
@@ -152,6 +152,12 @@
     </div>
   </div>
 
+  <div class="card" id="personalCard">
+    <h2>Your Personal Line</h2>
+    <div id="personalArea"></div>
+    <div class="msg" id="personalMsg"></div>
+  </div>
+
   <div class="card hidden" id="profileCard">
     <h2>My Profile</h2>
     <div id="profileStats"></div>
@@ -167,6 +173,7 @@
     <h2>How The Walk Works</h2>
     <p class="rule">Walk the King Wen sequence from hexagram 1, adding each <b>first-order difference</b> (the number of lines that change from one hexagram to the next) to a running total. Every time the total reaches the next <b>multiple of 26</b>, write down the hexagram you are standing on. Five crossings make the white balls. The walk never resets.</p>
     <p class="rule">The walk does not stop at five. It keeps walking, and the <b>sixth crossing</b> deals the Powerball: that hexagram, mod 26 + 1. So the Powerball comes from the reading too, and it changes every line.</p>
+    <p class="rule"><b>Two lines, one walk.</b> The generated line above is the walk read from the start and dealt to the draw date, the same for everyone. Your <b>personal line</b> is the same walk read from your own starting point: your birth date and time make a seed number, the seed sets your offset into the walk (the seed, mod 64, is how many crossings in you step on), and your line advances six crossings per draw from there. Anyone born at the exact same moment gets the same line. It does not change the odds; it makes the deal yours.</p>
     <p class="rule"><b>Points.</b> Powerball matched: with 0 whites 3, 1 white 4, 2 whites 8, 3 whites 15, 4 whites 60, 5 whites 1500. No Powerball: 3 whites 5, 4 whites 25, 5 whites 250.</p>
     <div id="crossDetail"></div>
   </div>
@@ -185,7 +192,7 @@
 
   <footer>
     A pick built on the King Wen sequence.<br>
-    WORD PLAY · Ball Reader BR31
+    WORD PLAY · Ball Reader BR32
   </footer>
 </div>
 <script>
@@ -300,6 +307,7 @@ function render() {
   });
   document.getElementById("week").innerHTML = weekHTML;
   renderPick();
+  renderPersonal();
 }
 
 /* ---------- Brain ---------- */
@@ -333,6 +341,104 @@ function isGenerated(call, line) {
   return true;
 }
 
+/* ---------- Personal line ----------
+   One walk, two starting points. The generated line reads the walk from
+   crossing 1. A player's personal line reads the same walk from their own
+   offset: seed = birth date as YYYYMMDD plus birth time as HHMM (time
+   optional, 0 when unknown), offset = seed mod 64 crossings in. Personal
+   line for draw N takes crossings offset + 6(N-1) + 1 .. offset + 6N.
+   The seed is kept on this device only (localStorage), never sent anywhere;
+   the birth moment itself is not stored, only the seed and a label. */
+var mySeed = Number(localStorage.getItem("br_seed") || 0) || null;
+var myBirthLabel = localStorage.getItem("br_birth") || "";
+var cWalk = { step: 0, total: 0, next: 26 };
+var cList = [null]; // 1-based crossing hexagrams, extended on demand
+function ensureCrossings(n) {
+  while (cList.length <= n) {
+    cWalk.total += DIFFS[cWalk.step % 64];
+    cWalk.step += 1;
+    if (cWalk.total >= cWalk.next) { cList.push((cWalk.step % 64) + 1); cWalk.next += 26; }
+  }
+}
+function personalLineFor(lineNo) {
+  if (!mySeed) return null;
+  var off = mySeed % 64;
+  var start = off + (lineNo - 1) * 6;
+  ensureCrossings(start + 6);
+  var hexes = [];
+  for (var i = 1; i <= 6; i++) hexes.push(cList[start + i]);
+  return {
+    balls: hexes.slice(0, 5).sort(function(a,b){return a-b;}),
+    pb: (hexes[5] % 26) + 1, pbHex: hexes[5], hexes: hexes, offset: off
+  };
+}
+function isPersonal(call, lineNo) {
+  if (!call || !call.numWhites || !mySeed) return false;
+  var pl = personalLineFor(lineNo);
+  if (!pl) return false;
+  var w = parseWhitesStr(call.numWhites).slice().sort(function(a,b){return a-b;});
+  if (Number(call.numPb) !== pl.pb || w.length !== 5) return false;
+  for (var i = 0; i < 5; i++) if (w[i] !== pl.balls[i]) return false;
+  return true;
+}
+function renderPersonal() {
+  var area = document.getElementById("personalArea");
+  var h = "";
+  if (!mySeed) {
+    h += '<p class="rule">Your birth moment sets where you step onto the walk. Enter your birth date, and your birth time if you know it. The Reader deals you a line of your own for every draw, next to the generated line. Your seed stays on this device; it is never sent anywhere.</p>';
+    h += '<label class="f" for="pbDate">Birth date</label>';
+    h += '<input class="txt" id="pbDate" type="date">';
+    h += '<label class="f" for="pbTime">Birth time, if you know it (optional)</label>';
+    h += '<input class="txt" id="pbTime" type="time">';
+    h += '<div class="btnrow"><button class="btn solid" id="seedBtn" type="button">Deal my personal line</button></div>';
+    area.innerHTML = h;
+    document.getElementById("seedBtn").addEventListener("click", function(){
+      var dv = document.getElementById("pbDate").value;
+      var tv = document.getElementById("pbTime").value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dv)) { showMsg("personalMsg", "Enter your birth date first.", false); return; }
+      var ymd = Number(dv.replace(/-/g, ""));
+      var hhmm = 0, label = dv;
+      if (/^\d{2}:\d{2}$/.test(tv)) { hhmm = Number(tv.replace(":", "")); label = dv + " " + tv; }
+      mySeed = ymd + hhmm;
+      myBirthLabel = label;
+      localStorage.setItem("br_seed", String(mySeed));
+      localStorage.setItem("br_birth", myBirthLabel);
+      showMsg("personalMsg", "Your seed is set. Your line is dealt below.", true);
+      renderPersonal();
+      if (token) renderProfile();
+    });
+    return;
+  }
+  var pl = personalLineFor(view);
+  var d = dateForLine(view);
+  var iso = isoDate(d);
+  var call = token ? myCallFor(iso) : null;
+  var locked = pickLocked(iso);
+  h += '<p class="rule">Born <b>' + myBirthLabel + '</b> · you step on at crossing ' + (pl.offset + 1) + ' of the walk.</p>';
+  h += '<p class="rule">Your personal line for <b>' + fmtDate(d) + '</b>:</p>';
+  h += '<div class="balls">' + ballsHTML(pl, false) + '</div>';
+  h += '<div class="pblabel">Your personal line · red is the Powerball</div>';
+  if (call && call.numWhites && isPersonal(call, view)) {
+    h += '<p class="rule" style="margin-top:8px;">You kept your personal line for this draw.' +
+      (call.numSettled ? " Settled: <b>" + call.numPoints + " points</b>." : (locked ? " Locked in." : "")) + '</p>';
+  } else if (token && !locked && !(call && call.numSettled)) {
+    h += '<div class="btnrow"><button class="btn solid" id="keepPersonalBtn" type="button">Keep my personal line</button></div>';
+  } else if (!token) {
+    h += '<p class="rule" style="margin-top:8px;">Sign in above to keep it as your pick.</p>';
+  }
+  h += '<div class="btnrow"><button class="btn" id="changeSeedBtn" type="button">Change birth moment</button></div>';
+  area.innerHTML = h;
+  var kp = document.getElementById("keepPersonalBtn");
+  if (kp) kp.addEventListener("click", function(){ savePick(pl.balls, pl.pb, iso); });
+  document.getElementById("changeSeedBtn").addEventListener("click", function(){
+    mySeed = null; myBirthLabel = "";
+    localStorage.removeItem("br_seed"); localStorage.removeItem("br_birth");
+    showMsg("personalMsg", "", true);
+    renderPersonal();
+    if (token) renderProfile();
+  });
+}
+
 function renderPick() {
   if (!token) return;
   var line = computeLine(view);
@@ -347,7 +453,7 @@ function renderPick() {
     var w = parseWhitesStr(call.numWhites);
     h += pickBallsHTML(w, Number(call.numPb), true);
     h += '<p class="rule" style="margin-top:8px;">' +
-      (isGenerated(call, line) ? "You kept the generated line." : "Your own pick.") +
+      (isGenerated(call, line) ? "You kept the generated line." : (isPersonal(call, view) ? "You kept your personal line." : "Your own pick.")) +
       (call.numSettled ? " Settled: <b>" + call.numPoints + " points</b>." : (locked ? " Locked in." : " Saved. You can change it until 7:59 PM Pacific.")) +
       "</p>";
   } else {
@@ -395,7 +501,8 @@ function renderProfile() {
     '<div class="stat"><span class="k">Total points</span><span class="v">' + myPlayer.points + '</span></div>' +
     '<div class="stat"><span class="k">Picks made</span><span class="v">' + picks.length + '</span></div>' +
     '<div class="stat"><span class="k">Picks settled</span><span class="v">' + settled + '</span></div>' +
-    '<div class="stat"><span class="k">Points from picks</span><span class="v">' + numPts + '</span></div>';
+    '<div class="stat"><span class="k">Points from picks</span><span class="v">' + numPts + '</span></div>' +
+    (mySeed ? '<div class="stat"><span class="k">Personal line</span><span class="v">On · steps on at crossing ' + ((mySeed % 64) + 1) + '</span></div>' : "");
   var h = "";
   picks.forEach(function(c){
     var d = dateFromISO(c.drawDate);
@@ -403,7 +510,7 @@ function renderProfile() {
     var w = parseWhitesStr(c.numWhites);
     h += '<div class="pickline"><div class="pd"><div class="dow">' + DOW[d.getDay()] + '</div><div class="dt">' + fmtShort(d) + '</div></div>' +
       pickBallsHTML(w, Number(c.numPb), true) +
-      '<span class="src">' + (isGenerated(c, line) ? "Generated, kept" : "Own pick") + '</span>' +
+      '<span class="src">' + (isGenerated(c, line) ? "Generated, kept" : (isPersonal(c, lineIndexForDate(d)) ? "Personal, kept" : "Own pick")) + '</span>' +
       '<span class="pts">' + (c.numSettled ? c.numPoints + " pts" : "Pending") + '</span></div>';
   });
   document.getElementById("profilePicks").innerHTML = h || '<p class="rule">No picks yet. Keep the generated line or pick your own.</p>';
@@ -416,7 +523,7 @@ function loadProfile() {
     localStorage.setItem("br_name", myName);
     document.getElementById("signedOut").classList.add("hidden");
     document.getElementById("signedIn").classList.remove("hidden");
-    renderProfile(); renderPick();
+    renderProfile(); renderPick(); renderPersonal();
   }).catch(function(){});
 }
 function signOut() {
