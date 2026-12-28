@@ -165,8 +165,8 @@
 
   <div class="card">
     <h2>How The Walk Works</h2>
-    <p class="rule">Walk the King Wen sequence from hexagram 1, adding each <b>first-order difference</b> (the number of lines that change from one hexagram to the next) to a running total. Every time the total reaches the next <b>multiple of 26</b>, write down the hexagram you are standing on. Five crossings make a line. The walk never resets.</p>
-    <p class="rule">The Powerball comes from the whole cycle: the 64 differences total <b>214</b>, and 214 mod 26 + 1 = <b>7</b>, every line.</p>
+    <p class="rule">Walk the King Wen sequence from hexagram 1, adding each <b>first-order difference</b> (the number of lines that change from one hexagram to the next) to a running total. Every time the total reaches the next <b>multiple of 26</b>, write down the hexagram you are standing on. Five crossings make the white balls. The walk never resets.</p>
+    <p class="rule">The walk does not stop at five. It keeps walking, and the <b>sixth crossing</b> deals the Powerball: that hexagram, mod 26 + 1. So the Powerball comes from the reading too, and it changes every line.</p>
     <p class="rule"><b>Points.</b> Powerball matched: with 0 whites 3, 1 white 4, 2 whites 8, 3 whites 15, 4 whites 60, 5 whites 1500. No Powerball: 3 whites 5, 4 whites 25, 5 whites 250.</p>
     <div id="crossDetail"></div>
   </div>
@@ -185,7 +185,7 @@
 
   <footer>
     A pick built on the King Wen sequence.<br>
-    WORD PLAY · Ball Reader BR30
+    WORD PLAY · Ball Reader BR31
   </footer>
 </div>
 <script>
@@ -195,7 +195,6 @@
 var DIFFS = [6,2,4,4,4,3,2,4,2,4,6,2,2,4,2,2,6,3,4,3,2,2,2,3,4,2,6,2,6,3,2,3,4,4,4,2,4,6,4,3,2,4,2,3,4,3,2,3,4,4,4,1,6,2,2,3,4,3,2,1,6,3,6,3];
 var NAMES = ["","Qian","Kun","Zhun","Meng","Xu","Song","Shi","Bi","Xiao Xu","Lü","Tai","Pi","Tong Ren","Da You","Qian","Yu","Sui","Gu","Lin","Guan","Shi He","Bi","Bo","Fu","Wu Wang","Da Xu","Yi","Da Guo","Kan","Li","Xian","Heng","Dun","Da Zhuang","Jin","Ming Yi","Jia Ren","Kui","Jian","Xie","Sun","Yi","Guai","Gou","Cui","Sheng","Kun","Jing","Ge","Ding","Zhen","Gen","Jian","Gui Mei","Feng","Lü","Xun","Dui","Huan","Jie","Zhong Fu","Xiao Guo","Ji Ji","Wei Ji"];
 var CYCLE_TOTAL = 214;
-var POWERBALL = (CYCLE_TOTAL % 26) + 1;
 var BRAIN = "https://script.google.com/macros/s/AKfycbwnRulGMRbT8VofwjhXcsZsU10PyAQ--qiCjJFxVKzPEQaAMsOdw9nbyhHn9YUXo2QK/exec";
 
 var walk = { step: 0, total: 0, next: 26 };
@@ -203,18 +202,19 @@ var lines = [null];
 function computeLine(n) {
   while (lines.length <= n) {
     var crossings = [], balls = [];
-    while (balls.length < 5) {
+    while (crossings.length < 6) {
       walk.total += DIFFS[walk.step % 64];
       walk.step += 1;
       var arrived = (walk.step % 64) + 1;
       if (walk.total >= walk.next) {
         crossings.push({ target: walk.next, total: walk.total, hex: arrived });
-        balls.push(arrived);
+        if (balls.length < 5) balls.push(arrived);
         walk.next += 26;
       }
     }
     lines.push({
       balls: balls.slice().sort(function(a,b){return a-b;}),
+      pb: (crossings[5].hex % 26) + 1, pbHex: crossings[5].hex,
       crossings: crossings, endTotal: walk.total, endStep: walk.step,
       cycle: Math.floor((walk.step - 1) / 64) + 1
     });
@@ -262,7 +262,7 @@ var view = nextIdx;
 function ballsHTML(line, sm) {
   var h = "";
   line.balls.forEach(function(b){ h += '<div class="ball' + (sm ? " sm" : "") + '">' + b + '</div>'; });
-  h += '<div class="ball pb' + (sm ? " sm" : "") + '">' + POWERBALL + '</div>';
+  h += '<div class="ball pb' + (sm ? " sm" : "") + '">' + line.pb + '</div>';
   return h;
 }
 function pickBallsHTML(whites, pb, sm) {
@@ -281,8 +281,8 @@ function render() {
   document.getElementById("balls").innerHTML = ballsHTML(line, false);
   document.getElementById("prevBtn").disabled = (view <= 1);
   var rows = "";
-  line.crossings.forEach(function(c){
-    rows += "<tr><td class='n'>" + c.target + "</td><td>" + c.total + "</td><td class='n'>" + c.hex + "</td><td>" + NAMES[c.hex] + "</td></tr>";
+  line.crossings.forEach(function(c, idx){
+    rows += "<tr><td class='n'>" + c.target + "</td><td>" + c.total + "</td><td class='n'>" + c.hex + "</td><td>" + NAMES[c.hex] + (idx === 5 ? " · Powerball " + line.pb : "") + "</td></tr>";
   });
   document.getElementById("crossDetail").innerHTML =
     "<table class='cross'><tr><th>Crossing</th><th>Total</th><th>Hexagram</th><th>Name</th></tr>" + rows + "</table>";
@@ -293,7 +293,7 @@ function render() {
     var wi = lineIndexForDate(wd);
     if (wi < 1) return;
     var wl = computeLine(wi);
-    var nums = wl.balls.join(", ") + ' · <span class="pb">' + POWERBALL + "</span>";
+    var nums = wl.balls.join(", ") + ' · <span class="pb">' + wl.pb + "</span>";
     weekHTML += "<div class='weekrow" + (wi === nextIdx ? " next" : "") + "'><div class='wd'><div class='dow'>" +
       DOW[wd.getDay()] + "</div><div class='dt'>" + fmtShort(wd) + "</div></div><div class='nums'>" + nums + "</div>" +
       (wi === nextIdx ? "<div class='tag'>Next</div>" : "") + "</div>";
@@ -328,7 +328,7 @@ function parseWhitesStr(s) {
 function isGenerated(call, line) {
   if (!call || !call.numWhites) return false;
   var w = parseWhitesStr(call.numWhites).slice().sort(function(a,b){return a-b;});
-  if (Number(call.numPb) !== POWERBALL || w.length !== 5) return false;
+  if (Number(call.numPb) !== line.pb || w.length !== 5) return false;
   for (var i = 0; i < 5; i++) if (w[i] !== line.balls[i]) return false;
   return true;
 }
@@ -366,7 +366,7 @@ function renderPick() {
   }
   area.innerHTML = h;
   var keep = document.getElementById("keepBtn");
-  if (keep) keep.addEventListener("click", function(){ savePick(line.balls, POWERBALL, iso); });
+  if (keep) keep.addEventListener("click", function(){ savePick(line.balls, line.pb, iso); });
   var own = document.getElementById("ownBtn");
   if (own) own.addEventListener("click", function(){
     var vals = [1,2,3,4,5].map(function(i){ return Number(document.getElementById("n" + i).value); });
