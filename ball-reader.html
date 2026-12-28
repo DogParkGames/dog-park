@@ -117,7 +117,7 @@
     <div class="sub">Ball Reader · The King Wen Walk</div>
     <div class="nav"><a href="ball-reader-board.html">Players Board</a></div>
   </header>
-  <p class="fineprint">The Ball Reader walks the King Wen sequence of the I Ching and deals every Powerball draw a line. Keep the line, keep your personal line, or pick your own numbers. Picks lock at 7:59 PM Pacific on draw day.</p>
+  <p class="fineprint">The Ball Reader walks the King Wen sequence of the I Ching and deals every Powerball draw a line. Your pick is your personal line, dealt from your birth moment, or your own numbers. Picks lock at 7:59 PM Pacific on draw day.</p>
 
   <div class="card">
     <h2 id="drawTitle">Next Draw</h2>
@@ -134,7 +134,7 @@
   <div class="card" id="pickCard">
     <h2>Your Pick</h2>
     <div id="signedOut">
-      <p class="rule">Sign in to play. The walk deals the line above for this draw. <b>Keep it as your pick</b>, or <b>pick your own</b> five whites and a Powerball. After the draw, matches pay points on your profile.</p>
+      <p class="rule">Sign in to play. Your pick is a choice of two: <b>keep your personal line</b>, dealt from your birth moment in the card below, or <b>pick your own</b> five whites and a Powerball. After the draw, matches pay points on your profile.</p>
       <label class="f" for="suName">Your @name</label>
       <input class="txt" id="suName" type="text" autocomplete="username" placeholder="@YourName">
       <label class="f" for="suEmail">Email, for your sign-in code</label>
@@ -173,7 +173,7 @@
     <h2>How The Walk Works</h2>
     <p class="rule">Walk the King Wen sequence from hexagram 1, adding each <b>first-order difference</b> (the number of lines that change from one hexagram to the next) to a running total. Every time the total reaches the next <b>multiple of 26</b>, write down the hexagram you are standing on. Five crossings make the white balls. The walk never resets.</p>
     <p class="rule">The walk does not stop at five. It keeps walking, and the <b>sixth crossing</b> deals the Powerball: that hexagram, mod 26 + 1. So the Powerball comes from the reading too, and it changes every line.</p>
-    <p class="rule"><b>Two lines, one walk.</b> The generated line above is the walk read from the start and dealt to the draw date, the same for everyone. Your <b>personal line</b> is the same walk read from your own starting point: your birth date and time make a seed number, the seed sets your offset into the walk (the seed, mod 64, is how many crossings in you step on), and your line advances six crossings per draw from there. Anyone born at the exact same moment gets the same line. It does not change the odds; it makes the deal yours.</p>
+    <p class="rule"><b>Two lines, one walk.</b> The generated line above is the walk read from the start and dealt to the draw date, the same for everyone. Your <b>personal line</b> is the same walk read from your own starting point: your birth date and time make a seed number, the seed sets your offset into the walk (the seed, mod 64, is how many crossings in you step on), and your line advances six crossings per draw from there. Anyone born at the exact same moment gets the same line. It does not change the odds; it makes the deal yours. Your pick is one of two: <b>keep your personal line</b>, or <b>pick your own numbers</b>.</p>
     <p class="rule"><b>Points.</b> Powerball matched: with 0 whites 3, 1 white 4, 2 whites 8, 3 whites 15, 4 whites 60, 5 whites 1500. No Powerball: 3 whites 5, 4 whites 25, 5 whites 250.</p>
     <div id="crossDetail"></div>
   </div>
@@ -192,7 +192,7 @@
 
   <footer>
     A pick built on the King Wen sequence.<br>
-    WORD PLAY · Ball Reader BR32
+    WORD PLAY · Ball Reader BR33
   </footer>
 </div>
 <script>
@@ -453,14 +453,18 @@ function renderPick() {
     var w = parseWhitesStr(call.numWhites);
     h += pickBallsHTML(w, Number(call.numPb), true);
     h += '<p class="rule" style="margin-top:8px;">' +
-      (isGenerated(call, line) ? "You kept the generated line." : (isPersonal(call, view) ? "You kept your personal line." : "Your own pick.")) +
+      (isPersonal(call, view) ? "You kept your personal line." : "Your own pick.") +
       (call.numSettled ? " Settled: <b>" + call.numPoints + " points</b>." : (locked ? " Locked in." : " Saved. You can change it until 7:59 PM Pacific.")) +
       "</p>";
   } else {
     h += '<p class="rule">No pick saved for this draw yet.</p>';
   }
   if (!locked && !(call && call.numSettled)) {
-    h += '<div class="btnrow"><button class="btn solid" id="keepBtn" type="button">Keep the generated line</button></div>';
+    if (mySeed) {
+      h += '<div class="btnrow"><button class="btn solid" id="keepPersonalBtn2" type="button">Keep my personal line</button></div>';
+    } else {
+      h += '<p class="rule">Set your birth moment in Your Personal Line below, and your personal line can be kept here as your pick.</p>';
+    }
     h += '<label class="f">Or pick your own: five whites, 1 to 69, then the Powerball, 1 to 26</label>';
     h += '<div class="numinputs">' +
       '<input id="n1" type="number" min="1" max="69"><input id="n2" type="number" min="1" max="69">' +
@@ -471,8 +475,11 @@ function renderPick() {
     h += '<p class="rule">Picks for this draw locked at 7:59 PM Pacific.</p>';
   }
   area.innerHTML = h;
-  var keep = document.getElementById("keepBtn");
-  if (keep) keep.addEventListener("click", function(){ savePick(line.balls, line.pb, iso); });
+  var keepP = document.getElementById("keepPersonalBtn2");
+  if (keepP) keepP.addEventListener("click", function(){
+    var pl2 = personalLineFor(view);
+    if (pl2) savePick(pl2.balls, pl2.pb, iso);
+  });
   var own = document.getElementById("ownBtn");
   if (own) own.addEventListener("click", function(){
     var vals = [1,2,3,4,5].map(function(i){ return Number(document.getElementById("n" + i).value); });
@@ -510,7 +517,7 @@ function renderProfile() {
     var w = parseWhitesStr(c.numWhites);
     h += '<div class="pickline"><div class="pd"><div class="dow">' + DOW[d.getDay()] + '</div><div class="dt">' + fmtShort(d) + '</div></div>' +
       pickBallsHTML(w, Number(c.numPb), true) +
-      '<span class="src">' + (isGenerated(c, line) ? "Generated, kept" : (isPersonal(c, lineIndexForDate(d)) ? "Personal, kept" : "Own pick")) + '</span>' +
+      '<span class="src">' + (isPersonal(c, lineIndexForDate(d)) ? "Personal, kept" : "Own pick") + '</span>' +
       '<span class="pts">' + (c.numSettled ? c.numPoints + " pts" : "Pending") + '</span></div>';
   });
   document.getElementById("profilePicks").innerHTML = h || '<p class="rule">No picks yet. Keep the generated line or pick your own.</p>';
