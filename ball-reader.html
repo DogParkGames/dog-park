@@ -171,9 +171,9 @@
 
   <div class="card">
     <h2>How The Walk Works</h2>
-    <p class="rule">Walk the King Wen sequence from hexagram 1, adding each <b>first-order difference</b> (the number of lines that change from one hexagram to the next) to a running total. Every time the total reaches the next <b>multiple of 26</b>, write down the hexagram you are standing on. The walk never resets.</p>
+    <p class="rule">The walk stands on <b>hexagram 3, Zhun</b>: the Powerball dealt by the last drawing before this game began, Saturday, December 26, 2026. From there it walks the King Wen sequence on its own, adding each <b>first-order difference</b> (the number of lines that change from one hexagram to the next) to a running total. Every time the total reaches the next <b>multiple of 26</b>, write down the hexagram you are standing on. The walk never resets and never reseeds.</p>
     <p class="rule">The first line takes six crossings: five make the white balls, and the <b>sixth crossing</b> deals the Powerball, that hexagram mod 26 + 1. Every line takes <b>six fresh crossings of its own</b>. Nothing is shared between lines and nothing repeats: the sixth crossing deals the Powerball, the walk moves on, and the next line begins at the very next crossing.</p>
-    <p class="rule"><b>Two lines, one walk.</b> The generated line above is the walk read from the start and dealt to the draw date, the same for everyone. Your <b>personal line</b> is the same walk read from your own starting point: your birth date and time make a seed number, the seed sets your offset into the walk (the seed, mod 64, is how many crossings in you step on), and your line advances five fresh crossings per draw from there, each line taking its own six fresh crossings, nothing shared with the line before, same as the generated line. Anyone born at the exact same moment gets the same line. It does not change the odds; it makes the deal yours. Your pick is one of two: <b>keep your personal line</b>, or <b>pick your own numbers</b>.</p>
+    <p class="rule"><b>Two lines, one walk.</b> The generated line above is the walk read from the start and dealt to the draw date, the same for everyone. Your <b>personal line</b> is the same walk read from your own starting point: your birth date and time make a seed number, the seed sets your offset into the walk (the seed, mod 64, is how many crossings in you step on), and your line advances six fresh crossings per draw from there, nothing shared with the line before, same as the generated line. Anyone born at the exact same moment gets the same line. It does not change the odds; it makes the deal yours. Your pick is one of two: <b>keep your personal line</b>, or <b>pick your own numbers</b>.</p>
     <p class="rule"><b>Points.</b> Powerball matched: with 0 whites 3, 1 white 4, 2 whites 8, 3 whites 15, 4 whites 60, 5 whites 1500. No Powerball: 3 whites 5, 4 whites 25, 5 whites 250.</p>
     <div id="crossDetail"></div>
   </div>
@@ -192,7 +192,7 @@
 
   <footer>
     A pick built on the King Wen sequence.<br>
-    WORD PLAY · Ball Reader BR38
+    WORD PLAY · Ball Reader BR39
   </footer>
 </div>
 <script>
@@ -204,9 +204,13 @@ var NAMES = ["","Qian","Kun","Zhun","Meng","Xu","Song","Shi","Bi","Xiao Xu","Lü
 var CYCLE_TOTAL = 214;
 var BRAIN = "https://script.google.com/macros/s/AKfycbwnRulGMRbT8VofwjhXcsZsU10PyAQ--qiCjJFxVKzPEQaAMsOdw9nbyhHn9YUXo2QK/exec";
 
-var walk = { step: 0, total: 0, next: 26 };
+/* The walk stands on hexagram 3 (Shane, 2026-12-27): the Powerball dealt by
+   the last drawing before the game began, Saturday, December 26, 2026.
+   From there it runs on its own. No sharing seam: every line takes six
+   fresh crossings of its own. walk.step starts at 2 so the first step adds
+   DIFFS[2], the difference out of hexagram 3. */
+var walk = { step: 2, total: 0, next: 26 };
 var lines = [null];
-// No sharing seam (Shane, 2026-12-27): every line takes six fresh crossings of its own.
 function computeLine(n) {
   while (lines.length <= n) {
     var carriedHex = null;
@@ -358,7 +362,7 @@ function isGenerated(call, line) {
    the birth moment itself is not stored, only the seed and a label. */
 var mySeed = Number(localStorage.getItem("br_seed") || 0) || null;
 var myBirthLabel = localStorage.getItem("br_birth") || "";
-var cWalk = { step: 0, total: 0, next: 26 };
+var cWalk = { step: 2, total: 0, next: 26 }; // same walk as the generated line: stands on hexagram 3
 var cList = [null]; // 1-based crossing hexagrams, extended on demand
 function ensureCrossings(n) {
   while (cList.length <= n) {
