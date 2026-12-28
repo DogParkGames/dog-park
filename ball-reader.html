@@ -192,7 +192,7 @@
 
   <footer>
     A pick built on the King Wen sequence.<br>
-    WORD PLAY · Ball Reader BR33
+    WORD PLAY · Ball Reader BR34
   </footer>
 </div>
 <script>
@@ -381,6 +381,43 @@ function isPersonal(call, lineNo) {
   for (var i = 0; i < 5; i++) if (w[i] !== pl.balls[i]) return false;
   return true;
 }
+/* Points table, same as the Brain's Number Call table. */
+function numberCallPointsJS(pickWhites, pickPb, actualWhites, actualPb) {
+  var set = {};
+  actualWhites.forEach(function(n){ set[Number(n)] = true; });
+  var m = 0;
+  pickWhites.forEach(function(n){ if (set[Number(n)]) m += 1; });
+  var pbHit = Number(pickPb) === Number(actualPb);
+  if (pbHit) {
+    if (m === 0) return { pts: 3, m: m, pbHit: true };
+    if (m === 1) return { pts: 4, m: m, pbHit: true };
+    if (m === 2) return { pts: 8, m: m, pbHit: true };
+    if (m === 3) return { pts: 15, m: m, pbHit: true };
+    if (m === 4) return { pts: 60, m: m, pbHit: true };
+    if (m === 5) return { pts: 1500, m: m, pbHit: true };
+    return { pts: 0, m: m, pbHit: true };
+  }
+  if (m === 3) return { pts: 5, m: m, pbHit: false };
+  if (m === 4) return { pts: 25, m: m, pbHit: false };
+  if (m === 5) return { pts: 250, m: m, pbHit: false };
+  return { pts: 0, m: m, pbHit: false };
+}
+/* The reveal (Shane's rule): a player who played their own numbers still
+   gets shown what their personal line would have done against the actual
+   draw. Shown only, never scored. Needs the settled draw's actual numbers,
+   which the Brain returns on the call as "actual". */
+function personalRevealHTML(call) {
+  if (!mySeed || !call || !call.numSettled || !call.actual) return "";
+  if (isPersonal(call, lineIndexForDate(dateFromISO(call.drawDate)))) return "";
+  var nums = parseWhitesStr(call.actual);
+  if (nums.length !== 6) return "";
+  var pl = personalLineFor(lineIndexForDate(dateFromISO(call.drawDate)));
+  if (!pl) return "";
+  var r = numberCallPointsJS(pl.balls, pl.pb, nums.slice(0, 5), nums[5]);
+  var matchTxt = r.m + (r.m === 1 ? " white" : " whites") + (r.pbHit ? " and the Powerball" : ", no Powerball");
+  return '<div style="flex-basis:100%;margin-top:6px;" class="rule">Your personal line would have been <b>' +
+    pl.balls.join(", ") + " · " + pl.pb + "</b>: " + matchTxt + ", worth <b>" + r.pts + " points</b>. Not scored. You played your own numbers.</div>";
+}
 function renderPersonal() {
   var area = document.getElementById("personalArea");
   var h = "";
@@ -455,7 +492,7 @@ function renderPick() {
     h += '<p class="rule" style="margin-top:8px;">' +
       (isPersonal(call, view) ? "You kept your personal line." : "Your own pick.") +
       (call.numSettled ? " Settled: <b>" + call.numPoints + " points</b>." : (locked ? " Locked in." : " Saved. You can change it until 7:59 PM Pacific.")) +
-      "</p>";
+      "</p>" + personalRevealHTML(call);
   } else {
     h += '<p class="rule">No pick saved for this draw yet.</p>';
   }
@@ -518,7 +555,8 @@ function renderProfile() {
     h += '<div class="pickline"><div class="pd"><div class="dow">' + DOW[d.getDay()] + '</div><div class="dt">' + fmtShort(d) + '</div></div>' +
       pickBallsHTML(w, Number(c.numPb), true) +
       '<span class="src">' + (isPersonal(c, lineIndexForDate(d)) ? "Personal, kept" : "Own pick") + '</span>' +
-      '<span class="pts">' + (c.numSettled ? c.numPoints + " pts" : "Pending") + '</span></div>';
+      '<span class="pts">' + (c.numSettled ? c.numPoints + " pts" : "Pending") + '</span>' +
+      personalRevealHTML(c) + '</div>';
   });
   document.getElementById("profilePicks").innerHTML = h || '<p class="rule">No picks yet. Keep the generated line or pick your own.</p>';
 }
