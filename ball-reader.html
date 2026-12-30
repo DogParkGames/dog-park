@@ -45,6 +45,10 @@
     font-size: 20px; font-weight: 700;
   }
   .ball.pb { background: #b3372f; color: #fff; border-color: #e8c268; }
+  .ball.hit { background: #e8c268; border-color: #e8c268; color: #22262d; }
+  .ball.pb.hit { background: #b3372f; color: #fff; border-color: #fff; box-shadow: 0 0 0 2px #e8c268; }
+  .cmp { flex-basis: 100%; margin-top: 6px; }
+  .cmp .lbl { color: #aab4c0; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin: 6px 0 2px; }
   .ball.sm { width: 38px; height: 38px; font-size: 15px; border-width: 2px; }
   .pblabel { text-align: center; color: #e8c268; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
   .stepper { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
@@ -193,7 +197,7 @@
 
   <footer>
     A pick built on the King Wen sequence.<br>
-    WORD PLAY · Ball Reader BR41
+    WORD PLAY · Ball Reader BR42
   </footer>
 </div>
 <script>
@@ -431,21 +435,45 @@ function numberCallPointsJS(pickWhites, pickPb, actualWhites, actualPb) {
   if (m === 5) return { pts: 250, m: m, pbHit: false };
   return { pts: 0, m: m, pbHit: false };
 }
-/* The reveal (Shane's rule): a player who played their own numbers still
-   gets shown what their personal line would have done against the actual
-   draw. Shown only, never scored. Needs the settled draw's actual numbers,
-   which the Brain returns on the call as "actual". */
-function personalRevealHTML(call) {
-  if (!mySeed || !call || !call.numSettled || !call.actual) return "";
-  if (isPersonal(call, lineIndexForDate(dateFromISO(call.drawDate)))) return "";
+/* History comparison (Shane's rule, 2026-12-29): every settled pick on a
+   player's profile always shows the actual draw next to the personal line
+   dealt for them for that draw, matched balls lit gold. If they kept the
+   personal line, it was their pick and it scored. If they played their own
+   numbers, the personal line is shown only, never scored. The personal line
+   is computed on this device from the player's own seed, so it shows
+   wherever the seed is set. Needs the settled draw's actual numbers, which
+   the Brain returns on the call as "actual". */
+function compareBallsHTML(whites, pb, actualWhites, actualPb) {
+  var set = {};
+  actualWhites.forEach(function(n){ set[Number(n)] = true; });
+  var h = '<div class="balls" style="margin:0;justify-content:flex-start;">';
+  whites.forEach(function(b){ h += '<div class="ball sm' + (set[Number(b)] ? " hit" : "") + '">' + b + '</div>'; });
+  h += '<div class="ball pb sm' + (Number(pb) === Number(actualPb) ? " hit" : "") + '">' + pb + '</div></div>';
+  return h;
+}
+function historyCompareHTML(call) {
+  if (!call || !call.numSettled || !call.actual) return "";
   var nums = parseWhitesStr(call.actual);
   if (nums.length !== 6) return "";
-  var pl = personalLineFor(lineIndexForDate(dateFromISO(call.drawDate)));
-  if (!pl) return "";
-  var r = numberCallPointsJS(pl.balls, pl.pb, nums.slice(0, 5), nums[5]);
+  var aw = nums.slice(0, 5), apb = nums[5];
+  var h = '<div class="cmp">';
+  h += '<div class="lbl">Actual draw</div>' + pickBallsHTML(aw, apb, true);
+  if (!mySeed) {
+    h += '<p class="rule" style="margin-top:6px;">Set your birth moment in Your Personal Line and your personal line for this draw shows here too, next to the actual.</p>';
+    return h + '</div>';
+  }
+  var lineNo = lineIndexForDate(dateFromISO(call.drawDate));
+  var pl = personalLineFor(lineNo);
+  if (!pl) return h + '</div>';
+  var r = numberCallPointsJS(pl.balls, pl.pb, aw, apb);
   var matchTxt = r.m + (r.m === 1 ? " white" : " whites") + (r.pbHit ? " and the Powerball" : ", no Powerball");
-  return '<div style="flex-basis:100%;margin-top:6px;" class="rule">Your personal line would have been <b>' +
-    pl.balls.join(", ") + " · " + pl.pb + "</b>: " + matchTxt + ", worth <b>" + r.pts + " points</b>. Not scored. You played your own numbers.</div>";
+  h += '<div class="lbl">Your personal line</div>' + compareBallsHTML(pl.balls, pl.pb, aw, apb);
+  if (isPersonal(call, lineNo)) {
+    h += '<p class="rule" style="margin-top:6px;">Your personal line was your pick: ' + matchTxt + ', scored <b>' + call.numPoints + ' points</b>.</p>';
+  } else {
+    h += '<p class="rule" style="margin-top:6px;">Your personal line: ' + matchTxt + ', would have been worth <b>' + r.pts + ' points</b>. Not scored. You played your own numbers.</p>';
+  }
+  return h + '</div>';
 }
 function renderPersonal() {
   var area = document.getElementById("personalArea");
@@ -520,7 +548,7 @@ function renderPick() {
     h += '<p class="rule" style="margin-top:8px;">' +
       (isPersonal(call, view) ? "You kept your personal line." : "Your own pick.") +
       (call.numSettled ? " Settled: <b>" + call.numPoints + " points</b>." : (locked ? " Locked in." : " Saved. You can change it until 7:59 PM Pacific.")) +
-      "</p>" + personalRevealHTML(call);
+      "</p>" + historyCompareHTML(call);
   } else {
     h += '<p class="rule">No pick saved for this draw yet.</p>';
   }
@@ -583,7 +611,7 @@ function renderProfile() {
       pickBallsHTML(w, Number(c.numPb), true) +
       '<span class="src">' + (isPersonal(c, lineIndexForDate(d)) ? "Personal, kept" : "Own pick") + '</span>' +
       '<span class="pts">' + (c.numSettled ? c.numPoints + " pts" : "Pending") + '</span>' +
-      personalRevealHTML(c) + '</div>';
+      historyCompareHTML(c) + '</div>';
   });
   document.getElementById("profilePicks").innerHTML = h || '<p class="rule">No picks yet. Keep the generated line or pick your own.</p>';
 }
