@@ -140,6 +140,11 @@
     <div id="walkBody"><p class="rule">Loading the draws…</p></div>
   </div>
 
+  <div class="card" id="overdueCard">
+    <h2>Top 5 Overdue</h2>
+    <div id="overdueBody"><p class="rule">Loading the count…</p></div>
+  </div>
+
   <div class="card" id="pickCard">
     <h2>Your Pick</h2>
     <div id="signedOut">
@@ -202,7 +207,7 @@
 
   <footer>
     A pick built on the King Wen sequence.<br>
-    WORD PLAY · Ball Reader BR45
+    WORD PLAY · Ball Reader BR46
   </footer>
 </div>
 <script>
@@ -297,6 +302,35 @@ function renderWalk(draws) {
   });
   var n = rows.length;
   h += '<p class="rule" style="margin-top:8px;">Across ' + n + (n === 1 ? " draw" : " draws") + ': the walk matched <b>' + totW + ' whites</b> (' + (totW / n).toFixed(2) + ' per draw; chance expects about 0.36), the Powerball <b>' + totPb + ' of ' + n + '</b> (chance: about 1 in 26), for <b>' + totPts + ' would-be points</b>.</p>';
+  body.innerHTML = h;
+}
+
+/* BR46: the Top 5 Overdue strip (Shane, 2026-12-31). The Brain's
+   overdue action counts draws since each ball last appeared across
+   every draw of the current format (Oct 7, 2015 on), from the Texas
+   Lottery's official export. History only: the balls have no memory,
+   an overdue ball is no likelier than any other, and nothing here
+   feeds the walk, the generated line, or any pick. */
+function loadOverdue() {
+  api({ action: "overdue" }).then(function(r){
+    if (!r || !r.ok) return;
+    renderOverdue(r);
+  }).catch(function(){});
+}
+function overdueRowHTML(label, items, isPb) {
+  var h = '<div class="lbl">' + label + '</div><div class="balls" style="margin:0 0 4px;justify-content:flex-start;">';
+  items.forEach(function(it){
+    h += '<div style="text-align:center;"><div class="ball sm' + (isPb ? " pb" : "") + '">' + it.n + '</div>' +
+      '<div class="rule" style="margin:2px 0 0;font-size:11px;">' + it.missed + ' draws</div></div>';
+  });
+  return h + '</div>';
+}
+function renderOverdue(r) {
+  var body = document.getElementById("overdueBody");
+  var h = overdueRowHTML("White balls, longest absent", r.whites, false);
+  h += overdueRowHTML("Powerballs, longest absent", r.powerballs, true);
+  var thru = dateFromISO(r.through);
+  h += '<p class="rule" style="margin-top:6px;">Counted over ' + r.drawsCounted + ' draws of the current format, through ' + DOW[thru.getDay()] + " " + fmtShort(thru) + ', from the Texas Lottery official export. History only: the balls have no memory, and an overdue ball is no likelier to be drawn than one that hit last night.</p>';
   body.innerHTML = h;
 }
 
@@ -808,6 +842,7 @@ document.getElementById("diffs").textContent = DIFFS.join(" · ");
 render();
 loadGenerated();
 loadWalk();
+loadOverdue();
 if (token) loadProfile();
 </script>
 </body>
